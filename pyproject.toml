@@ -69,6 +69,8 @@ dependencies = [
     "click>=7",
     "colorama>=0.2",
     "dominate>=2.8",
+    "fastapi>=0.100",
+    "python-multipart>=0.0.9",
     "filetype>=1.0.1",
     "habanero>=0.6",
     "lark>=1.2.0",
@@ -81,6 +83,7 @@ dependencies = [
     "python-slugify>=1.2.6",
     "requests>=2.11.1",
     "typing_extensions>=4.5.0",
+    "uvicorn>=0.20",
 ]
 
 [project.urls]
@@ -99,6 +102,7 @@ lint = [
 test = [
     "pytest",
     "pytest-cov",
+    "httpx>=0.23.0,<1.0.0",
 ]
 # Type-checking
 typing = [
