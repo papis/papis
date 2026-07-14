@@ -167,6 +167,18 @@ class WhooshDatabase(Database):
     def get_all_documents(self) -> list[Document]:
         return self.query(self.get_all_query_string())
 
+    def find_by_folder(self, folder: str) -> Document | None:
+        """Find a document in the library by its *folder* path."""
+        from papis.document import from_folder
+
+        index = self._get_index()
+        with index.searcher() as searcher:
+            for fields in searcher.documents():
+                stored = fields.get(WHOOSH_FOLDER_FIELD)
+                if stored == folder:
+                    return from_folder(stored)
+        return None
+
     def _create_index(self) -> None:
         """Create a new index.
 
