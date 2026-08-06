@@ -22,6 +22,7 @@ PICKER_NAMESPACE_NAME = "papis.picker"
 
 #: Invariant :class:`~typing.TypeVar` with no bounds.
 T = TypeVar("T")
+_D = TypeVar("_D", bound="Document | dict[str, Any]")
 
 
 class Picker(ABC, Generic[T]):
@@ -119,12 +120,12 @@ def pick(
 
 
 def pick_doc(
-    documents: Sequence[Document],
+    documents: Sequence[_D],
     *,
     header_format_file: str | None = None,
     header_format: AnyString | None = None,
     match_format: AnyString | None = None,
-) -> list[Document]:
+) -> list[_D]:
     """Pick from a sequence of *documents* using :func:`pick`.
 
     This function uses the :confval:`header-format-file` setting or, if not
