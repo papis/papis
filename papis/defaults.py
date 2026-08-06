@@ -246,6 +246,7 @@ settings: dict[str, Any] = {
     "server-fs-watcher-enabled": False,
     "server-fs-watcher-debounce": 0.25,
     "server-fs-watcher-batch-interval": 0.5,
+    "server-request-timeout": 120,
 
     # citations
     "citations-file-name": "citations.yaml",
