@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import os
+import pathlib
 from contextlib import asynccontextmanager
 from typing import TYPE_CHECKING
 
@@ -33,6 +35,9 @@ from papis.server.routes import (
     notes,
     sources,
 )
+from papis.server.watcher import watch_library
+
+logger = papis.logging.get_logger(__name__)
 
 
 @asynccontextmanager
@@ -46,6 +51,28 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         # Set up events handling
         db = papis.database.get(lib_name)
         db.set_on_change_callback(make_db_callback(lib_name, app.state.broker))
+
+        # Set up filesystem watchers
+        if not papis.config.getboolean("server-fs-watcher-enabled"):
+            continue
+        else:
+            try:
+                import watchfiles
+            except ImportError:
+                logger.warning(
+                    "`watchfiles` not installed. Watcher disabled for library '%s'.",
+                    lib_name,
+                )
+                continue
+        task = asyncio.create_task(
+            watch_library(
+                lib_name=lib_name,
+                info_name=papis.config.getstring("info-name"),
+                debounce=papis.config.getfloat("server-fs-watcher-debounce") or 0.25,
+            )
+        )
+        watcher_tasks.append(task)
+
     try:
         yield
     finally:
