@@ -279,6 +279,8 @@ class SQLiteDatabase(Database):
                  folder,
                  json.dumps(document, cls=JSONEncoder)))
 
+        self._trigger_on_change_callback("document_added", document)
+
     def update(self, document: Document) -> None:
         from papis.document import describe
         logger.debug("Updating document: '%s'.", describe(document))
@@ -298,6 +300,8 @@ class SQLiteDatabase(Database):
                  json.dumps(document, cls=JSONEncoder),
                  self.maybe_compute_id(document)))
 
+        self._trigger_on_change_callback("document_updated", document)
+
     def delete(self, document: Document) -> None:
         from papis.document import describe
         logger.debug("Deleting document: '%s'.", describe(document))
@@ -311,6 +315,8 @@ class SQLiteDatabase(Database):
         if cursor.rowcount == 0:
             from papis.exceptions import DocumentFolderNotFound
             raise DocumentFolderNotFound(describe(document))
+
+        self._trigger_on_change_callback("document_deleted", document)
 
     def query(self, query_string: str) -> list[Document]:
         logger.debug("Querying database for '%s'.", query_string)
