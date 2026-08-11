@@ -243,6 +243,9 @@ settings: dict[str, Any] = {
     "server-url": "http://127.0.0.1:8383",
     "server-background": False,
     "server-log-file": "",
+    "server-fs-watcher-enabled": False,
+    "server-fs-watcher-debounce": 0.25,
+    "server-fs-watcher-batch-interval": 0.5,
 
     # citations
     "citations-file-name": "citations.yaml",
