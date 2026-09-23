@@ -87,7 +87,7 @@ def json_request(
     try:
         return response.json()
     except requests.exceptions.JSONDecodeError as exc:
-        raise SourceQueryError(f"Unexpected response from ISBN: {exc}") from exc
+        raise SourceQueryError("Unexpected response from ISBN: not valid JSON") from exc
 
 
 def googlebooks_isbn_search(query: str) -> str | None:
