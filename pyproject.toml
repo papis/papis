@@ -73,6 +73,7 @@ dependencies = [
     "python-multipart>=0.0.9",
     "filetype>=1.0.1",
     "habanero>=0.6",
+    "httpx2>=2.4.0,<3.0.0",
     "lark>=1.2.0",
     "lxml>=4.3.5",
     "platformdirs>=4.0.0",
@@ -102,7 +103,6 @@ lint = [
 test = [
     "pytest",
     "pytest-cov",
-    "httpx>=0.23.0,<1.0.0",
 ]
 # Type-checking
 typing = [
