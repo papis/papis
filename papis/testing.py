@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any, ClassVar
 
 import click
 import click.testing
+import httpx2
 import pytest
 
 if TYPE_CHECKING:
@@ -16,6 +17,7 @@ if TYPE_CHECKING:
     from _pytest.config import Config
     from _pytest.config.argparsing import Parser
     from _pytest.fixtures import SubRequest
+    from starlette.testclient import TestClient
 
     from papis.sources.handler import (
         FileReference,
@@ -950,6 +952,61 @@ def client_registry(
         monkeypatch.setattr(client_module, "CLIENT_HANDLERS", list(classes))
 
     return _install
+
+
+class _TestClientTransport(httpx2.BaseTransport):
+    """An httpx2 transport that routes requests through Starlette's TestClient."""
+
+    def __init__(self, tc: TestClient) -> None:
+        self._tc = tc
+
+    def handle_request(self, request: httpx2.Request) -> httpx2.Response:
+        # The server's ``_library_context`` dependency calls
+        # ``papis.config.set_lib_from_name()`` as a side effect.  Without
+        # save/restore, the library would leak between tests.
+        import papis.config
+
+        saved_lib = papis.config.get_lib_name()
+        try:
+            response = self._tc.request(
+                request.method,
+                str(request.url),
+                content=request.read(),
+                headers=dict(request.headers.items()),
+            )
+        finally:
+            if saved_lib:
+                papis.config.set_lib_from_name(saved_lib)
+        return httpx2.Response(
+            response.status_code,
+            headers=dict(response.headers.items()),
+            content=response.content,
+            request=request,
+        )
+
+
+@pytest.fixture(autouse=True)
+def _api_test_client() -> Iterator[None]:
+    """Route all API calls through Starlette's TestClient."""
+    from starlette.testclient import TestClient
+
+    from papis.server.app import app
+
+    # Seed the EventBroker on app state (lifespan doesn't run with TestClient)
+    from papis.server.events import EventBroker
+    if not hasattr(app.state, "broker"):
+        app.state.broker = EventBroker()
+
+    import papis.client
+
+    tc = TestClient(app, raise_server_exceptions=False)
+
+    old_transport = papis.client.default_client._transport
+    papis.client.default_client._transport = _TestClientTransport(tc)
+
+    yield
+
+    papis.client.default_client._transport = old_transport
 
 
 def pytest_addoption(parser: Parser) -> None:
