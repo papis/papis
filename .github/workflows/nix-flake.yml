@@ -23,7 +23,7 @@ jobs:
       - name: Pin bibtexparser to v1 for CI
         run: sed -i '/bibtexparser = final.bibtexparser_2;/d' flake.nix
       - name: Install nix
-        uses: nixbuild/nix-quick-install-action@v35
+        uses: nixbuild/nix-quick-install-action@v36
       - name: Restore and save nix store from cache
         uses: nix-community/cache-nix-action@v7.0.2
         with:
