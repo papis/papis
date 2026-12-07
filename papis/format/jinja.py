@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from functools import cache
 from typing import TYPE_CHECKING, Any, ClassVar
 
 import papis.logging
@@ -79,8 +80,16 @@ class Jinja2Formatter(Formatter):
             env = Environment(autoescape=False)
             env.shared = True
             cls.env = env
+            cls.get_template.cache_clear()
 
         return cls.env
+
+    @staticmethod
+    @cache
+    def get_template(fmt: str) -> Any:
+        """Compile the ``jinja2`` template for the pattern *fmt*."""
+
+        return Jinja2Formatter.get_environment().from_string(fmt)
 
     def format(self,
                fmt: str,
@@ -98,10 +107,10 @@ class Jinja2Formatter(Formatter):
             doc = from_data(doc)
 
         doc_name = doc_key or self.default_doc_name
-        env = self.get_environment()
 
         try:
-            return str(env.from_string(fmt).render(**{doc_name: doc}, **additional))
+            return str(self.get_template(fmt).render(
+                **{doc_name: doc}, **additional))
         except Exception as exc:
             if default is not None:
                 logger.warning("Could not format pattern '%s' for document '%s'",
