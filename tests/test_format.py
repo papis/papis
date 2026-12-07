@@ -84,6 +84,33 @@ def test_jinja_formatter(tmp_config: TemporaryConfiguration) -> None:
     assert len(papis.format.FORMATTER_CACHE) == 2
 
 
+@pytest.mark.config_setup(settings={"formatter": "jinja2"})
+def test_jinja_template_cache(tmp_config: TemporaryConfiguration) -> None:
+    pytest.importorskip("jinja2")
+
+    from papis.format.jinja import Jinja2Formatter
+
+    formatter = Jinja2Formatter()
+    formatter.get_environment(force=True)
+    assert formatter.get_template.cache_info().currsize == 0
+
+    document = papis.document.from_data({"author": "Fulano", "title": "A New Hope"})
+    assert (
+        papis.format.format("{{ doc.author }}: {{ doc.title }}", document)
+        == "Fulano: A New Hope")
+    assert (
+        papis.format.format("{{ doc.author }}: {{ doc.title }}", document)
+        == "Fulano: A New Hope")
+
+    info = formatter.get_template.cache_info()
+    assert info.currsize == 1 and info.hits == 1
+    template = formatter.get_template("{{ doc.author }}: {{ doc.title }}")
+    assert formatter.get_template("{{ doc.author }}: {{ doc.title }}") is template
+
+    formatter.get_environment(force=True)
+    assert formatter.get_template.cache_info().currsize == 0
+
+
 def test_overwritten_keys(tmp_config: TemporaryConfiguration) -> None:
     pytest.importorskip("jinja2")
 
