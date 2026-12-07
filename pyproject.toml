@@ -70,6 +70,7 @@ dependencies = [
     "colorama>=0.2",
     "dominate>=2.8",
     "filetype>=1.0.1",
+    "flask>=3.0",
     "habanero>=0.6",
     "lark>=1.2.0",
     "lxml>=4.3.5",
