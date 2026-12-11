@@ -208,32 +208,32 @@ class Pair(QueryItem):
 
 
 class QueryTransformer(Transformer[Any, QueryItem]):
-    def start(self, children: list[QueryItem]) -> QueryItem:  # ruff:ignore[no-self-use]
+    def start(self, children: list[QueryItem]) -> QueryItem:  # ruff:ignore[unused-self]
         if not children:
             return And([])
         return children[0]
 
-    def or_expr(self, children: list[QueryItem]) -> QueryItem:  # ruff:ignore[no-self-use]
+    def or_expr(self, children: list[QueryItem]) -> QueryItem:  # ruff:ignore[unused-self]
         return Or(children)
 
-    def and_expr(self, children: list[QueryItem]) -> QueryItem:  # ruff:ignore[no-self-use]
+    def and_expr(self, children: list[QueryItem]) -> QueryItem:  # ruff:ignore[unused-self]
         return And(children)
 
-    def not_op(self, children: list[QueryItem]) -> QueryItem:  # ruff:ignore[no-self-use]
+    def not_op(self, children: list[QueryItem]) -> QueryItem:  # ruff:ignore[unused-self]
         return Not(children[0])
 
-    def term(self, children: Sequence[Token]) -> Term:  # ruff:ignore[no-self-use]
+    def term(self, children: Sequence[Token]) -> Term:  # ruff:ignore[unused-self]
         term = str(children[0])
         return Term(term, get_regex_from_search(term))
 
-    def pair(self, children: Sequence[str]) -> Pair:  # ruff:ignore[no-self-use]
+    def pair(self, children: Sequence[str]) -> Pair:  # ruff:ignore[unused-self]
         key, value = children
         return Pair(key, value, get_regex_from_search(value))
 
-    def key(self, children: Sequence[Token]) -> str:  # ruff:ignore[no-self-use]
+    def key(self, children: Sequence[Token]) -> str:  # ruff:ignore[unused-self]
         return str(children[0])
 
-    def value(self, children: Sequence[Token]) -> str:  # ruff:ignore[no-self-use]
+    def value(self, children: Sequence[Token]) -> str:  # ruff:ignore[unused-self]
         return str(children[0])
 
 
