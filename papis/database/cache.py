@@ -93,13 +93,13 @@ class PickleDatabase(Database):
         self.documents: list[Document] | None = None
         self.initialize()
 
-    def get_backend_name(self) -> str:  # ruff:ignore[no-self-use]
+    def get_backend_name(self) -> str:  # ruff:ignore[unused-self]
         return "papis"
 
     def get_cache_path(self) -> str:
         return self._get_cache_file_path()
 
-    def get_all_query_string(self) -> str:  # ruff:ignore[no-self-use]
+    def get_all_query_string(self) -> str:  # ruff:ignore[unused-self]
         return "."
 
     def initialize(self) -> None:

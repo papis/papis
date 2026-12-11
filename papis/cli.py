@@ -39,7 +39,7 @@ class FormatPatternParamType(FormatPatternParamTypeBase):
     #: Name of the parameter type (shown in the command-line).
     name: str = "pattern"
 
-    def convert(self,  # ruff:ignore[no-self-use]
+    def convert(self,  # ruff:ignore[unused-self]
                 value: Any,
                 param: click.Parameter | None,
                 ctx: click.Context | None) -> str | FormatPattern:
@@ -59,7 +59,7 @@ class FormatPatternParamType(FormatPatternParamTypeBase):
 class LibraryParamType(StringParamTypeBase):
     name: str = "library"
 
-    def shell_complete(self,  # ruff:ignore[no-self-use]
+    def shell_complete(self,  # ruff:ignore[unused-self]
                        ctx: click.Context,
                        param: click.Parameter,
                        incomplete: str) -> list[CompletionItem]:

@@ -142,7 +142,7 @@ class PapisRequestHandler(http.server.BaseHTTPRequestHandler):
     The main request handler of the Papis web application.
     """
 
-    def log_message(self, format: str, *args: Any) -> None:  # ruff:ignore[no-self-use]
+    def log_message(self, format: str, *args: Any) -> None:  # ruff:ignore[unused-self]
         logger.info(format, *args)
 
     def _ok(self) -> None:
@@ -406,7 +406,7 @@ class PapisRequestHandler(http.server.BaseHTTPRequestHandler):
                                   f"Server path {self.path} not understood"
                                   )
 
-    def _handle_lib(self, libname: str) -> None:  # ruff:ignore[no-self-use]
+    def _handle_lib(self, libname: str) -> None:  # ruff:ignore[unused-self]
         from papis.api import set_lib_from_name
         set_lib_from_name(libname)
 

@@ -70,13 +70,13 @@ class WhooshDatabase(Database):
 
         self.initialize()
 
-    def get_backend_name(self) -> str:  # ruff:ignore[no-self-use]
+    def get_backend_name(self) -> str:  # ruff:ignore[unused-self]
         return "whoosh"
 
     def get_cache_path(self) -> str:
         return self.index_dir
 
-    def get_all_query_string(self) -> str:  # ruff:ignore[no-self-use]
+    def get_all_query_string(self) -> str:  # ruff:ignore[unused-self]
         return "*"
 
     def initialize(self) -> None:
@@ -247,7 +247,7 @@ class WhooshDatabase(Database):
         fields = self._get_schema_init_fields()
         return Schema(**fields)
 
-    def _get_schema_init_fields(self) -> dict[str, FieldType]:  # ruff:ignore[no-self-use]
+    def _get_schema_init_fields(self) -> dict[str, FieldType]:  # ruff:ignore[unused-self]
         """
         :returns: the keyword arguments to be passed to the Whoosh schema object
             (see :meth:`_create_schema`).
