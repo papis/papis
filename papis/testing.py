@@ -7,15 +7,26 @@ from typing import TYPE_CHECKING, Any, ClassVar
 
 import click
 import click.testing
+import httpx2
 import pytest
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator, Sequence
+    from collections.abc import Callable, Iterator, Sequence
     from types import TracebackType
 
     from _pytest.config import Config
     from _pytest.config.argparsing import Parser
     from _pytest.fixtures import SubRequest
+    from starlette.testclient import TestClient
+
+    from papis.sources.handler import (
+        FileReference,
+        Followup,
+        LookupInput,
+        SearchInput,
+        SearchOutput,
+        SourceHandler,
+    )
 
 PAPIS_UPDATE_RESOURCES = os.environ.get("PAPIS_UPDATE_RESOURCES", "none").lower()
 if PAPIS_UPDATE_RESOURCES not in {"none", "remote", "local", "both"}:
@@ -416,6 +427,10 @@ class TemporaryConfiguration:
         for db in DATABASES.values():
             db.clear()
 
+        # NOTE: the databases above are still bound to the (now deleted) library, so
+        # drop them from the cache as well.
+        DATABASES.clear()
+
         # NOTE: remove any handlers and reset the logger level
         import logging
         papis_logger = logging.getLogger("papis")
@@ -649,6 +664,165 @@ class ResourceCache:
                 raise ValueError(f"Unknown file extension: '{ext}'")
 
 
+def _make_source_handler(
+    name: str,
+    *,
+    priority: int = 5,
+    **class_attrs: Any,
+) -> type[SourceHandler]:
+    """Build a fake handler from *class_attrs*.
+
+    The default lookup declines to match, so attaching ``search`` or ``parse`` through
+    *class_attrs* gets exactly that capability without also supporting lookup.
+    """
+    from papis.sources.handler import LookupOutput, SourceHandler
+
+    def match_for_lookup(
+        cls: type[SourceHandler], evidence: LookupInput
+    ) -> SourceHandler | None:
+        return None
+
+    def lookup(self: SourceHandler, evidence: LookupInput) -> LookupOutput:
+        return LookupOutput()
+
+    return type(
+        "FakeHandler",
+        (SourceHandler,),
+        {
+            "name": name,
+            "priority": priority,
+            "match_for_lookup": classmethod(match_for_lookup),
+            "lookup": lookup,
+            **class_attrs,
+        },
+    )
+
+
+def make_lookup_handler(
+    name: str,
+    *,
+    priority: int = 5,
+    match_result: bool = True,
+    document: dict[str, Any] | None = None,
+    files: Sequence[str | FileReference] | None = None,
+    followup: Followup | None = None,
+    message: str | None = None,
+    match_exc: Exception | None = None,
+    lookup_exc: Exception | None = None,
+    returns_none: bool = False,
+    **class_attrs: Any,
+) -> type[SourceHandler]:
+    """A fake handler with a lookup answer fixed by the arguments.
+
+    Entries in *files* that are plain paths are wrapped in a ``FileReference``.
+    """
+    from papis.sources.handler import FileReference, LookupOutput
+
+    def match_for_lookup(
+        cls: type[SourceHandler], evidence: LookupInput
+    ) -> SourceHandler | None:
+        if match_exc is not None:
+            raise match_exc
+        return cls() if match_result else None
+
+    def lookup(self: SourceHandler, evidence: LookupInput) -> LookupOutput | None:
+        if lookup_exc is not None:
+            raise lookup_exc
+        if returns_none:
+            return None
+        return LookupOutput(
+            document=document,
+            files=[
+                file if isinstance(file, FileReference) else FileReference(path=file)
+                for file in (files or [])
+            ],
+            followup=followup,
+            message=message,
+        )
+
+    return _make_source_handler(
+        name,
+        priority=priority,
+        match_for_lookup=classmethod(match_for_lookup),
+        lookup=lookup,
+        **class_attrs,
+    )
+
+
+def make_search_handler(
+    name: str,
+    *,
+    search_fields: tuple[str, ...] = ("author", "title"),
+    documents: list[dict[str, Any]]
+        | Callable[[SearchInput, int], list[dict[str, Any]]]
+        | None = None,
+    search_exc: Exception | None = None,
+    priority: int = 5,
+    on_search: Callable[[SearchInput, int], None] | None = None,
+    returns_none: bool = False,
+) -> type[SourceHandler]:
+    """A fake handler with a search answer fixed by the arguments.
+
+    *documents* is the result list, or a callable receiving the query and
+    ``max_results`` when the query should shape the result. *on_search*
+    observes those arguments without touching the result, for tests about the
+    plumbing (e.g. that ``max_results`` is passed through) rather than the data.
+    *returns_none* models a handler that breaks its contract and returns `None`.
+    """
+    from papis.sources.handler import SearchOutput
+
+    def search_impl(
+        cls: type[SourceHandler], query: SearchInput, *, max_results: int
+    ) -> SearchOutput | None:
+        if search_exc is not None:
+            raise search_exc
+        if on_search is not None:
+            on_search(query, max_results)
+        if returns_none:
+            return None
+
+        if documents is None:
+            return SearchOutput(documents=[{"title": name}])
+        if isinstance(documents, list):
+            return SearchOutput(documents=documents)
+        return SearchOutput(documents=documents(query, max_results))
+
+    return _make_source_handler(
+        name,
+        priority=priority,
+        search_fields=search_fields,
+        search=classmethod(search_impl),
+    )
+
+
+def make_parse_handler(
+    name: str,
+    *,
+    documents: list[dict[str, Any]] | None = None,
+    message: str | None = None,
+    parse_exc: Exception | None = None,
+    priority: int = 5,
+    returns_none: bool = False,
+) -> type[SourceHandler]:
+    """A fake handler with a parse answer fixed by the arguments.
+
+    *returns_none* models content the handler cannot process.
+    """
+    from papis.sources.handler import ParseOutput
+
+    def parse_impl(cls: type[SourceHandler], content: str) -> ParseOutput | None:
+        if parse_exc is not None:
+            raise parse_exc
+        if returns_none:
+            return None
+        return ParseOutput(
+            documents=[{"title": name}] if documents is None else documents,
+            message=message,
+        )
+
+    return _make_source_handler(name, priority=priority, parse=classmethod(parse_impl))
+
+
 @pytest.fixture(autouse=True)
 def _doctest_tmp_config(request: SubRequest) -> Iterator[None]:
     """A fixture for doctests to ensure that they run in a clean environment.
@@ -738,6 +912,101 @@ def resource_cache(request: SubRequest) -> ResourceCache:
         kwargs["cachedir"] = os.path.join(dirname, cachedir)
 
     return ResourceCache(**kwargs)
+
+
+@pytest.fixture
+def handler_registry(
+    monkeypatch: pytest.MonkeyPatch,
+) -> Callable[..., None]:
+    """Return a factory that installs exactly the given handler classes.
+
+    The registry's discovery is replaced, so that the given classes are what
+    discovery "finds", in the given order. The classes themselves come from
+    :func:`make_lookup_handler` and friends.
+
+    .. code:: python
+
+        def test_me(handler_registry: Callable[..., None]) -> None:
+            handler_registry(make_lookup_handler("fake", document={"title": "T"}))
+    """
+    def _install(*classes: type[SourceHandler]) -> None:
+        import papis.sources.handler as handler_module
+
+        monkeypatch.setattr(
+            handler_module, "discover_handlers",
+            lambda: {cls.name: cls for cls in classes})
+        monkeypatch.setattr(
+            handler_module, "registry", handler_module.HandlerRegistry())
+
+    return _install
+
+
+@pytest.fixture
+def client_registry(
+    monkeypatch: pytest.MonkeyPatch,
+) -> Callable[..., None]:
+    """Return a factory that installs exactly the given client source handlers."""
+    def _install(*classes: type[SourceHandler]) -> None:
+        import papis.sources.client as client_module
+
+        monkeypatch.setattr(client_module, "CLIENT_HANDLERS", list(classes))
+
+    return _install
+
+
+class _TestClientTransport(httpx2.BaseTransport):
+    """An httpx2 transport that routes requests through Starlette's TestClient."""
+
+    def __init__(self, tc: TestClient) -> None:
+        self._tc = tc
+
+    def handle_request(self, request: httpx2.Request) -> httpx2.Response:
+        # The server's ``_library_context`` dependency calls
+        # ``papis.config.set_lib_from_name()`` as a side effect.  Without
+        # save/restore, the library would leak between tests.
+        import papis.config
+
+        saved_lib = papis.config.get_lib_name()
+        try:
+            response = self._tc.request(
+                request.method,
+                str(request.url),
+                content=request.read(),
+                headers=dict(request.headers.items()),
+            )
+        finally:
+            if saved_lib:
+                papis.config.set_lib_from_name(saved_lib)
+        return httpx2.Response(
+            response.status_code,
+            headers=dict(response.headers.items()),
+            content=response.content,
+            request=request,
+        )
+
+
+@pytest.fixture(autouse=True)
+def _api_test_client() -> Iterator[None]:
+    """Route all API calls through Starlette's TestClient."""
+    from starlette.testclient import TestClient
+
+    from papis.server.app import app
+
+    # Seed the EventBroker on app state (lifespan doesn't run with TestClient)
+    from papis.server.events import EventBroker
+    if not hasattr(app.state, "broker"):
+        app.state.broker = EventBroker()
+
+    import papis.client
+
+    tc = TestClient(app, raise_server_exceptions=False)
+
+    old_transport = papis.client.default_client._transport
+    papis.client.default_client._transport = _TestClientTransport(tc)
+
+    yield
+
+    papis.client.default_client._transport = old_transport
 
 
 def pytest_addoption(parser: Parser) -> None:
