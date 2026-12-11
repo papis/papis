@@ -956,6 +956,12 @@ Databases
       format and has a query syntax based on :mod:`papis.docmatcher`.
     - ``"whoosh"``: a backend that uses `whoosh <https://whoosh.readthedocs.io/en/latest/>`__.
       for its storage and querying needs.
+    - ``"sqlite"``: a backend that uses the built-in :mod:`sqlite3` module for its
+      storage and the `FTS5 <https://sqlite.org/fts5.html>`__ extension for its
+      querying needs. The searchable fields can be changed with
+      :confval:`sqlite-schema-fields`.
+
+    See :doc:`database_structure` for more details about each backend.
 
 .. papis-config:: use-cache
 
