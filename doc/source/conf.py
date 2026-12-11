@@ -72,7 +72,7 @@ papis_missing_reference_aliases = {
 
 nitpick_ignore_regex = [
     # NOTE: docutils does not seem to have Sphinx docs to link to
-    ["py:class", ".*TextElement"],
+    ["py:class", ".*(Element|TextElement)"],
     # NOTE: this is a private pytest class that does not seem to be documented
     ["py:class", ".*SubRequest"]
 ]
