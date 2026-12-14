@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import os
 import re
 import sys
@@ -261,8 +262,18 @@ def test_get_default_settings(tmp_config: TemporaryConfiguration) -> None:
     assert settings[section]["mvtool"] == "mv"
 
 
-def test_register_default_settings(tmp_config: TemporaryConfiguration) -> None:
+def test_register_default_settings(
+    tmp_config: TemporaryConfiguration,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     import papis.config
+
+    # registrations mutate the global registry, so work on a copy of it
+    monkeypatch.setattr(
+        papis.config,
+        "DEFAULT_SETTINGS",
+        copy.deepcopy(papis.config.get_default_settings()),
+    )
 
     papis.config.register_default_settings({"scihub": {"command": "open"}})
     assert papis.config.get("command", section="scihub") == "open"
@@ -277,6 +288,43 @@ def test_register_default_settings(tmp_config: TemporaryConfiguration) -> None:
     assert papis.config.get("info-name") is not None
     assert not papis.config.get("default-library") == "mag"
     assert papis.config.get_default_settings()["settings"]["default-library"] == "mag"
+
+
+def test_register_default_settings_pattern_contract(
+    tmp_config: TemporaryConfiguration,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import papis.config
+    from papis.exceptions import UnexpectedSettingTypeError
+    from papis.plugin import PluginNotFoundError
+    from papis.strings import FormatPattern
+
+    # registrations mutate the global registry, so work on a copy of it
+    monkeypatch.setattr(
+        papis.config,
+        "DEFAULT_SETTINGS",
+        copy.deepcopy(papis.config.get_default_settings()),
+    )
+
+    for value in ("{doc[title]}", 42):
+        with pytest.raises(UnexpectedSettingTypeError, match="FormatPattern"):
+            papis.config.register_default_settings({
+                "settings": {"add-folder-name": value}
+            })
+
+    with pytest.raises(UnexpectedSettingTypeError, match="must name a formatter"):
+        papis.config.register_default_settings({
+            "settings": {"add-folder-name": FormatPattern(None, "{doc[year]}")}
+        })
+
+    with pytest.raises(PluginNotFoundError, match="nonexistent"):
+        papis.config.register_default_settings({
+            "settings": {"add-folder-name": FormatPattern("nonexistent", "x")}
+        })
+
+    pattern = FormatPattern("python", "{doc[year]}")
+    papis.config.register_default_settings({"settings": {"add-folder-name": pattern}})
+    assert papis.config.get_default_settings()["settings"]["add-folder-name"] is pattern
 
 
 def test_get_list(tmp_config: TemporaryConfiguration) -> None:

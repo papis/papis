@@ -200,18 +200,42 @@ def register_default_settings(settings_dictionary: PapisConfigType) -> None:
 
         papis.config.get("command", section="foobar")
 
+    Values that are format patterns must be registered as
+    ``FormatPattern(formatter, pattern)`` since pattern cannot be reliably evaluated
+    otherwise.
+
     :param settings_dictionary: a dictionary of configuration settings, where
         the first level of keys defines the sections and the second level
         defines the actual configuration settings.
+    :raises UnexpectedSettingTypeError: If a format pattern isn't registered as a
+        ``FormatPattern`` with a formatter.
+    :raises PluginNotFoundError: If a format pattern names an unknown formatter.
     """
+    from papis.format import FORMATTER_NAMESPACE_NAME, get_available_formatters
+    from papis.plugin import PluginNotFoundError
+    from papis.strings import FormatPattern
+
     default_settings = get_default_settings()
+    formatters = get_available_formatters()
 
     # NOTE: this updates existing sections in place
     for section, settings in settings_dictionary.items():
-        if section in default_settings:
-            default_settings[section].update(settings)
-        else:
-            default_settings[section] = settings
+        defaults = default_settings.get(section, {})
+        for key, value in settings.items():
+            if isinstance(value, FormatPattern):
+                if value.formatter is None:
+                    raise UnexpectedSettingTypeError(
+                        f"Setting '{key}' in section '{section}' must name a formatter"
+                    )
+                if value.formatter not in formatters:
+                    raise PluginNotFoundError(FORMATTER_NAMESPACE_NAME, value.formatter)
+            elif isinstance(defaults.get(key), FormatPattern):
+                raise UnexpectedSettingTypeError(
+                    f"Setting '{key}' in section '{section}' is a format pattern and "
+                    "must be registered as FormatPattern(formatter, pattern)"
+                )
+
+        default_settings.setdefault(section, {}).update(settings)
 
 
 def _get_deprecated_config_folder() -> str:
