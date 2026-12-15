@@ -39,10 +39,12 @@ class FormatPatternParamType(FormatPatternParamTypeBase):
     #: Name of the parameter type (shown in the command-line).
     name: str = "pattern"
 
-    def convert(self,  # ruff:ignore[unused-self]
-                value: Any,
-                param: click.Parameter | None,
-                ctx: click.Context | None) -> str | FormatPattern:
+    def convert(  # ruff:ignore[unused-self]
+        self,
+        value: Any,
+        param: click.Parameter | None,
+        ctx: click.Context | None,
+    ) -> str | FormatPattern:
         """See :meth:`click.ParamType.convert`."""
 
         # NOTE: this is required to handle default values which have a formatter
@@ -59,10 +61,12 @@ class FormatPatternParamType(FormatPatternParamTypeBase):
 class LibraryParamType(StringParamTypeBase):
     name: str = "library"
 
-    def shell_complete(self,  # ruff:ignore[unused-self]
-                       ctx: click.Context,
-                       param: click.Parameter,
-                       incomplete: str) -> list[CompletionItem]:
+    def shell_complete(  # ruff:ignore[unused-self]
+        self,
+        ctx: click.Context,
+        param: click.Parameter,
+        incomplete: str,
+    ) -> list[CompletionItem]:
 
         # Named libraries from Papis config
         completions = [
@@ -88,11 +92,8 @@ def bool_flag(*args: Any, **kwargs: Any) -> DecoratorCallable:
     default = kwargs.pop("default", False)
 
     return click.option(
-        *args,
-        flag_value=flag_value,
-        default=default,
-        is_flag=True,
-        **kwargs)
+        *args, flag_value=flag_value, default=default, is_flag=True, **kwargs
+    )
 
 
 def _clean_completions(s: str) -> str:
@@ -103,9 +104,9 @@ def _clean_completions(s: str) -> str:
     return re.sub(r"[:,]", "", s)
 
 
-def _query_shell_complete(ctx: click.Context,
-                          param: click.Parameter,
-                          incomplete: str) -> list[CompletionItem]:
+def _query_shell_complete(
+    ctx: click.Context, param: click.Parameter, incomplete: str
+) -> list[CompletionItem]:
     """Return completion items that match a given incomplete document query."""
 
     # NOTE: some known quirks of the current completion setup:
@@ -126,7 +127,8 @@ def _query_shell_complete(ctx: click.Context,
 
     lib = ctx.parent.params.get("lib") if ctx.parent else None
     query = (
-        incomplete if incomplete
+        incomplete
+        if incomplete
         # return all documents on empty query
         else papis.config.getstring("default-query-string")
     )
@@ -138,15 +140,13 @@ def _query_shell_complete(ctx: click.Context,
         comps_and_helps = (
             (
                 _clean_completions(format(fmt, doc)),
-                _clean_completions(format(help_fmt, doc))
-            ) for doc in handle_doc_folder_or_query(query, None, library_name=lib)
+                _clean_completions(format(help_fmt, doc)),
+            )
+            for doc in handle_doc_folder_or_query(query, None, library_name=lib)
         )
 
     return [
-        CompletionItem(
-            comp,
-            help=help
-        )
+        CompletionItem(comp, help=help)
         for comp, help in comps_and_helps
         # if prefix_only, only include matches that start with the query string
         if not prefix_only or comp.startswith(incomplete)
@@ -160,35 +160,43 @@ def query_argument(**attrs: Any) -> DecoratorCallable:
         default=lambda: papis.config.getstring("default-query-string"),
         type=str,
         shell_complete=_query_shell_complete,
-        **attrs)
+        **attrs,
+    )
 
 
 def query_option(**attrs: Any) -> DecoratorCallable:
     """Adds a ``-q``, ``--query`` option as a :func:`click.option` decorator."""
 
     return click.option(
-        "-q", "--query",
+        "-q",
+        "--query",
         default=lambda: papis.config.getstring("default-query-string"),
         type=str,
         help="Query for a document in the database.",
-        **attrs)
+        **attrs,
+    )
 
 
 def sort_option(**attrs: Any) -> DecoratorCallable:
     """Adds a ``--sort`` and a ``--reverse`` option as a :func:`click.option`
     decorator.
     """
+
     def decorator(f: DecoratorCallable) -> Any:
         sort = click.option(
-            "--sort", "sort_field",
+            "--sort",
+            "sort_field",
             default=lambda: papis.config.get("sort-field"),
             help="Sort documents with respect to the FIELD.",
             metavar="FIELD",
-            **attrs)
+            **attrs,
+        )
         reverse = bool_flag(
-            "--reverse", "sort_reverse",
+            "--reverse",
+            "sort_reverse",
             help="Reverse sort order.",
-            default=lambda: papis.config.getboolean("sort-reverse"))
+            default=lambda: papis.config.getboolean("sort-reverse"),
+        )
 
         return sort(reverse(f))
 
@@ -203,15 +211,15 @@ def doc_folder_option(**attrs: Any) -> DecoratorCallable:
         type=click.Path(exists=True),
         multiple=True,
         help="Document folder on which to apply action.",
-        **attrs)
+        **attrs,
+    )
 
 
 def all_option(**attrs: Any) -> DecoratorCallable:
     """Adds a ``--all`` option as a :func:`click.option` decorator."""
     return bool_flag(
-        "-a", "--all", "_all",
-        help="Apply action to all matching documents.",
-        **attrs)
+        "-a", "--all", "_all", help="Apply action to all matching documents.", **attrs
+    )
 
 
 def git_option(**attrs: Any) -> DecoratorCallable:
@@ -221,13 +229,14 @@ def git_option(**attrs: Any) -> DecoratorCallable:
         "--git/--no-git",
         default=lambda: papis.config.getboolean("use-git"),
         help=git_help,
-        **attrs)
+        **attrs,
+    )
 
 
 def handle_doc_folder_or_query(
     query: str,
     doc_folder: str | tuple[str, ...] | None,
-    library_name: str | None = None
+    library_name: str | None = None,
 ) -> list[Document]:
     """Query database for documents.
 
@@ -259,10 +268,11 @@ def handle_doc_folder_or_query(
 
 
 def handle_doc_folder_query_sort(
-        query: str,
-        doc_folder: str | tuple[str, ...] | None,
-        sort_field: str | None,
-        sort_reverse: bool) -> list[Document]:
+    query: str,
+    doc_folder: str | tuple[str, ...] | None,
+    sort_field: str | None,
+    sort_reverse: bool,
+) -> list[Document]:
     """Query database for documents.
 
     Similar to :func:`handle_doc_folder_or_query`, but also handles the
@@ -277,17 +287,19 @@ def handle_doc_folder_query_sort(
 
     if sort_field:
         from papis.document import sort
+
         documents = sort(documents, sort_field, sort_reverse)
 
     return documents
 
 
 def handle_doc_folder_query_all_sort(
-        query: str,
-        doc_folder: str | tuple[str, ...] | None,
-        sort_field: str | None,
-        sort_reverse: bool,
-        _all: bool) -> list[Document]:
+    query: str,
+    doc_folder: str | tuple[str, ...] | None,
+    sort_field: str | None,
+    sort_reverse: bool,
+    _all: bool,
+) -> list[Document]:
     """Query database for documents.
 
     Similar to :func:`handle_doc_folder_query_sort`, but also handles the
@@ -296,22 +308,21 @@ def handle_doc_folder_query_all_sort(
     :param _all: if *False*, the user is prompted to pick a subset of documents
         (see :func:`papis.api.pick_doc`).
     """
-    documents = handle_doc_folder_query_sort(query,
-                                             doc_folder,
-                                             sort_field,
-                                             sort_reverse)
+    documents = handle_doc_folder_query_sort(
+        query, doc_folder, sort_field, sort_reverse
+    )
 
     if not _all:
         from papis.pick import pick_doc
+
         documents = [doc for doc in pick_doc(documents) if doc]
 
     return documents
 
 
 def bypass(
-        group: click.Group,
-        command: click.Command,
-        command_name: str) -> Callable[..., Any]:
+    group: click.Group, command: click.Command, command_name: str
+) -> Callable[..., Any]:
     """Overwrite existing ``papis`` commands.
 
     This function is especially important for developing scripts in ``papis``.
@@ -344,4 +355,5 @@ def bypass(
     def _decorator(new_callback: Callable[..., Any]) -> None:
         command.bypassed = command.callback  # ty: ignore[missing-attribute]
         command.callback = new_callback
+
     return _decorator

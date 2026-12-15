@@ -22,20 +22,15 @@ def widget(unquoted_file_path: str) -> None:
 
     with wh.flex("center"):
         with t.div(cls="btn-group", role="group"):
-            with t.a(href=viewer_path,
-                     cls="btn btn-outline-success",
-                     target="_blank"):
+            with t.a(href=viewer_path, cls="btn btn-outline-success", target="_blank"):
                 wh.icon_span("square-arrow-up-right", "Open in new window")
-            with t.a(href=unquoted_file_path,
-                     cls="btn btn-outline-success",
-                     target="_blank"):
+            with t.a(
+                href=unquoted_file_path, cls="btn btn-outline-success", target="_blank"
+            ):
                 wh.icon_span("download", "Download")
 
     if detect_epubjs():
-        t.iframe(src=viewer_path,
-                 style="resize: vertical",
-                 width="100%",
-                 height="800")
+        t.iframe(src=viewer_path, style="resize: vertical", width="100%", height="800")
     else:
         t.pre(error_message(), cls="alert alert-warning")
 

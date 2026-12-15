@@ -9,6 +9,7 @@ Command-line interface
 .. click:: papis.commands.edit:cli
     :prog: papis edit
 """
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -25,14 +26,13 @@ if TYPE_CHECKING:
 logger = papis.logging.get_logger(__name__)
 
 
-def run(document: Document,
-        wait: bool = True,
-        git: bool = False) -> None:
+def run(document: Document, wait: bool = True, git: bool = False) -> None:
     from papis.document import describe, to_dict
 
     info_file_path = document.get_info_file()
     if not info_file_path:
         from papis.exceptions import DocumentFolderNotFound
+
         raise DocumentFolderNotFound(describe(document))
 
     old_dict = to_dict(document)
@@ -40,11 +40,13 @@ def run(document: Document,
     import subprocess
 
     from papis.utils import general_open
+
     try:
         general_open(info_file_path, "editor", wait=wait)
     except subprocess.CalledProcessError as exc:
-        logger.error("Editor exited with code %d. Document is not updated.",
-                     exc.returncode)
+        logger.error(
+            "Editor exited with code %d. Document is not updated.", exc.returncode
+        )
         return
 
     document.load()
@@ -56,9 +58,11 @@ def run(document: Document,
         return
 
     from papis.hooks import run as run_hook
+
     run_hook("on_edit_done", document)
 
     from papis.database import get_database
+
     db = get_database()
     db.update(document)
 
@@ -69,13 +73,13 @@ def run(document: Document,
             git_add_and_commit(
                 str(document.get_main_folder()),
                 info_file_path,
-                f"Update information for '{describe(document)}'")
+                f"Update information for '{describe(document)}'",
+            )
         except GitError as exc:
             logger.error("%s", exc)
 
 
-def edit_notes(document: Document,
-               git: bool = False) -> None:
+def edit_notes(document: Document, git: bool = False) -> None:
     from papis.document import describe
 
     logger.debug("Editing notes.")
@@ -84,22 +88,29 @@ def edit_notes(document: Document,
     if notes is not None and not isinstance(notes, str):
         logger.error(
             "Cannot edit notes! Ensure that a single relative file name "
-            "is present in the 'info.yml' file.")
-        logger.error("Notes have type '%s' not 'str': %s",
-                     type(notes).__name__, describe(document))
+            "is present in the 'info.yml' file."
+        )
+        logger.error(
+            "Notes have type '%s' not 'str': %s",
+            type(notes).__name__,
+            describe(document),
+        )
         return
 
     from papis.notes import notes_path_ensured
+
     notes_path = notes_path_ensured(document)
 
     import subprocess
 
     from papis.api import edit_file
+
     try:
         edit_file(notes_path)
     except subprocess.CalledProcessError as exc:
-        logger.error("Editor exited with code %d. Notes are not updated.",
-                     exc.returncode)
+        logger.error(
+            "Editor exited with code %d. Notes are not updated.", exc.returncode
+        )
         return
 
     if git:
@@ -109,9 +120,7 @@ def edit_notes(document: Document,
             folder = document.get_main_folder()
             if folder:
                 msg = f"Update notes for '{describe(document)}'"
-                git_add_and_commit(folder,
-                               [notes_path, document.get_info_file()],
-                               msg)
+                git_add_and_commit(folder, [notes_path, document.get_info_file()], msg)
         except GitError as exc:
             logger.error("%s", exc)
 
@@ -122,31 +131,26 @@ def edit_notes(document: Document,
 @papis.cli.doc_folder_option()
 @papis.cli.git_option(help="Add changes made to the info file.")
 @papis.cli.sort_option()
-@papis.cli.bool_flag(
-    "-n", "--notes",
-    help="Edit notes associated to the document.")
+@papis.cli.bool_flag("-n", "--notes", help="Edit notes associated to the document.")
 @papis.cli.all_option()
-@click.option(
-    "-e",
-    "--editor",
-    help="Editor to be used.",
-    default=None)
-def cli(query: str,
-        doc_folder: tuple[str, ...],
-        git: bool,
-        notes: bool,
-        _all: bool,
-        editor: str | None,
-        sort_field: str | None,
-        sort_reverse: bool) -> None:
+@click.option("-e", "--editor", help="Editor to be used.", default=None)
+def cli(
+    query: str,
+    doc_folder: tuple[str, ...],
+    git: bool,
+    notes: bool,
+    _all: bool,
+    editor: str | None,
+    sort_field: str | None,
+    sort_reverse: bool,
+) -> None:
     """Edit document information from a given library."""
-    documents = papis.cli.handle_doc_folder_query_all_sort(query,
-                                                           doc_folder,
-                                                           sort_field,
-                                                           sort_reverse,
-                                                           _all)
+    documents = papis.cli.handle_doc_folder_query_all_sort(
+        query, doc_folder, sort_field, sort_reverse, _all
+    )
     if not documents:
         from papis.strings import no_documents_retrieved_message
+
         logger.warning(no_documents_retrieved_message)
         return
 

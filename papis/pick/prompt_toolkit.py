@@ -17,12 +17,12 @@ class PromptToolkitPicker(Picker[T]):
     """A picker that uses ``prompt_toolkit`` as a backend."""
 
     def __call__(
-            self,
-            items: Sequence[T],
-            header_filter: Callable[[T], str] = str,
-            match_filter: Callable[[T], str] = str,
-            default_index: int = 0
-            ) -> list[T]:
+        self,
+        items: Sequence[T],
+        header_filter: Callable[[T], str] = str,
+        match_filter: Callable[[T], str] = str,
+        default_index: int = 0,
+    ) -> list[T]:
         from papis.tui.picker import PickerApplication
 
         if len(items) == 0:
@@ -33,10 +33,7 @@ class PromptToolkitPicker(Picker[T]):
 
         def run() -> list[T]:
             picker = PickerApplication(
-                items,
-                default_index,
-                header_filter,
-                match_filter
+                items, default_index, header_filter, match_filter
             )
             picker.run()
 
@@ -54,10 +51,12 @@ class PromptToolkitPicker(Picker[T]):
         # so we just error out in that case.
         if not sys.stdout.isatty():
             if not sys.stderr.isatty():
-                logger.error("Cannot show the picker when no interactive output "
-                             "is available. Both 'stdout' and 'stderr' are not "
-                             "connected as TTY interfaces (likely being piped to "
-                             "some other process).")
+                logger.error(
+                    "Cannot show the picker when no interactive output "
+                    "is available. Both 'stdout' and 'stderr' are not "
+                    "connected as TTY interfaces (likely being piped to "
+                    "some other process)."
+                )
                 return []
 
             from contextlib import redirect_stdout

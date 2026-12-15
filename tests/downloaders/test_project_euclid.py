@@ -17,15 +17,17 @@ PROJECT_EUCLID_URLS = (
     "-expansions/ade/1391109086.short",
     "https://projecteuclid.org/journals/duke-mathematical-journal/volume-164/"
     "issue-13/Delocalization-of-eigenvectors-of-random-matrices-with-independent"
-    "-entries/10.1215/00127094-3129809.short"
-    )
+    "-entries/10.1215/00127094-3129809.short",
+)
 
 
 @pytest.mark.parametrize("url", PROJECT_EUCLID_URLS)
-def test_project_euclid_fetch(tmp_config: TemporaryConfiguration,
-                              resource_cache: ResourceCache,
-                              monkeypatch: pytest.MonkeyPatch,
-                              url: str) -> None:
+def test_project_euclid_fetch(
+    tmp_config: TemporaryConfiguration,
+    resource_cache: ResourceCache,
+    monkeypatch: pytest.MonkeyPatch,
+    url: str,
+) -> None:
     cls = get_downloader_by_name("projecteuclid")
     assert cls is ProjectEuclidDownloader
 
@@ -36,8 +38,9 @@ def test_project_euclid_fetch(tmp_config: TemporaryConfiguration,
     infile = f"ProjectEuclid_{uid}.html"
     outfile = f"ProjectEuclid_{uid}_Out.json"
 
-    monkeypatch.setattr(down, "_get_body",
-                        lambda: resource_cache.get_remote_resource(infile, url))
+    monkeypatch.setattr(
+        down, "_get_body", lambda: resource_cache.get_remote_resource(infile, url)
+    )
     monkeypatch.setattr(down, "download_document", lambda: None)
 
     # NOTE: bibtex add some extra fields, so we just disable it for the test

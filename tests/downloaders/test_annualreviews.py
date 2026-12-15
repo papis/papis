@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 ANNUAL_REVIEWS_URLS = (
     "https://www.annualreviews.org/doi/10.1146/annurev-conmatphys-031214-014726",
-    )
+)
 
 
 def test_annual_review_match(tmp_config: TemporaryConfiguration) -> None:
@@ -21,12 +21,13 @@ def test_annual_review_match(tmp_config: TemporaryConfiguration) -> None:
         "https://www.annualreviews.org",
         "http://www.annualreviews.org",
         "https://www.annualreviews.org/some/link/false",
-        *ANNUAL_REVIEWS_URLS)
+        *ANNUAL_REVIEWS_URLS,
+    )
 
     invalid_urls = (
         "https://www.annualreviews.com",
         "https://www.yearlyreviews.com",
-        )
+    )
 
     for url in valid_urls:
         assert isinstance(AnnualReviewsDownloader.match(url), AnnualReviewsDownloader)
@@ -37,10 +38,12 @@ def test_annual_review_match(tmp_config: TemporaryConfiguration) -> None:
 
 @pytest.mark.skip(reason="annualreviews.org disallows web scrapers (cloudflare)")
 @pytest.mark.parametrize("url", ANNUAL_REVIEWS_URLS)
-def test_annual_review_fetch(tmp_config: TemporaryConfiguration,
-                             resource_cache: ResourceCache,
-                             monkeypatch: pytest.MonkeyPatch,
-                             url: str) -> None:
+def test_annual_review_fetch(
+    tmp_config: TemporaryConfiguration,
+    resource_cache: ResourceCache,
+    monkeypatch: pytest.MonkeyPatch,
+    url: str,
+) -> None:
     cls = get_downloader_by_name("annualreviews")
     assert cls is AnnualReviewsDownloader
 
@@ -51,8 +54,9 @@ def test_annual_review_fetch(tmp_config: TemporaryConfiguration,
     infile = f"AnnualReview_{uid}.html"
     outfile = f"AnnualReview_{uid}_Out.json"
 
-    monkeypatch.setattr(down, "_get_body",
-                        lambda: resource_cache.get_remote_resource(infile, url))
+    monkeypatch.setattr(
+        down, "_get_body", lambda: resource_cache.get_remote_resource(infile, url)
+    )
     monkeypatch.setattr(down, "download_document", lambda: None)
 
     # NOTE: bibtex add some extra fields, so we just disable it for the test

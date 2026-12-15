@@ -11,6 +11,7 @@ Command-line interface
 .. click:: papis.commands.rm:cli
     :prog: papis rm
 """
+
 from __future__ import annotations
 
 import os
@@ -27,13 +28,16 @@ if TYPE_CHECKING:
 logger = papis.logging.get_logger(__name__)
 
 
-def run(document: Document,
-        filepath: str | None = None,
-        notespath: str | None = None,
-        git: bool = False) -> None:
+def run(
+    document: Document,
+    filepath: str | None = None,
+    notespath: str | None = None,
+    git: bool = False,
+) -> None:
     """Main method to the rm command."""
 
     from papis.database import get_database
+
     db = get_database()
     doc_folder = document.get_main_folder()
 
@@ -47,6 +51,7 @@ def run(document: Document,
 
     if not doc_folder:
         from papis.exceptions import DocumentFolderNotFound
+
         raise DocumentFolderNotFound(describe(document))
 
     if filepath is not None:
@@ -84,9 +89,7 @@ def run(document: Document,
             try:
                 topfolder = os.path.dirname(os.path.abspath(doc_folder))
                 git_rm_cached(topfolder, doc_folder, recursive=True)
-                git_commit(
-                    topfolder,
-                    f"Remove document '{describe(document)}'")
+                git_commit(topfolder, f"Remove document '{describe(document)}'")
             except GitError as exc:
                 logger.error("%s", exc)
 
@@ -98,35 +101,37 @@ def run(document: Document,
 @papis.cli.sort_option()
 @papis.cli.doc_folder_option()
 @papis.cli.bool_flag(
-    "--file", "_file",
-    help="Remove files from a document instead of the whole folder.")
+    "--file", "_file", help="Remove files from a document instead of the whole folder."
+)
 @papis.cli.bool_flag(
-    "-n", "--notes", "_notes",
-    help="Remove the notes file from a document instead of the whole folder.")
-@papis.cli.bool_flag(
-    "-f", "--force",
-    help="Do not confirm removal.")
+    "-n",
+    "--notes",
+    "_notes",
+    help="Remove the notes file from a document instead of the whole folder.",
+)
+@papis.cli.bool_flag("-f", "--force", help="Do not confirm removal.")
 @papis.cli.all_option()
-def cli(query: str,
-        git: bool,
-        _file: bool,
-        _notes: bool,
-        force: bool,
-        _all: bool,
-        doc_folder: tuple[str, ...],
-        sort_field: str | None,
-        sort_reverse: bool) -> None:
+def cli(
+    query: str,
+    git: bool,
+    _file: bool,
+    _notes: bool,
+    force: bool,
+    _all: bool,
+    doc_folder: tuple[str, ...],
+    sort_field: str | None,
+    sort_reverse: bool,
+) -> None:
     """
     Remove a document, a file, or a notes-file.
     """
 
-    documents = papis.cli.handle_doc_folder_query_all_sort(query,
-                                                           doc_folder,
-                                                           sort_field,
-                                                           sort_reverse,
-                                                           _all)
+    documents = papis.cli.handle_doc_folder_query_all_sort(
+        query, doc_folder, sort_field, sort_reverse, _all
+    )
     if not documents:
         from papis.strings import no_documents_retrieved_message
+
         logger.warning(no_documents_retrieved_message)
         return
 
@@ -151,10 +156,7 @@ def cli(query: str,
         for document in documents:
             if "notes" not in document:
                 continue
-            notespath = os.path.join(
-                str(document.get_main_folder()),
-                document["notes"]
-            )
+            notespath = os.path.join(str(document.get_main_folder()), document["notes"])
             if not force:
                 tbar = f"The file {notespath} would be removed"
                 if not confirm("Are you sure?", bottom_toolbar=tbar):
@@ -171,7 +173,8 @@ def cli(query: str,
                 text_area(
                     text=dump(document),
                     title="This document will be removed",
-                    lexer_name="yaml")
+                    lexer_name="yaml",
+                )
                 if not confirm("Do you want to remove the document?"):
                     continue
 

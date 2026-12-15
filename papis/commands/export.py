@@ -55,6 +55,7 @@ Command-line interface
 .. click:: papis.commands.export:cli
     :prog: papis export
 """
+
 from __future__ import annotations
 
 import os
@@ -84,20 +85,24 @@ def run(documents: list[Document], to_format: str) -> str:
     try:
         exporter = get_exporter_by_name(to_format)
     except PluginError as exc:
-        logger.error("Could not load exporter for format '%s'.",
-                     to_format, exc_info=exc)
+        logger.error(
+            "Could not load exporter for format '%s'.", to_format, exc_info=exc
+        )
         return ""
 
     try:
         result = exporter(documents)
     except Exception as exc:
-        logger.error("Failed to export documents to format '%s'.",
-                     to_format, exc_info=exc)
+        logger.error(
+            "Failed to export documents to format '%s'.", to_format, exc_info=exc
+        )
         return ""
 
     if not isinstance(result, str):
-        logger.warning("Exporter for format '%s' did not return a string. This "
-                       "is likely a bug!", to_format)
+        logger.warning(
+            "Exporter for format '%s' did not return a string. This is likely a bug!",
+            to_format,
+        )
         result = str(result)
 
     return result
@@ -109,9 +114,7 @@ def run(documents: list[Document], to_format: str) -> str:
 @papis.cli.doc_folder_option()
 @papis.cli.sort_option()
 @papis.cli.all_option()
-@papis.cli.bool_flag(
-    "--folder",
-    help="Export document folder to share.")
+@papis.cli.bool_flag("--folder", help="Export document folder to share.")
 @click.option(
     "-o",
     "--out",
@@ -121,39 +124,40 @@ def run(documents: list[Document], to_format: str) -> str:
 )
 @click.option(
     "-f",
-    "--format", "fmt",
+    "--format",
+    "fmt",
     help="Export format for document metadata.",
     type=str,
     default="bibtex",
 )
 @papis.cli.bool_flag("--list-exporters", help="List all supported exporters.")
 @papis.cli.bool_flag(
-    "-p",
-    "--append",
-    help="Append to '--out' path instead of overwriting.")
-@papis.cli.bool_flag(
-    "-b",
-    "--batch",
-    help="Do not prompt when overwriting a file.")
-def cli(query: str,
-        doc_folder: tuple[str, ...],
-        sort_field: str | None,
-        sort_reverse: bool,
-        folder: str,
-        out: str,
-        fmt: str,
-        list_exporters: bool,
-        append: bool,
-        batch: bool,
-        _all: bool) -> None:
+    "-p", "--append", help="Append to '--out' path instead of overwriting."
+)
+@papis.cli.bool_flag("-b", "--batch", help="Do not prompt when overwriting a file.")
+def cli(
+    query: str,
+    doc_folder: tuple[str, ...],
+    sort_field: str | None,
+    sort_reverse: bool,
+    folder: str,
+    out: str,
+    fmt: str,
+    list_exporters: bool,
+    append: bool,
+    batch: bool,
+    _all: bool,
+) -> None:
     """Export a document from a given library."""
     if list_exporters:
         from papis.commands.list import list_plugins
+
         for o in list_plugins(show_exporters=True, verbose=True):
             click.echo(o)
         return
 
     from papis.exporters import get_available_exporters
+
     known_exporters = get_available_exporters()
 
     if fmt not in known_exporters:
@@ -161,11 +165,9 @@ def cli(query: str,
         logger.error("Supported formats are: ['%s'].", "', '".join(known_exporters))
         return
 
-    documents = papis.cli.handle_doc_folder_query_all_sort(query,
-                                                           doc_folder,
-                                                           sort_field,
-                                                           sort_reverse,
-                                                           _all)
+    documents = papis.cli.handle_doc_folder_query_all_sort(
+        query, doc_folder, sort_field, sort_reverse, _all
+    )
     if not documents:
         from papis.strings import no_documents_retrieved_message
 

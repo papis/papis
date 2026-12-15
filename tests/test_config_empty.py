@@ -22,9 +22,9 @@ def test_empty_config(tmp_config: TemporaryConfiguration) -> None:
     assert papis.config.getstring("picktool") == settings["picktool"]
 
 
-@pytest.mark.config_setup(overwrite=True, settings={
-    "papers": {"dir": "/some/directory/probably"}
-    })
+@pytest.mark.config_setup(
+    overwrite=True, settings={"papers": {"dir": "/some/directory/probably"}}
+)
 def test_config_with_no_general_settings(tmp_config: TemporaryConfiguration) -> None:
     import papis.config
     from papis.defaults import settings
@@ -35,9 +35,9 @@ def test_config_with_no_general_settings(tmp_config: TemporaryConfiguration) -> 
     assert papis.config.getstring("picktool") == settings["picktool"]
 
 
-@pytest.mark.config_setup(overwrite=True, settings={
-    "books": {"dir": "/some/directory/probably"}
-    })
+@pytest.mark.config_setup(
+    overwrite=True, settings={"books": {"dir": "/some/directory/probably"}}
+)
 def test_config_different_default_library(tmp_config: TemporaryConfiguration) -> None:
     import papis.config
     from papis.defaults import settings

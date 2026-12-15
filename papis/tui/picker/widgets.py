@@ -40,12 +40,8 @@ class MessageToolbar(ConditionalContainer):
         self.message = None
         self.text_control = FormattedTextControl(text="")
         super().__init__(
-            content=Window(
-                style=style,
-                content=self.text_control,
-                height=1
-            ),
-            filter=Condition(lambda: bool(self.text_control.text))
+            content=Window(style=style, content=self.text_control, height=1),
+            filter=Condition(lambda: bool(self.text_control.text)),
         )
 
     @property
@@ -63,24 +59,24 @@ class InfoWindow(ConditionalContainer):
         self.buf.text = ""
 
         from pygments.util import ClassNotFound
+
         try:
-            lexer = cast("type[Lexer]",
-                         cast("Any", find_lexer_class_by_name(lexer_name)))
+            lexer = cast(
+                "type[Lexer]", cast("Any", find_lexer_class_by_name(lexer_name))
+            )
         except ClassNotFound:
             lexer = None
 
         self.lexer = PygmentsLexer(lexer) if lexer is not None else None
 
-        self.window = HSplit([
-            HorizontalLine(),
-            Window(
-                content=BufferControl(buffer=self.buf, lexer=self.lexer)
-            )
-        ], height=Dimension(min=5, max=20, weight=1))
-        super().__init__(
-            content=self.window,
-            filter=has_focus(self)
+        self.window = HSplit(
+            [
+                HorizontalLine(),
+                Window(content=BufferControl(buffer=self.buf, lexer=self.lexer)),
+            ],
+            height=Dimension(min=5, max=20, weight=1),
         )
+        super().__init__(content=self.window, filter=has_focus(self))
 
     @property
     def text(self) -> str:
@@ -95,14 +91,9 @@ class HelpWindow(ConditionalContainer):
     def __init__(self) -> None:
         self.text_control = FormattedTextControl(text=HTML(""))
         self.window = Window(
-            content=self.text_control,
-            always_hide_cursor=True,
-            align=WindowAlign.LEFT
+            content=self.text_control, always_hide_cursor=True, align=WindowAlign.LEFT
         )
-        super().__init__(
-            content=self.window,
-            filter=has_focus(self.window)
-        )
+        super().__init__(content=self.window, filter=has_focus(self.window))
 
     @property
     def text(self) -> AnyFormattedText:

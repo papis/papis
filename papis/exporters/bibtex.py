@@ -16,16 +16,34 @@ _CASE_WORD_RE = re.compile(r"(?<!\\)\b[^\W\d_]+")
 # keep them here as well. We might want to make this configurable..
 BIBTEX_PROTECT_CASE_FIELDS = frozenset({
     # title-like fields
-    "title", "subtitle", "origtitle", "shorttitle", "titleaddon",
-    "booktitle", "booksubtitle", "booktitleaddon",
-    "maintitle", "mainsubtitle", "maintitleaddon",
-    "journal", "journaltitle", "journalsubtitle", "shortjournal", "journaltitleaddon",
-    "issuetitle", "issuesubtitle", "issuetitleaddon",
+    "title",
+    "subtitle",
+    "origtitle",
+    "shorttitle",
+    "titleaddon",
+    "booktitle",
+    "booksubtitle",
+    "booktitleaddon",
+    "maintitle",
+    "mainsubtitle",
+    "maintitleaddon",
+    "journal",
+    "journaltitle",
+    "journalsubtitle",
+    "shortjournal",
+    "journaltitleaddon",
+    "issuetitle",
+    "issuesubtitle",
+    "issuetitleaddon",
     "eventtitle",
     # proper-name fields
-    "publisher", "origpublisher",
-    "organization", "institution", "school",
-    "series", "shortseries",
+    "publisher",
+    "origpublisher",
+    "organization",
+    "institution",
+    "school",
+    "series",
+    "shortseries",
     "venue",
 })
 
@@ -55,9 +73,8 @@ def _to_bibtexparser_v2(entry: dict[str, Any], *, indent: int) -> str:
         entry_type=entry_type,
         key=key,
         fields=[
-            Field(key=key, value=value, enclosing="{")
-            for key, value in entry.items()
-        ]
+            Field(key=key, value=value, enclosing="{") for key, value in entry.items()
+        ],
     )
 
     library = Library(blocks=[bibentry])
@@ -78,12 +95,15 @@ def _bibtex_protect_case(text: str) -> str:
     return _CASE_WORD_RE.sub(protect, text)
 
 
-def to_bibtex(document: Document, *,
-              bibtex_unicode: bool | None = None,
-              bibtex_journal_key: str | None = None,
-              bibtex_export_file: bool | None = None,
-              bibtex_protect_case: bool | None = None,
-              indent: int = 2) -> str:
+def to_bibtex(
+    document: Document,
+    *,
+    bibtex_unicode: bool | None = None,
+    bibtex_journal_key: str | None = None,
+    bibtex_export_file: bool | None = None,
+    bibtex_protect_case: bool | None = None,
+    indent: int = 2,
+) -> str:
     """Convert a document to a BibTeX containing only valid metadata.
 
     To convert a document, it must have a valid BibTeX type
@@ -118,8 +138,10 @@ def to_bibtex(document: Document, *,
         try:
             # NOTE: this option is deprecated and should be removed in the future
             bibtex_export_file = getboolean("bibtex-export-zotero-file")
-            logger.warning("The 'bibtex-export-zotero-file' option is deprecated. "
-                           "Use 'bibtex-export-file' instead.")
+            logger.warning(
+                "The 'bibtex-export-zotero-file' option is deprecated. "
+                "Use 'bibtex-export-file' instead."
+            )
         except DefaultSettingValueMissing:
             bibtex_export_file = getboolean("bibtex-export-file")
 
@@ -138,9 +160,11 @@ def to_bibtex(document: Document, *,
         elif dtype in bibtex_type_converter:
             bibtex_type = bibtex_type_converter[dtype]
         else:
-            logger.error("Invalid BibTeX type '%s' in document: '%s'.",
-                         dtype,
-                         document.get_info_file())
+            logger.error(
+                "Invalid BibTeX type '%s' in document: '%s'.",
+                dtype,
+                document.get_info_file(),
+            )
             return ""
 
     if not bibtex_type:
@@ -151,8 +175,7 @@ def to_bibtex(document: Document, *,
     # determine ref value
     ref = create_reference(document)
     if not ref:
-        logger.error("No valid ref found for document: '%s'.",
-                     document.get_info_file())
+        logger.error("No valid ref found for document: '%s'.", document.get_info_file())
 
         return ""
 
@@ -190,7 +213,9 @@ def to_bibtex(document: Document, *,
             else:
                 logger.warning(
                     "'journal-key' key '%s' is not present for ref '%s'.",
-                    bibtex_journal_key, document["ref"])
+                    bibtex_journal_key,
+                    document["ref"],
+                )
         elif bib_key == "author" and "author_list" in document:
             bib_value = author_list_to_author(document, document["author_list"])
 

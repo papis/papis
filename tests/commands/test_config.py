@@ -24,6 +24,7 @@ def test_config_section(tmp_config: TemporaryConfiguration) -> None:
     # NOTE: imported to register the `bibtex` default settings
     import papis.commands.bibtex
     from papis.commands.config import run
+
     section = papis.config.get_general_settings_name()
     config = papis.config.get_configuration()
     defaults = papis.config.get_default_settings()
@@ -37,7 +38,7 @@ def test_config_section(tmp_config: TemporaryConfiguration) -> None:
     assert result == {
         "auto-read": papis.config.getstring("auto-read", section="bibtex"),
         "notes-name": str(papis.config.getformatpattern("notes-name")),
-        }
+    }
 
     # checks:
     # * existing key in given section: `dir`
@@ -46,7 +47,7 @@ def test_config_section(tmp_config: TemporaryConfiguration) -> None:
     assert result == {
         "dir": config.default_info["papers"]["dir"],
         "default-library": config.default_info[section]["default-library"],
-        }
+    }
 
     # checks:
     # * reading all the sections
@@ -57,6 +58,7 @@ def test_config_section(tmp_config: TemporaryConfiguration) -> None:
 @pytest.mark.config_setup(overwrite=True, settings={})
 def test_config_section_defaults(tmp_config: TemporaryConfiguration) -> None:
     from papis.commands.config import run
+
     defaults = papis.config.get_default_settings()
 
     # checks:
@@ -68,7 +70,7 @@ def test_config_section_defaults(tmp_config: TemporaryConfiguration) -> None:
     assert result == {
         "editmode": papis.config.getstring("editmode", section="tui"),
         "notes-name": str(papis.config.getformatpattern("notes-name")),
-        }
+    }
 
     # checks:
     # * reading all the sections

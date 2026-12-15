@@ -276,9 +276,7 @@ def run(
         )
 
         try:
-            git_rm_cached(str(source_lib_dir),
-                                str(main_folder_old),
-                                recursive=True)
+            git_rm_cached(str(source_lib_dir), str(main_folder_old), recursive=True)
             if target_lib_dir == source_lib_dir:
                 git_add(str(source_lib_dir), str(main_folder_new))
                 git_commit(

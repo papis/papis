@@ -81,7 +81,8 @@ except ImportError:
             qs_b = self.fp.read(self.length)
             if not isinstance(qs_b, bytes):
                 raise ValueError(
-                    f"'{self.fp}' should return bytes, got {type(qs_b).__name__}")
+                    f"'{self.fp}' should return bytes, got {type(qs_b).__name__}"
+                )
 
             qs = qs_b.decode(self.encoding, self.errors)
             if self.qs_on_post:
@@ -94,7 +95,8 @@ except ImportError:
                 encoding=self.encoding,
                 errors=self.errors,
                 max_num_fields=self.max_num_fields,
-                separator=self.separator)
+                separator=self.separator,
+            )
 
             self.list = [MiniFieldStorage(key, value) for key, value in query]
 
@@ -116,11 +118,14 @@ def redirecting(to: str) -> AnyFn:
     """
     Decorator to redirect http requests easily.
     """
+
     def wrapper(fn: AnyFn) -> AnyFn:
         def wrapped(self: Any, *args: Any, **kwargs: Any) -> None:
             fn(self, *args, **kwargs)
             self.redirect(to)
+
         return wrapped
+
     return wrapper
 
 
@@ -128,16 +133,17 @@ def ok_html(fun: AnyFn) -> AnyFn:
     """
     Decorator to assert that the response is html code
     """
+
     def wrapped(self: Any, *args: Any, **kwargs: Any) -> Any:
         self.send_response(200)
         self.send_header_html()
         self.end_headers()
         return fun(self, *args, **kwargs)
+
     return wrapped
 
 
 class PapisRequestHandler(http.server.BaseHTTPRequestHandler):
-
     """
     The main request handler of the Papis web application.
     """
@@ -172,6 +178,7 @@ class PapisRequestHandler(http.server.BaseHTTPRequestHandler):
         cleaned_query = urllib.parse.unquote_plus(query)
 
         from papis.api import get_documents_in_lib
+
         docs = get_documents_in_lib(libname, cleaned_query)
         self.page_main(libname, docs, cleaned_query)
 
@@ -179,19 +186,23 @@ class PapisRequestHandler(http.server.BaseHTTPRequestHandler):
         self._handle_lib(libname)
 
         from papis.api import get_all_documents_in_lib
+
         docs = get_all_documents_in_lib(libname)
         self.page_main(libname, docs, "All documents")
 
-    def page_main(self,
-                  libname: str | None = None,
-                  docs: list[Document] | None = None,
-                  query: str | None = None) -> None:
+    def page_main(
+        self,
+        libname: str | None = None,
+        docs: list[Document] | None = None,
+        query: str | None = None,
+    ) -> None:
         from papis.web.search import QUERY_PLACEHOLDER, html
 
         if docs is None:
             docs = []
 
         from papis.api import get_all_documents_in_lib, get_lib_name
+
         libname = libname or get_lib_name()
         self._handle_lib(libname)
 
@@ -204,11 +215,13 @@ class PapisRequestHandler(http.server.BaseHTTPRequestHandler):
 
         libfolder = papis.config.get_lib_from_name(libname).path
         placeholder = QUERY_PLACEHOLDER
-        page = html(documents=docs,
-                    libname=libname,
-                    libfolder=libfolder,
-                    pretitle=query or "HOME",
-                    query=query or placeholder)
+        page = html(
+            documents=docs,
+            libname=libname,
+            libfolder=libfolder,
+            pretitle=query or "HOME",
+            query=query or placeholder,
+        )
         self.wfile.write(bytes(str(page), "utf-8"))
         self.wfile.flush()
 
@@ -218,32 +231,34 @@ class PapisRequestHandler(http.server.BaseHTTPRequestHandler):
         self._handle_lib(libname)
 
         from papis.database import get_database
+
         db = get_database(libname)
         db.clear()
         db.initialize()
 
     @ok_html
-    def page_tags(self, libname: str | None = None,
-                  sort_by: str | None = None) -> None:
+    def page_tags(self, libname: str | None = None, sort_by: str | None = None) -> None:
         from papis.api import get_all_documents_in_lib, get_lib_name
+
         libname = libname or get_lib_name()
         self._handle_lib(libname)
         docs = get_all_documents_in_lib(libname)
 
         from papis.web.tags import ensure_tags_list, html
-        tags_of_tags = [tag
-                        for d in docs
-                        for tag in ensure_tags_list(d["tags"])]
+
+        tags_of_tags = [tag for d in docs for tag in ensure_tags_list(d["tags"])]
         if TAGS_LIST.get(libname) is None:
             lib_tags = collections.defaultdict(int)
             for tag in tags_of_tags:
                 lib_tags[tag] += 1
             TAGS_LIST[libname] = lib_tags
 
-        page = html(libname=libname,
-                    pretitle="TAGS",
-                    tags=TAGS_LIST[libname] or {},
-                    sort_by=sort_by or "")
+        page = html(
+            libname=libname,
+            pretitle="TAGS",
+            tags=TAGS_LIST[libname] or {},
+            sort_by=sort_by or "",
+        )
 
         self.wfile.write(bytes(str(page), "utf-8"))
         self.wfile.flush()
@@ -251,6 +266,7 @@ class PapisRequestHandler(http.server.BaseHTTPRequestHandler):
     @ok_html
     def page_tags_refresh(self, libname: str | None = None) -> None:
         from papis.api import get_lib_name
+
         libname = libname or get_lib_name()
 
         self._handle_lib(libname)
@@ -260,9 +276,11 @@ class PapisRequestHandler(http.server.BaseHTTPRequestHandler):
     @ok_html
     def page_libraries(self) -> None:
         from papis.api import get_lib_name
+
         libname = get_lib_name()
 
         from papis.web.libraries import html
+
         page = html(libname=libname)
         self.wfile.write(bytes(str(page), "utf-8"))
         self.wfile.flush()
@@ -281,6 +299,7 @@ class PapisRequestHandler(http.server.BaseHTTPRequestHandler):
         doc = self._get_document(libname, papis_id)
 
         from papis.citations import fetch_and_save_citations
+
         fetch_and_save_citations(doc)
         self._redirect_back()
 
@@ -289,6 +308,7 @@ class PapisRequestHandler(http.server.BaseHTTPRequestHandler):
         doc = self._get_document(libname, papis_id)
 
         from papis.citations import fetch_and_save_cited_by_from_database
+
         fetch_and_save_cited_by_from_database(doc)
         self._redirect_back()
 
@@ -296,6 +316,7 @@ class PapisRequestHandler(http.server.BaseHTTPRequestHandler):
         logger.info("Getting libraries.")
 
         from papis.api import get_libraries
+
         libs = get_libraries()
         logger.debug("Found libraries: '%s'.", "', '".join(libs))
 
@@ -317,6 +338,7 @@ class PapisRequestHandler(http.server.BaseHTTPRequestHandler):
         self._handle_lib(libname)
 
         from papis.api import get_all_documents_in_lib
+
         docs = get_all_documents_in_lib(libname)
         self.serve_documents(docs)
 
@@ -326,6 +348,7 @@ class PapisRequestHandler(http.server.BaseHTTPRequestHandler):
         logger.info("Querying in library '%s' for '%s'.", libname, cleaned_query)
 
         from papis.api import get_documents_in_lib
+
         docs = get_documents_in_lib(libname, cleaned_query)
         self.serve_documents(docs)
 
@@ -346,11 +369,11 @@ class PapisRequestHandler(http.server.BaseHTTPRequestHandler):
         self._send_json(docs)
 
     def redirect(self, url: str, code: int = 301) -> None:
-        page = (f"""
+        page = f"""
                   <head>
                      <meta http-equiv="Refresh" content="0; URL={url}">
                   </head>
-                """)
+                """
         self.send_response(code)
         self.send_header_html()
         self.send_header("Location", url)
@@ -364,9 +387,11 @@ class PapisRequestHandler(http.server.BaseHTTPRequestHandler):
 
     def get_document_format(self, libname: str, query: str, fmt: str) -> None:
         from papis.api import get_documents_in_lib
+
         docs = get_documents_in_lib(libname, query)
 
         from papis.commands.export import run as export
+
         fmts = export(docs, fmt)
 
         self._ok()
@@ -387,8 +412,7 @@ class PapisRequestHandler(http.server.BaseHTTPRequestHandler):
         else:
             raise FileNotFoundError(f"File '{path}' does not exist")
 
-    def process_routes(self,
-                       routes: list[tuple[str, Any]]) -> None:
+    def process_routes(self, routes: list[tuple[str, Any]]) -> None:
         """
         Performs the actions of the given routes and dispatches a 404
         page if there is an error.
@@ -402,34 +426,34 @@ class PapisRequestHandler(http.server.BaseHTTPRequestHandler):
         except Exception as e:
             self._send_json_error(400, str(e))
         else:
-            self._send_json_error(404,
-                                  f"Server path {self.path} not understood"
-                                  )
+            self._send_json_error(404, f"Server path {self.path} not understood")
 
     def _handle_lib(self, libname: str) -> None:  # ruff:ignore[unused-self]
         from papis.api import set_lib_from_name
+
         set_lib_from_name(libname)
 
-    def _get_document(self,
-                      libname: str,
-                      papis_id: str) -> Document:
+    def _get_document(self, libname: str, papis_id: str) -> Document:
         self._handle_lib(libname)
 
         from papis.database import get_database
+
         db = get_database(libname)
         doc = db.find_by_id(papis_id)
         if not doc:
             raise ValueError(
                 f"Document with ref '{papis_id}' not found in the database"
-                )
+            )
         return doc
 
     def _get_form(self, method: str = "POST") -> FieldStorage:
         # FIXME: rfile is a BufferedIOBase and fp is a IO[Any]. This seems to be
         # a bug in the type annotations for one of these classes
-        return FieldStorage(fp=self.rfile,  # ty: ignore[invalid-argument-type]
-                            headers=self.headers,
-                            environ={"REQUEST_METHOD": method})
+        return FieldStorage(
+            fp=self.rfile,  # ty: ignore[invalid-argument-type]
+            headers=self.headers,
+            environ={"REQUEST_METHOD": method},
+        )
 
     def update_notes(self, libname: str, papis_id: str) -> None:
         doc = self._get_document(libname, papis_id)
@@ -437,6 +461,7 @@ class PapisRequestHandler(http.server.BaseHTTPRequestHandler):
         new_notes = form.getvalue("value")
 
         from papis.notes import notes_path
+
         path = notes_path(doc)
 
         with open(path, "w+", encoding="utf-8") as fdr:
@@ -459,11 +484,12 @@ class PapisRequestHandler(http.server.BaseHTTPRequestHandler):
 
         logger.info("Checking syntax of the info file: '%s'.", info_path)
         with tempfile.NamedTemporaryFile(
-                mode="w+", delete=False, encoding="utf-8"
-                ) as fdr:
+            mode="w+", delete=False, encoding="utf-8"
+        ) as fdr:
             fdr.write(new_info)
 
         from papis.yaml import yaml_to_data
+
         try:
             yaml_to_data(fdr.name, raise_exception=True)
         except ValueError as e:
@@ -480,6 +506,7 @@ class PapisRequestHandler(http.server.BaseHTTPRequestHandler):
             doc.load()
 
             from papis.api import save_doc
+
             save_doc(doc)
 
             self._redirect_back()
@@ -501,6 +528,7 @@ class PapisRequestHandler(http.server.BaseHTTPRequestHandler):
                 result[key] = form.getvalue(key)
 
         from papis.commands.update import run as update
+
         update(document=doc, data=result, git=USE_GIT)
         self._redirect_back()
 
@@ -537,16 +565,17 @@ class PapisRequestHandler(http.server.BaseHTTPRequestHandler):
         HTTP POST route definitions
         """
         routes = [
-            ("^/library/?([^/]+)?/document/([a-z0-9]+)$",
-                self.update_page_document),
-            ("^/library/?([^/]+)?/document/notes/([a-z0-9]+)$",
-                self.update_notes),
-            ("^/library/?([^/]+)?/document/info/([a-z0-9]+)$",
-                self.update_info),
-            ("^/library/?([^/]+)?/document/fetch-citations/([a-z0-9]+)$",
-                self.fetch_citations),
-            ("^/library/?([^/]+)?/document/fetch-cited-by/([a-z0-9]+)$",
-                self.fetch_cited_by),
+            ("^/library/?([^/]+)?/document/([a-z0-9]+)$", self.update_page_document),
+            ("^/library/?([^/]+)?/document/notes/([a-z0-9]+)$", self.update_notes),
+            ("^/library/?([^/]+)?/document/info/([a-z0-9]+)$", self.update_info),
+            (
+                "^/library/?([^/]+)?/document/fetch-citations/([a-z0-9]+)$",
+                self.fetch_citations,
+            ),
+            (
+                "^/library/?([^/]+)?/document/fetch-cited-by/([a-z0-9]+)$",
+                self.fetch_cited_by,
+            ),
         ]
         self.process_routes(routes)
 
@@ -556,54 +585,35 @@ class PapisRequestHandler(http.server.BaseHTTPRequestHandler):
         """
         routes = [
             # html serving
-            ("^/$",
-                functools.partial(self.redirect, "/library")),
-            ("^/library/?([^/]+)?$",
-                self.page_main),
-            ("^/libraries$",
-                self.page_libraries),
-            ("^/library/?([^/]+)?/all$",
-                self.page_serve_all),
-            ("^/library/?([^/]+)?/query[?]q=(.*)$",
-                self.page_query),
-            ("^/library/?([^/]+)?/document/([a-z0-9]+)$",
-                self.page_document),
-            ("^/library/([^/]+)/tags(?:[?]sort=(.*))?$",
-                self.page_tags),
-            ("^/library/([^/]+)/tags/refresh$",
-                self.page_tags_refresh),
-            ("^/library/([^/]+)/file/(.+)$",
-                self.send_local_document_file),
-            ("^/library/([^/]+)/clear_cache$",
-                self.clear_cache),
-            ("^/static/([^?]*)(.*)$",
-                self.serve_static),
-
+            ("^/$", functools.partial(self.redirect, "/library")),
+            ("^/library/?([^/]+)?$", self.page_main),
+            ("^/libraries$", self.page_libraries),
+            ("^/library/?([^/]+)?/all$", self.page_serve_all),
+            ("^/library/?([^/]+)?/query[?]q=(.*)$", self.page_query),
+            ("^/library/?([^/]+)?/document/([a-z0-9]+)$", self.page_document),
+            ("^/library/([^/]+)/tags(?:[?]sort=(.*))?$", self.page_tags),
+            ("^/library/([^/]+)/tags/refresh$", self.page_tags_refresh),
+            ("^/library/([^/]+)/file/(.+)$", self.send_local_document_file),
+            ("^/library/([^/]+)/clear_cache$", self.clear_cache),
+            ("^/static/([^?]*)(.*)$", self.serve_static),
             # JSON API
-            ("^/api/library$",
-                self.get_libraries),
-            ("^/api/library/([^/]+)$",
-                self.get_library),
-            ("^/api/library/([^/]+)/document$",
-                self.get_all_documents),
-            ("^/api/library/([^/]+)/document/([^/]+)$",
-                self.get_query),
-            ("^/api/library/([^/]+)/document/([^/]+)/format/([^/]+)$",
-                self.get_document_format),
+            ("^/api/library$", self.get_libraries),
+            ("^/api/library/([^/]+)$", self.get_library),
+            ("^/api/library/([^/]+)/document$", self.get_all_documents),
+            ("^/api/library/([^/]+)/document/([^/]+)$", self.get_query),
+            (
+                "^/api/library/([^/]+)/document/([^/]+)/format/([^/]+)$",
+                self.get_document_format,
+            ),
         ]
         self.process_routes(routes)
 
 
 @click.command("serve")
 @click.help_option("-h", "--help")
-@click.option("-p", "--port",
-              help="Port to listen to",
-              default=8888, type=int)
+@click.option("-p", "--port", help="Port to listen to", default=8888, type=int)
 @papis.cli.git_option(help="Add changes made to the info file")
-@click.option("--address",
-              "--host",
-              help="Address to bind",
-              default="localhost")
+@click.option("--address", "--host", help="Address to bind", default="localhost")
 def cli(address: str, port: int, git: bool) -> None:
     """
     Start a papis server
@@ -617,9 +627,9 @@ def cli(address: str, port: int, git: bool) -> None:
     if not detect_pdfjs():
         logger.warning(error_message())
 
-    logger.info("Starting server in address 'http://%s:%s'.",
-                address or "localhost",
-                port)
+    logger.info(
+        "Starting server in address 'http://%s:%s'.", address or "localhost", port
+    )
     logger.info("Press <Ctrl-C> to exit.")
     logger.info("THIS COMMAND IS EXPERIMENTAL, expect bugs. Feedback appreciated!")
 

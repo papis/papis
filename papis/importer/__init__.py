@@ -63,10 +63,9 @@ class Importer:
     #: the importer.
     ctx: Context
 
-    def __init__(self,
-                 uri: str = "",
-                 name: str = "",
-                 ctx: Context | None = None) -> None:
+    def __init__(
+        self, uri: str = "", name: str = "", ctx: Context | None = None
+    ) -> None:
         if ctx is None:
             ctx = Context()
 
@@ -99,7 +98,7 @@ class Importer:
 
         raise NotImplementedError(
             f"Matching URIs is not implemented for '{cls.__module__}.{cls.__name__}'"
-            )
+        )
 
     @classmethod
     def match_data(cls, data: dict[str, Any]) -> Importer | None:
@@ -115,7 +114,8 @@ class Importer:
         """
         raise NotImplementedError(
             "Matching metadata is not implemented for "
-            f"'{cls.__module__}.{cls.__name__}'")
+            f"'{cls.__module__}.{cls.__name__}'"
+        )
 
     @cache
     def fetch(self) -> None:
@@ -144,7 +144,8 @@ class Importer:
         """
         raise NotImplementedError(
             "Fetching metadata is not implemented for "
-            f"'{type(self).__module__}.{type(self).__name__}'")
+            f"'{type(self).__module__}.{type(self).__name__}'"
+        )
 
     def fetch_files(self) -> None:
         """Fetch files from the given :attr:`~papis.importer.Importer.uri`.
@@ -153,7 +154,8 @@ class Importer:
         """
         raise NotImplementedError(
             "Fetching files is not implemented for "
-            f"'{type(self).__module__}.{type(self).__name__}'")
+            f"'{type(self).__module__}.{type(self).__name__}'"
+        )
 
     def __str__(self) -> str:
         return f"{type(self).__name__}({self.name}, uri={self.uri})"
@@ -178,9 +180,10 @@ def get_importer_by_name(name: str) -> type[Importer]:
 
 
 def get_matching_importers_by_name(
-        name_and_uris: Collection[tuple[str, str]], *,
-        include_downloaders: bool = False,
-    ) -> list[Importer]:
+    name_and_uris: Collection[tuple[str, str]],
+    *,
+    include_downloaders: bool = False,
+) -> list[Importer]:
     """Get importers that match the given names.
 
     This function tries to match the URI using :meth:`~Importer.match` for each
@@ -210,24 +213,37 @@ def get_matching_importers_by_name(
             if not issubclass(cls, Importer):
                 logger.error(
                     "Plugin '%s' for namespace '%s' does not subclass 'Importer': %s.",
-                    name, IMPORTER_NAMESPACE_NAME, cls
+                    name,
+                    IMPORTER_NAMESPACE_NAME,
+                    cls,
                 )
                 continue
 
             try:
                 importer = cls.match(uri)
             except NotImplementedError:
-                logger.error("Importer '%s.%s' does not implement matching.",
-                             cls.__module__, cls.__name__)
+                logger.error(
+                    "Importer '%s.%s' does not implement matching.",
+                    cls.__module__,
+                    cls.__name__,
+                )
                 continue
 
             if importer is None:
-                logger.warning("Importer '%s.%s' does not match URI: '%s'.",
-                               cls.__module__, cls.__name__, uri)
+                logger.warning(
+                    "Importer '%s.%s' does not match URI: '%s'.",
+                    cls.__module__,
+                    cls.__name__,
+                    uri,
+                )
                 continue
 
-            logger.debug("Matched importer '%s.%s' for URI '%s'.",
-                         cls.__module__, cls.__name__, uri)
+            logger.debug(
+                "Matched importer '%s.%s' for URI '%s'.",
+                cls.__module__,
+                cls.__name__,
+                uri,
+            )
             importers.append(importer)
 
         return importers
@@ -235,15 +251,17 @@ def get_matching_importers_by_name(
     result = match(IMPORTER_NAMESPACE_NAME)
     if include_downloaders:
         from papis.downloaders import DOWNLOADERS_EXTENSION_NAME
+
         result.extend(match(DOWNLOADERS_EXTENSION_NAME))
 
     return result
 
 
 def get_matching_importers_by_uri(
-        uri: str, *,
-        include_downloaders: bool = False,
-    ) -> list[Importer]:
+    uri: str,
+    *,
+    include_downloaders: bool = False,
+) -> list[Importer]:
     """Get importers that match the given URI.
 
     This function tries to match the URI using :meth:`~Importer.match` for all
@@ -263,24 +281,38 @@ def get_matching_importers_by_uri(
             if not issubclass(cls, Importer):
                 logger.error(
                     "Plugin '%s' for namespace '%s' does not subclass 'Importer': %s.",
-                    name, IMPORTER_NAMESPACE_NAME, cls
+                    name,
+                    IMPORTER_NAMESPACE_NAME,
+                    cls,
                 )
                 continue
 
             try:
                 importer = cls.match(uri)
             except NotImplementedError:
-                logger.debug("Importer '%s.%s' failed to match URI '%s'.",
-                             cls.__module__, cls.__name__, uri)
+                logger.debug(
+                    "Importer '%s.%s' failed to match URI '%s'.",
+                    cls.__module__,
+                    cls.__name__,
+                    uri,
+                )
                 continue
 
             if importer is None:
-                logger.debug("Importer '%s.%s' failed to match URI '%s'.",
-                             cls.__module__, cls.__name__, uri)
+                logger.debug(
+                    "Importer '%s.%s' failed to match URI '%s'.",
+                    cls.__module__,
+                    cls.__name__,
+                    uri,
+                )
                 continue
 
-            logger.debug("Matched importer '%s.%s' for URI '%s'.",
-                         cls.__module__, cls.__name__, uri)
+            logger.debug(
+                "Matched importer '%s.%s' for URI '%s'.",
+                cls.__module__,
+                cls.__name__,
+                uri,
+            )
             importers.append(importer)
 
         return importers
@@ -288,15 +320,17 @@ def get_matching_importers_by_uri(
     result = match(IMPORTER_NAMESPACE_NAME)
     if include_downloaders:
         from papis.downloaders import DOWNLOADERS_EXTENSION_NAME
+
         result.extend(match(DOWNLOADERS_EXTENSION_NAME))
 
     return result
 
 
 def get_matching_importers_by_doc(
-        doc: DocumentLike, *,
-        include_downloaders: bool = False,
-    ) -> list[Importer]:
+    doc: DocumentLike,
+    *,
+    include_downloaders: bool = False,
+) -> list[Importer]:
     """Get importers that match the given document.
 
     This function tries to match the document using :meth:`~Importer.match_data`.
@@ -321,24 +355,38 @@ def get_matching_importers_by_doc(
             if not issubclass(cls, Importer):
                 logger.error(
                     "Plugin '%s' for namespace '%s' does not subclass 'Importer': %s.",
-                    name, IMPORTER_NAMESPACE_NAME, cls
+                    name,
+                    IMPORTER_NAMESPACE_NAME,
+                    cls,
                 )
                 continue
 
             try:
                 importer = cls.match_data(doc)
             except NotImplementedError:
-                logger.debug("Importer '%s.%s' failed to match document: '%s'.",
-                             cls.__module__, cls.__name__, descr)
+                logger.debug(
+                    "Importer '%s.%s' failed to match document: '%s'.",
+                    cls.__module__,
+                    cls.__name__,
+                    descr,
+                )
                 continue
 
             if importer is None:
-                logger.debug("Importer '%s.%s' failed to match document: '%s'.",
-                             cls.__module__, cls.__name__, descr)
+                logger.debug(
+                    "Importer '%s.%s' failed to match document: '%s'.",
+                    cls.__module__,
+                    cls.__name__,
+                    descr,
+                )
                 continue
 
-            logger.debug("Matched importer '%s.%s' for document: '%s'.",
-                         cls.__module__, cls.__name__, descr)
+            logger.debug(
+                "Matched importer '%s.%s' for document: '%s'.",
+                cls.__module__,
+                cls.__name__,
+                descr,
+            )
             importers.append(importer)
 
         return importers
@@ -346,13 +394,15 @@ def get_matching_importers_by_doc(
     result = match(IMPORTER_NAMESPACE_NAME)
     if include_downloaders:
         from papis.downloaders import DOWNLOADERS_EXTENSION_NAME
+
         result.extend(match(DOWNLOADERS_EXTENSION_NAME))
 
     return result
 
 
-def fetch_importers(importers: Collection[Importer], *,
-                    download_files: bool = True) -> list[Importer]:
+def fetch_importers(
+    importers: Collection[Importer], *, download_files: bool = True
+) -> list[Importer]:
     """Fetch data from the given importers.
 
     :param download_files: if *True*, importers also try to download files
@@ -379,11 +429,19 @@ def fetch_importers(importers: Collection[Importer], *,
         except RequestException as exc:
             # NOTE: this is probably some HTTP error, so we better let the
             # user know if there's something wrong with their network
-            logger.error("Network error! Failed to fetch data from importer "
-                         "'%s': '%s'.", importer.name, importer.uri, exc_info=exc)
+            logger.error(
+                "Network error! Failed to fetch data from importer '%s': '%s'.",
+                importer.name,
+                importer.uri,
+                exc_info=exc,
+            )
         except Exception as exc:
-            logger.debug("Fetch Error! Failed to fetch data from importer "
-                         "'%s': '%s'.", importer.name, importer.uri, exc_info=exc)
+            logger.debug(
+                "Fetch Error! Failed to fetch data from importer '%s': '%s'.",
+                importer.name,
+                importer.uri,
+                exc_info=exc,
+            )
         else:
             logger.debug("Fetched data from importer: %s", importer)
             if not download_files:
@@ -395,11 +453,11 @@ def fetch_importers(importers: Collection[Importer], *,
 
 
 def collect_from_importers(
-        importers: Collection[Importer],
-        *,
-        batch: bool = True,
-        use_files: bool = True,
-        ) -> Context:
+    importers: Collection[Importer],
+    *,
+    batch: bool = True,
+    use_files: bool = True,
+) -> Context:
     """Collect all data from the given *importers*.
 
     It is assumed that the importers have called the needed ``fetch`` methods,
@@ -424,7 +482,9 @@ def collect_from_importers(
         if "ref" in ctx.data:
             logger.debug(
                 "Importer '%s' set the 'ref' key. This is not allowed and will be "
-                "automatically removed.", importer.name)
+                "automatically removed.",
+                importer.name,
+            )
 
             del ctx.data["ref"]
 
@@ -435,17 +495,18 @@ def collect_from_importers(
             else:
                 if result.data:
                     update_doc_from_data_interactively(
-                        result.data,
-                        ctx.data,
-                        str(importer))
+                        result.data, ctx.data, str(importer)
+                    )
                 else:
                     # NOTE: first importer does not require interactive use
                     result.data.update(ctx.data)
 
         if use_files and ctx.files:
-            logger.info("Got files from importer '%s':\n\t%s",
-                        importer.name,
-                        "\n\t".join(ctx.files))
+            logger.info(
+                "Got files from importer '%s':\n\t%s",
+                importer.name,
+                "\n\t".join(ctx.files),
+            )
 
             result.files.extend(ctx.files)
 
@@ -454,10 +515,10 @@ def collect_from_importers(
 
 # DEPRECATED
 
+
 @deprecated(
     "'papis.importer.available_importers' is deprecated and will be removed in "
     "Papis v0.16. Use 'papis.importer.get_available_importers' instead."
-
 )
 def available_importers() -> list[str]:
     return get_available_importers()

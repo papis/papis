@@ -30,6 +30,7 @@ Command-line interface
 .. click:: papis.commands.init:cli
     :prog: papis init
 """
+
 from __future__ import annotations
 
 import os
@@ -51,24 +52,24 @@ class Prompt(NamedTuple):
 
 
 INIT_PROMPTS = [
-    Prompt("opentool",
-           "Which program should be used to open files?"),
-    Prompt("editor",
-           "Which program should be used when editing documents?"),
-    Prompt("use-git",
-           "Should papis automatically commit changes to a git repository?"),
-    Prompt("notes-name",
-           "What name should document attached note files have?"),
-    Prompt("database-backend",
-           "What database backend do you want to use?"),
-    Prompt("bibtex-unicode",
-           "Do you want to allow unicode in an exported BibTeX entries?"),
-    Prompt("ref-format",
-           "How would you like the reference string for a document be built?"),
-    Prompt("multiple-authors-format",
-           "What format should newly added document author lists have?"),
-    Prompt("citations-file-name",
-           "What name should document attached citation files have?"),
+    Prompt("opentool", "Which program should be used to open files?"),
+    Prompt("editor", "Which program should be used when editing documents?"),
+    Prompt("use-git", "Should papis automatically commit changes to a git repository?"),
+    Prompt("notes-name", "What name should document attached note files have?"),
+    Prompt("database-backend", "What database backend do you want to use?"),
+    Prompt(
+        "bibtex-unicode", "Do you want to allow unicode in an exported BibTeX entries?"
+    ),
+    Prompt(
+        "ref-format", "How would you like the reference string for a document be built?"
+    ),
+    Prompt(
+        "multiple-authors-format",
+        "What format should newly added document author lists have?",
+    ),
+    Prompt(
+        "citations-file-name", "What name should document attached citation files have?"
+    ),
 ]
 
 
@@ -97,7 +98,8 @@ def cli(dir_path: str | None) -> None:
         logger.warning("Config file '%s' already exists!", config_file)
         logger.warning(
             "This command may change some of its contents, e.g. whitespace and "
-            "comments are not preserved.")
+            "comments are not preserved."
+        )
 
         if not confirm("Do you want to continue?"):
             return
@@ -113,8 +115,10 @@ def cli(dir_path: str | None) -> None:
         default=os.path.basename(dir_path),
         bottom_toolbar=(
             "Known libraries: '{}'".format("', '".join(known_libraries))
-            if known_libraries else "No currently configured libraries")
-        )
+            if known_libraries
+            else "No currently configured libraries"
+        ),
+    )
 
     if library_name not in config:
         config.add_section(library_name)
@@ -124,7 +128,8 @@ def cli(dir_path: str | None) -> None:
     library_path = prompt(
         "Path of the library",
         default=local.get("dir", dir_path),
-        bottom_toolbar="Give an existing folder for the library location")
+        bottom_toolbar="Give an existing folder for the library location",
+    )
 
     if not os.path.exists(library_path):
         if confirm(f"Library path '{library_path}' does not exist. Create it?"):
@@ -132,10 +137,13 @@ def cli(dir_path: str | None) -> None:
 
     default_library = (
         glob.get("default-library", defaults.get("default-library"))
-        if has_config_file else None)
-    if confirm(f"Make '{library_name}' the default library? "
-               f"(currently '{default_library}')",
-               yes=not known_libraries):
+        if has_config_file
+        else None
+    )
+    if confirm(
+        f"Make '{library_name}' the default library? (currently '{default_library}')",
+        yes=not known_libraries,
+    ):
         glob["default-library"] = library_name
 
     local["dir"] = os.path.abspath(library_path)
@@ -146,7 +154,8 @@ def cli(dir_path: str | None) -> None:
             local[setting] = prompt(
                 setting,
                 default=str(local.get(setting, defaults.get(setting))),
-                bottom_toolbar=help_string)
+                bottom_toolbar=help_string,
+            )
 
     papis.config.set_lib_from_name(library_name)
     use_git = papis.config.getboolean("use-git")
@@ -161,8 +170,10 @@ def cli(dir_path: str | None) -> None:
         )
 
         if not git_is_repo(library_path):
-            if confirm(f"Library '{library_path}' is not a git repository and 'use-git'"
-                       " is enabled. Would you like to initialize a git repository?"):
+            if confirm(
+                f"Library '{library_path}' is not a git repository and 'use-git'"
+                " is enabled. Would you like to initialize a git repository?"
+            ):
                 try:
                     git_init(library_path)
                     git_add(library_path, ".")
@@ -184,9 +195,12 @@ def cli(dir_path: str | None) -> None:
         logger.info("Configuration file saved at '%s'.", config_file)
 
     logger.info("Check out more information about papis!")
-    logger.info("   Configuration options: "
-                "https://papis.readthedocs.io/en/latest/configuration.html")
-    logger.info("   Library structure:     "
-                "https://papis.readthedocs.io/en/latest/library_structure.html")
-    logger.info("   Ask questions:         "
-                "https://github.com/papis/papis/discussions")
+    logger.info(
+        "   Configuration options: "
+        "https://papis.readthedocs.io/en/latest/configuration.html"
+    )
+    logger.info(
+        "   Library structure:     "
+        "https://papis.readthedocs.io/en/latest/library_structure.html"
+    )
+    logger.info("   Ask questions:         https://github.com/papis/papis/discussions")

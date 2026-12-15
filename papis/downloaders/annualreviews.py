@@ -13,18 +13,20 @@ class AnnualReviewsDownloader(Downloader):
     BIBTEX_URL: ClassVar[str] = (
         "https://annualreviews.org/action/downloadCitation"
         "?format=bibtex&cookieSet=1&doi={doi}"
-        )
+    )
 
     def __init__(self, url: str) -> None:
         super().__init__(
-            url, "annualreviews",
+            url,
+            "annualreviews",
             expected_document_extension="pdf",
             priority=10,
-            )
+        )
 
     @classmethod
     def match(cls, url: str) -> Downloader | None:
         import re
+
         if re.match(r".*annualreviews.org.*", url):
             return AnnualReviewsDownloader(url)
         else:
@@ -71,15 +73,16 @@ class AnnualReviewsDownloader(Downloader):
         for author in authors:
             affspan = author.find_all("span", attrs={"class": "overlay"})
             afftext = affspan[0].text if affspan else ""
-            fullname = (
-                cleanregex.sub("", author.text.replace(afftext, "")).replace(",", ""))
+            fullname = cleanregex.sub("", author.text.replace(afftext, "")).replace(
+                ",", ""
+            )
             split_fullname = re.split(r"\s+", fullname)
-            cafftext = (
-                morespace.sub(" ", cleanregex.sub("", afftext)).replace(" ,", ","))
+            cafftext = morespace.sub(" ", cleanregex.sub("", afftext)).replace(
+                " ,", ","
+            )
 
             if "Reviewing Editor" in fullname:
-                data["editor"] = cleanregex.sub(
-                    " ", editorregex.sub("", fullname))
+                data["editor"] = cleanregex.sub(" ", editorregex.sub("", fullname))
                 continue
 
             given = split_fullname[0]
@@ -87,11 +90,11 @@ class AnnualReviewsDownloader(Downloader):
             author_list.append({
                 "given": given,
                 "family": family,
-                "affiliation": [{"name": cafftext}] if cafftext else []
-                }
-            )
+                "affiliation": [{"name": cafftext}] if cafftext else [],
+            })
 
         from papis.document import author_list_to_author
+
         data["author_list"] = author_list
         data["author"] = author_list_to_author(data)
 

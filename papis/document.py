@@ -1,4 +1,5 @@
 """Module defining the main document type."""
+
 from __future__ import annotations
 
 import enum
@@ -56,11 +57,11 @@ class KeyConversionPair(NamedTuple):
 
 
 def keyconversion_to_data(
-        conversions: Sequence[KeyConversionPair],
-        data: dict[str, Any],
-        keep_unknown_keys: bool = False,
-        default_action: Callable[[Any], Any] | None = None,
-    ) -> dict[str, Any]:
+    conversions: Sequence[KeyConversionPair],
+    data: dict[str, Any],
+    keep_unknown_keys: bool = False,
+    default_action: Callable[[Any], Any] | None = None,
+) -> dict[str, Any]:
     r"""Function to convert between dictionaries.
 
     This can be used to define a fixed set of translation rules between, e.g.,
@@ -121,7 +122,10 @@ def keyconversion_to_data(
                 except Exception as exc:
                     logger.debug(
                         "Error converting value from key '%s' to '%s': %r.",
-                        from_key, papis_key, papis_value, exc_info=exc
+                        from_key,
+                        papis_key,
+                        papis_value,
+                        exc_info=exc,
                     )
                     new_value = None
             else:
@@ -146,7 +150,9 @@ def keyconversion_to_data(
                 except Exception as exc:
                     logger.debug(
                         "Error converting value for key '%s': %r.",
-                        key, papis_value, exc_info=exc
+                        key,
+                        papis_value,
+                        exc_info=exc,
                     )
                     new_value = None
 
@@ -165,9 +171,10 @@ def keyconversion_to_data(
 
 
 def author_list_to_author(
-        data: dict[str, Any],
-        separator: str | None = None,
-        multiple_authors_format: AnyString | None = None) -> str:
+    data: dict[str, Any],
+    separator: str | None = None,
+    multiple_authors_format: AnyString | None = None,
+) -> str:
     """Convert a list of authors into a single author string.
 
     This uses the :confval:`multiple-authors-separator` and the
@@ -190,15 +197,18 @@ def author_list_to_author(
         separator = separator.strip("'").strip('"')
 
     if multiple_authors_format is None:
-        multiple_authors_format = (
-            papis.config.getformatpattern("multiple-authors-format"))
+        multiple_authors_format = papis.config.getformatpattern(
+            "multiple-authors-format"
+        )
 
     if separator is None or multiple_authors_format is None:
         raise ValueError(
             "Cannot join the author list if the settings 'multiple-authors-separator' "
-            "and 'multiple-authors-format' are not present in the configuration")
+            "and 'multiple-authors-format' are not present in the configuration"
+        )
 
     from papis.format import format
+
     return separator.join([
         # FIXME: that strip assumes either "Given Family" or "Family, Given", which
         # is not particularly robust. It's needed so that separators in single-name
@@ -206,7 +216,7 @@ def author_list_to_author(
         #   https://doi.org/10.3389/fncom.2023.1215824
         format(multiple_authors_format, author, doc_key="au").strip(" ,")
         for author in data["author_list"]
-        ])
+    ])
 
 
 # NOTE: matches "Sanger, F. and Nicklen, S. and Coulson, A. R."
@@ -216,8 +226,9 @@ _AUTHOR_AND_AS_SEP_RE = re.compile(r"[^,\s]\s+and\s+\S")
 # NOTE: matches "F. Sanger, and S. Nicklen, and A. R. Coulson"
 _AUTHOR_AND_COMMA_SEP_RE = re.compile(r",\s+and\s+\S")
 # NOTE: matches "Turing, A. M." or "Liddel Hart, Basil"
-_AUTHOR_SINGLE_AUTHOR_FAMILY_FIRST_RE = \
-    re.compile(r"^(\S+\s*,\s*[^,]+)|([^,]+\s*,\s*\S+)$")
+_AUTHOR_SINGLE_AUTHOR_FAMILY_FIRST_RE = re.compile(
+    r"^(\S+\s*,\s*[^,]+)|([^,]+\s*,\s*\S+)$"
+)
 
 
 def guess_authors_separator(authors: str) -> str:
@@ -286,8 +297,9 @@ def split_author_name(author: str) -> dict[str, Any]:
     return {"family": latex_to_text(family), "given": latex_to_text(given)}
 
 
-def split_authors_name(authors: str | Sequence[str],
-                       separator: str | None = None) -> list[dict[str, Any]]:
+def split_authors_name(
+    authors: str | Sequence[str], separator: str | None = None
+) -> list[dict[str, Any]]:
     """Convert list of authors to a fixed format.
 
     Uses :func:`split_author_name` to construct the individual authors and the
@@ -316,7 +328,7 @@ def split_authors_name(authors: str | Sequence[str],
 
         author_list.extend([
             split_author_name(author)
-            for author in re.split(fr"\s*{sep}\s+", subauthors)
+            for author in re.split(rf"\s*{sep}\s+", subauthors)
         ])
 
     return author_list
@@ -332,14 +344,18 @@ def get_document_field_types() -> dict[str, type]:
         if keys is NOT_SET:
             keys = papis.config.getlist("document-field-types")
         else:
-            logger.warning("The configuration option 'doctor-key-type-keys' is "
-                           "deprecated and will be removed in Papis v0.17. "
-                           "Use 'document-field-types' instead (with the same format).")
+            logger.warning(
+                "The configuration option 'doctor-key-type-keys' is "
+                "deprecated and will be removed in Papis v0.17. "
+                "Use 'document-field-types' instead (with the same format)."
+            )
             keys = papis.config.getlist("key-type-keys", section="doctor")
     else:
-        logger.warning("The configuration option 'doctor-key-type-check-keys' "
-                       "is deprecated and will be removed in Papis v0.16. "
-                       "Use 'document-field-types' instead (with the same format).")
+        logger.warning(
+            "The configuration option 'doctor-key-type-check-keys' "
+            "is deprecated and will be removed in Papis v0.16. "
+            "Use 'document-field-types' instead (with the same format)."
+        )
         keys = papis.config.getlist("key-type-check-keys", section="doctor")
 
     if keys is None:
@@ -349,9 +365,11 @@ def get_document_field_types() -> dict[str, type]:
     if extra_keys is NOT_SET:
         extra_keys = papis.config.getlist("document-field-types-extend")
     else:
-        logger.warning("The configuration option 'doctor-key-type-keys-extend' is "
-                       "deprecated and will be removed in Papis v0.17. Use "
-                       "'document-field-types-extend' instead (with the same format).")
+        logger.warning(
+            "The configuration option 'doctor-key-type-keys-extend' is "
+            "deprecated and will be removed in Papis v0.17. Use "
+            "'document-field-types-extend' instead (with the same format)."
+        )
         extra_keys = papis.config.getlist("key-type-keys-extend", section="doctor")
 
     keys.extend(extra_keys)
@@ -362,8 +380,7 @@ def get_document_field_types() -> dict[str, type]:
     result: dict[str, type] = {}
     for value in keys:
         if ":" not in value:
-            logger.error("Invalid (key, type) pair: '%s'. Must be 'key:type'.",
-                         value)
+            logger.error("Invalid (key, type) pair: '%s'. Must be 'key:type'.", value)
             continue
         key, cls_name = value.split(":", maxsplit=1)
         key, cls_name = key.strip(), cls_name.strip()
@@ -372,7 +389,9 @@ def get_document_field_types() -> dict[str, type]:
         if not isinstance(cls, type):
             logger.error(
                 "Invalid type for key '%s': '%s'. Only builtin types are supported",
-                key, cls_name)
+                key,
+                cls_name,
+            )
             continue
 
         result[key] = cls
@@ -396,7 +415,8 @@ class DocHtmlEscaped(dict[str, Any]):
             .replace("&", "&amp;")
             .replace("<", "&lt;")
             .replace(">", "&gt;")
-            .replace('"', "&quot;"))
+            .replace('"', "&quot;")
+        )
 
 
 def is_empty_value(value: Any) -> bool:
@@ -428,9 +448,9 @@ class Document(dict[str, Any]):
     subfolder: str = ""
     _info_file_path: str = ""
 
-    def __init__(self,
-                 folder: str | None = None,
-                 data: dict[str, Any] | None = None) -> None:
+    def __init__(
+        self, folder: str | None = None, data: dict[str, Any] | None = None
+    ) -> None:
         super().__init__()
 
         self._folder: str | None = None
@@ -499,10 +519,9 @@ class Document(dict[str, Any]):
         """
         self._folder = os.path.expanduser(folder)
         self._info_file_path = os.path.join(folder, papis.config.getstring("info-name"))
-        self.subfolder = (
-            self._folder
-            .replace(os.path.expanduser("~"), "")
-            .replace("/", " "))
+        self.subfolder = self._folder.replace(os.path.expanduser("~"), "").replace(
+            "/", " "
+        )
 
     def get_main_folder(self) -> str | None:
         """
@@ -564,14 +583,13 @@ class Document(dict[str, Any]):
 
         if not self._folder or not os.path.exists(self._folder):
             from papis.exceptions import DocumentFolderNotFound
+
             raise DocumentFolderNotFound(describe(self))
 
         from papis.yaml import data_to_yaml
 
         allow_unicode = papis.config.getboolean("info-allow-unicode")
-        data_to_yaml(self.get_info_file(),
-                     dict(self),
-                     allow_unicode=allow_unicode)
+        data_to_yaml(self.get_info_file(), dict(self), allow_unicode=allow_unicode)
 
     def load(self) -> None:
         """Load information from the info file."""
@@ -580,12 +598,15 @@ class Document(dict[str, Any]):
             return
 
         from papis.yaml import yaml_to_data
+
         try:
             data = yaml_to_data(info_file, raise_exception=True)
         except Exception as exc:
             logger.error(
                 "Error reading info file at '%s'. Please check it!",
-                self.get_info_file(), exc_info=exc)
+                self.get_info_file(),
+                exc_info=exc,
+            )
         else:
             self.clear()
             self.update(data)
@@ -626,6 +647,7 @@ def to_json(document: Document) -> str:
     :returns: a JSON string corresponding to all the entries in the document.
     """
     import json
+
     return json.dumps(to_dict(document))
 
 
@@ -660,10 +682,9 @@ def dump(document: Document) -> str:
     data.pop("abstract", None)
     data.pop("papis_id", None)
 
-    return str(yaml.dump(data,
-                         Dumper=Dumper,
-                         allow_unicode=True,
-                         default_flow_style=False)).strip()
+    return str(
+        yaml.dump(data, Dumper=Dumper, allow_unicode=True, default_flow_style=False)
+    ).strip()
 
 
 def delete(document: Document) -> None:
@@ -675,6 +696,7 @@ def delete(document: Document) -> None:
     folder = document.get_main_folder()
     if folder:
         import shutil
+
         shutil.rmtree(folder)
 
 
@@ -684,9 +706,12 @@ def describe(document: Document | dict[str, Any]) -> str:
         :confval:`document-description-format`.
     """
     from papis.format import format
+
     return format(
         papis.config.getformatpattern("document-description-format"),
-        document, default=document.get("title", str(document)))
+        document,
+        default=document.get("title", str(document)),
+    )
 
 
 def move(document: Document, path: str, *, dirumask: int | None = None) -> None:
@@ -737,6 +762,7 @@ def move(document: Document, path: str, *, dirumask: int | None = None) -> None:
         assert dirumask is not None
 
     import shutil
+
     shutil.move(folder, path)
 
     os.chmod(path, dirumask)
@@ -758,8 +784,8 @@ def sort(docs: Sequence[Document], key: str, reverse: bool = False) -> list[Docu
     :returns: a list of documents sorted by *key*.
     """
     from datetime import datetime
-    default_sort_key = (
-        _SortPriority.Missing, datetime.fromtimestamp(0), 0, "")
+
+    default_sort_key = (_SortPriority.Missing, datetime.fromtimestamp(0), 0, "")
 
     from contextlib import suppress
 
@@ -785,18 +811,23 @@ def sort(docs: Sequence[Document], key: str, reverse: bool = False) -> list[Docu
 
         return (
             -priority.value if reverse else priority.value,
-            date, int_value, str_value)
+            date,
+            int_value,
+            str_value,
+        )
 
     logger.debug("Sorting %d documents.", len(docs))
     return sorted(docs, key=document_sort_key, reverse=reverse)
 
 
 def new(
-        data: DocumentLike,
-        files: Sequence[str] = (), *,
-        mode: Literal["copy", "link"] = "copy",
-        file_name_format: AnyString | None = None,
-        auto_doctor: bool = False) -> Document:
+    data: DocumentLike,
+    files: Sequence[str] = (),
+    *,
+    mode: Literal["copy", "link"] = "copy",
+    file_name_format: AnyString | None = None,
+    auto_doctor: bool = False,
+) -> Document:
     """Create a new document from *data* and *files* in a temporary directory.
 
     This function handles all non-interactive steps of creating a document:
@@ -850,16 +881,15 @@ def new(
     if auto_doctor:
         from papis.doctor import fix_errors
 
-        logger.info("Running doctor auto-fixers on document: '%s'.",
-                    describe(doc))
+        logger.info("Running doctor auto-fixers on document: '%s'.", describe(doc))
         fix_errors(doc)
 
     # Rename files according to the format pattern
     from papis.paths import rename_document_files, symlink
 
     renamed_files = rename_document_files(
-        doc, files,
-        file_name_format=file_name_format, allow_remote=False)
+        doc, files, file_name_format=file_name_format, allow_remote=False
+    )
 
     # Copy or link files into the temporary directory
     document_file_list: list[str] = []

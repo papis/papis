@@ -38,8 +38,8 @@ def _get_sqlite_fields(dbfile: str) -> list[str]:
 
     conn = sqlite3.connect(dbfile, isolation_level=None)
     db_fields = [
-        field[0] for field in
-        conn.execute(
+        field[0]
+        for field in conn.execute(
             f"SELECT name FROM pragma_table_xinfo('{SQLITE_TABLE_NAME}') "
             "WHERE hidden = 2"
         ).fetchall()
@@ -52,7 +52,7 @@ def _get_sqlite_fields(dbfile: str) -> list[str]:
 def _get_sqlite_schema_fields() -> list[str]:
     fields = [
         *papis.config.getlist("sqlite-schema-fields"),
-        *papis.config.getlist("sqlite-schema-fields-extend")
+        *papis.config.getlist("sqlite-schema-fields-extend"),
     ]
 
     return sorted(set(fields))
@@ -75,12 +75,11 @@ def _make_sqlite_schema(table: str, columns: Sequence[str]) -> str:
     if any(name in SQLITE_RESERVED_COLUMNS for name in columns):
         raise ValueError(
             f"one of the field names is reserved: {columns} "
-            f"(reserved names {SQLITE_RESERVED_COLUMNS})")
+            f"(reserved names {SQLITE_RESERVED_COLUMNS})"
+        )
 
     if any(not SAFE_IDENTIFIER_RE.match(name) for name in columns):
-        raise ValueError(
-            f"columns have invalid (non-alphanumeric) names: {columns}"
-        )
+        raise ValueError(f"columns have invalid (non-alphanumeric) names: {columns}")
 
     columns_generated_virtual = ",\n    ".join(
         f"{name} TEXT GENERATED ALWAYS AS (json_extract(doc, '$.{name}')) VIRTUAL"
@@ -166,8 +165,8 @@ class SQLiteDatabase(Database):
 
         self.cache_dir = os.path.join(get_cache_home(), "database", "sqlite")
         self.cache_file_name = os.path.join(
-            self.cache_dir,
-            f"{get_cache_file_name(self.lib.path)}.sqlite")
+            self.cache_dir, f"{get_cache_file_name(self.lib.path)}.sqlite"
+        )
 
         self.initialize()
 
@@ -218,9 +217,9 @@ class SQLiteDatabase(Database):
 
     def initialize(self) -> None:
         if os.path.exists(self.cache_file_name):
-            changed = (
-                set(_get_sqlite_fields(self.get_cache_path()))
-                != set(_get_sqlite_schema_fields()))
+            changed = set(_get_sqlite_fields(self.get_cache_path())) != set(
+                _get_sqlite_schema_fields()
+            )
         else:
             changed = True
 
@@ -247,29 +246,36 @@ class SQLiteDatabase(Database):
 
     def add(self, document: Document) -> None:
         from papis.document import describe
+
         logger.debug("Adding document: '%s'.", describe(document))
 
         folder = document.get_main_folder()
         if folder is None:
             from papis.exceptions import DocumentFolderNotFound
+
             raise DocumentFolderNotFound(describe(document))
 
         conn = self.connection
         with transaction(conn):
             conn.execute(
                 f"INSERT INTO {SQLITE_TABLE_NAME}(papis_id, doc_folder, doc) "
-                    "VALUES(?, ?, ?)",
-                (self.maybe_compute_id(document),
-                 folder,
-                 json.dumps(document, cls=JSONEncoder)))
+                "VALUES(?, ?, ?)",
+                (
+                    self.maybe_compute_id(document),
+                    folder,
+                    json.dumps(document, cls=JSONEncoder),
+                ),
+            )
 
     def update(self, document: Document) -> None:
         from papis.document import describe
+
         logger.debug("Updating document: '%s'.", describe(document))
 
         folder = document.get_main_folder()
         if folder is None:
             from papis.exceptions import DocumentFolderNotFound
+
             raise DocumentFolderNotFound(describe(document))
 
         conn = self.connection
@@ -278,22 +284,28 @@ class SQLiteDatabase(Database):
                 f"UPDATE {SQLITE_TABLE_NAME} "
                 "    SET doc_folder = ?, doc = ?"
                 "WHERE papis_id = ?",
-                (folder,
-                 json.dumps(document, cls=JSONEncoder),
-                 self.maybe_compute_id(document)))
+                (
+                    folder,
+                    json.dumps(document, cls=JSONEncoder),
+                    self.maybe_compute_id(document),
+                ),
+            )
 
     def delete(self, document: Document) -> None:
         from papis.document import describe
+
         logger.debug("Deleting document: '%s'.", describe(document))
 
         conn = self.connection
         with transaction(conn):
             cursor = conn.execute(
                 f"DELETE FROM {SQLITE_TABLE_NAME} WHERE papis_id = ?",
-                (self.maybe_compute_id(document),))
+                (self.maybe_compute_id(document),),
+            )
 
         if cursor.rowcount == 0:
             from papis.exceptions import DocumentFolderNotFound
+
             raise DocumentFolderNotFound(describe(document))
 
     def query(self, query_string: str) -> list[Document]:
@@ -314,7 +326,7 @@ class SQLiteDatabase(Database):
                     f"JOIN {table}_fts "
                     f"ON {table}.papis_id = {table}_fts.papis_id "
                     f"WHERE {table}_fts MATCH ? ORDER BY rank",
-                    (query_string,)
+                    (query_string,),
                 ).fetchall()
             except sqlite3.OperationalError as exc:
                 logger.error("Failed to query for '%s'.", query_string, exc_info=exc)
@@ -367,12 +379,13 @@ class SQLiteDatabase(Database):
                 papis_id = self.maybe_compute_id(doc)
                 folder = doc.get_main_folder()
                 if folder is None:
-                    logger.error("Cannot index a document without a folder: '%s'.",
-                                 describe(doc))
+                    logger.error(
+                        "Cannot index a document without a folder: '%s'.", describe(doc)
+                    )
                     continue
 
                 conn.execute(
                     f"INSERT INTO {SQLITE_TABLE_NAME}(papis_id, doc_folder, doc) "
-                        "VALUES(?, ?, ?)",
-                    (papis_id, folder, json.dumps(doc, cls=JSONEncoder))
+                    "VALUES(?, ?, ?)",
+                    (papis_id, folder, json.dumps(doc, cls=JSONEncoder)),
                 )

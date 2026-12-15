@@ -44,6 +44,7 @@ Command-line interface
 .. click:: papis.commands.citations:cli
     :prog: papis citations
 """
+
 from __future__ import annotations
 
 import click
@@ -58,31 +59,33 @@ logger = papis.logging.get_logger(__name__)
 @click.help_option("--help", "-h")
 @papis.cli.query_argument()
 @papis.cli.sort_option()
-@papis.cli.bool_flag("-c", "--fetch-citations",
-                     help="Fetch and save citations from Crossref.")
-@papis.cli.bool_flag("-d", "--update-from-database",
-                     help="Fetch and save citations from database.")
-@papis.cli.bool_flag("-b", "--fetch-cited-by",
-                     help="Fetch and save cited-by from database.")
-@papis.cli.bool_flag("-f", "--force",
-                     help="Force action.")
+@papis.cli.bool_flag(
+    "-c", "--fetch-citations", help="Fetch and save citations from Crossref."
+)
+@papis.cli.bool_flag(
+    "-d", "--update-from-database", help="Fetch and save citations from database."
+)
+@papis.cli.bool_flag(
+    "-b", "--fetch-cited-by", help="Fetch and save cited-by from database."
+)
+@papis.cli.bool_flag("-f", "--force", help="Force action.")
 @papis.cli.all_option()
 @papis.cli.doc_folder_option()
-def cli(query: str,
-        doc_folder: tuple[str, ...],
-        sort_field: str | None,
-        sort_reverse: bool,
-        _all: bool,
-        force: bool,
-        fetch_citations: bool,
-        fetch_cited_by: bool,
-        update_from_database: bool) -> None:
+def cli(
+    query: str,
+    doc_folder: tuple[str, ...],
+    sort_field: str | None,
+    sort_reverse: bool,
+    _all: bool,
+    force: bool,
+    fetch_citations: bool,
+    fetch_cited_by: bool,
+    update_from_database: bool,
+) -> None:
     """Handle document citations."""
-    documents = papis.cli.handle_doc_folder_query_all_sort(query,
-                                                           doc_folder,
-                                                           sort_field,
-                                                           sort_reverse,
-                                                           _all)
+    documents = papis.cli.handle_doc_folder_query_all_sort(
+        query, doc_folder, sort_field, sort_reverse, _all
+    )
     from papis.citations import (
         fetch_and_save_citations,
         fetch_and_save_cited_by_from_database,
@@ -97,22 +100,36 @@ def cli(query: str,
         has_cited_by_p = has_cited_by(document)
         if fetch_citations:
             if (has_citations_p and force) or not has_citations_p:
-                logger.info("[%d/%d] Fetching citations for '%s'.",
-                            i + 1, len(documents), describe(document))
+                logger.info(
+                    "[%d/%d] Fetching citations for '%s'.",
+                    i + 1,
+                    len(documents),
+                    describe(document),
+                )
                 try:
                     fetch_and_save_citations(document)
                 except ValueError as exc:
-                    logger.error("Failed to fetch citations for document: '%s'",
-                                 describe(document), exc_info=exc)
+                    logger.error(
+                        "Failed to fetch citations for document: '%s'",
+                        describe(document),
+                        exc_info=exc,
+                    )
 
         if update_from_database:
             if has_citations_p:
-                logger.info("[%d/%d] Updating citations from library for '%s'.",
-                            i + 1, len(documents), describe(document))
+                logger.info(
+                    "[%d/%d] Updating citations from library for '%s'.",
+                    i + 1,
+                    len(documents),
+                    describe(document),
+                )
                 update_and_save_citations_from_database_from_doc(document)
         if fetch_cited_by:
             if (has_cited_by_p and force) or not has_cited_by_p:
                 logger.info(
                     "[%d/%d] Fetching cited-by references from library for '%s'",
-                    i + 1, len(documents), describe(document))
+                    i + 1,
+                    len(documents),
+                    describe(document),
+                )
                 fetch_and_save_cited_by_from_database(document)

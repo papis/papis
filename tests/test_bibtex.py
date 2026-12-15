@@ -18,27 +18,31 @@ BIBTEX_RESOURCES = os.path.join(os.path.dirname(__file__), "resources", "bibtex"
         # ampersands are ordinary text, not LaTeX alignment characters
         (r"@article{k, title={Cats & Dogs}}", {"title": "Cats & Dogs"}),
         # field keys are case-insensitive in BibTeX and lowercase in papis
-        (r"@article{k, TITLE={T}, ISSN={1234-5678}}",
-         {"title": "T", "issn": "1234-5678"}),
+        (
+            r"@article{k, TITLE={T}, ISSN={1234-5678}}",
+            {"title": "T", "issn": "1234-5678"},
+        ),
         # braces are LaTeX grouping (e.g. to protect capitalisation)
-        (r"@article{k, title={{Preserved Case} and {More}}}",
-         {"title": "Preserved Case and More"}),
+        (
+            r"@article{k, title={{Preserved Case} and {More}}}",
+            {"title": "Preserved Case and More"},
+        ),
         # verbatim fields are literal values and must not be decoded as LaTeX
-        (r"@misc{k, url={https://x.com/~u/a%20b?x=1&y=2}}",
-         {"url": "https://x.com/~u/a%20b?x=1&y=2"}),
-        (r"@article{k, doi={10.1063/1.2967935~XX}}",
-         {"doi": "10.1063/1.2967935~XX"}),
+        (
+            r"@misc{k, url={https://x.com/~u/a%20b?x=1&y=2}}",
+            {"url": "https://x.com/~u/a%20b?x=1&y=2"},
+        ),
+        (r"@article{k, doi={10.1063/1.2967935~XX}}", {"doi": "10.1063/1.2967935~XX"}),
         (r"@misc{k, file={~/papers/a%20b.pdf}}", {"file": "~/papers/a%20b.pdf"}),
     ],
 )
 def test_bibtex_to_dict_converts_fields(
-        tmp_config: TemporaryConfiguration,
-        bibtex: str,
-        expected: dict[str, Any]) -> None:
+    tmp_config: TemporaryConfiguration, bibtex: str, expected: dict[str, Any]
+) -> None:
     """Fields are converted to the expected values."""
     from papis.bibtex import bibtex_to_dict
 
-    bib, = bibtex_to_dict(bibtex)
+    (bib,) = bibtex_to_dict(bibtex)
     assert {key: bib.get(key) for key in expected} == expected
 
 
@@ -46,22 +50,26 @@ def test_bibtex_to_dict_converts_fields(
     ("bibtex", "expected"),
     [
         (r"@article{k, journal={Alice \& Bob}}", {"journal": "Alice & Bob"}),
-        (r"@article{k, abstract={R{\'e}sum{\'e} \`a}}",
-         {"abstract": "Résumé à"}),
+        (r"@article{k, abstract={R{\'e}sum{\'e} \`a}}", {"abstract": "Résumé à"}),
         # braces in math mode are meaningful and are kept
-        (r"@article{k, title={On $x^{10}$ and {DNA}}}",
-         {"title": "On $x^{10}$ and DNA"}),
-        (r"@article{k, title={On \(x^{10}\) and {DNA}}}",
-         {"title": r"On \(x^{10}\) and DNA"}),
+        (
+            r"@article{k, title={On $x^{10}$ and {DNA}}}",
+            {"title": "On $x^{10}$ and DNA"},
+        ),
+        (
+            r"@article{k, title={On \(x^{10}\) and {DNA}}}",
+            {"title": r"On \(x^{10}\) and DNA"},
+        ),
         # but they are stripped outside of math mode
-        (r"@article{k, title={$x^{10}$ {DNA} $y^{2}$}}",
-         {"title": "$x^{10}$ DNA $y^{2}$"}),
+        (
+            r"@article{k, title={$x^{10}$ {DNA} $y^{2}$}}",
+            {"title": "$x^{10}$ DNA $y^{2}$"},
+        ),
     ],
 )
 def test_bibtex_to_dict_decodes_latex(
-        tmp_config: TemporaryConfiguration,
-        bibtex: str,
-        expected: dict[str, Any]) -> None:
+    tmp_config: TemporaryConfiguration, bibtex: str, expected: dict[str, Any]
+) -> None:
     """LaTeX in free-text fields is decoded (bibtexparser 2 only)."""
     from papis.bibtex import (
         _bibtexparser_version,  # ruff: ignore[import-private-name]
@@ -71,7 +79,7 @@ def test_bibtex_to_dict_decodes_latex(
     if _bibtexparser_version() == "v1":
         pytest.skip("bibtexparser v1 only decodes titles")
 
-    bib, = bibtex_to_dict(bibtex)
+    (bib,) = bibtex_to_dict(bibtex)
     assert {key: bib.get(key) for key in expected} == expected
 
 
@@ -110,9 +118,8 @@ def test_latex_to_text(latex: str, expected: str) -> None:
     ],
 )
 def test_bibtex_to_dict_converts_months(
-        tmp_config: TemporaryConfiguration,
-        bibtex: str,
-        expected: dict[str, Any]) -> None:
+    tmp_config: TemporaryConfiguration, bibtex: str, expected: dict[str, Any]
+) -> None:
     """Months are stored as numbers (bibtexparser 2 only)."""
     from papis.bibtex import (
         _bibtexparser_version,  # ruff: ignore[import-private-name]
@@ -122,7 +129,7 @@ def test_bibtex_to_dict_converts_months(
     if _bibtexparser_version() == "v1":
         pytest.skip("bibtexparser v1 keeps months as strings")
 
-    bib, = bibtex_to_dict(bibtex)
+    (bib,) = bibtex_to_dict(bibtex)
     assert {key: bib.get(key) for key in expected} == expected
 
 
@@ -130,7 +137,7 @@ def test_bibtex_to_dict(tmp_config: TemporaryConfiguration) -> None:
     from papis.bibtex import bibtex_to_dict
 
     bibpath = os.path.join(BIBTEX_RESOURCES, "1.bib")
-    bib, = bibtex_to_dict(bibpath)
+    (bib,) = bibtex_to_dict(bibpath)
     expected_keys = {
         "title",
         "author",
@@ -145,7 +152,7 @@ def test_bibtex_to_dict(tmp_config: TemporaryConfiguration) -> None:
         "publisher",
         "doi",
         "url",
-        }
+    }
 
     assert not (expected_keys - bib.keys())
     assert bib["type"] == "article"
@@ -155,29 +162,33 @@ def test_bibtex_to_dict(tmp_config: TemporaryConfiguration) -> None:
 
 def test_bibkeys_exist(tmp_config: TemporaryConfiguration) -> None:
     from papis.bibtex import bibtex_keys
+
     assert len(bibtex_keys) != 0
 
 
 def test_bibtypes_exist(tmp_config: TemporaryConfiguration) -> None:
     from papis.bibtex import bibtex_types
+
     assert len(bibtex_types) != 0
 
 
 @pytest.mark.parametrize("bibfile", ["1.bib", "2.bib", "3.bib"])
 def test_author_list_conversion(
-        tmp_config: TemporaryConfiguration,
-        resource_cache: ResourceCache,
-        bibfile: str,
-        overwrite: bool = False) -> None:
+    tmp_config: TemporaryConfiguration,
+    resource_cache: ResourceCache,
+    bibfile: str,
+    overwrite: bool = False,
+) -> None:
     basename, _ = os.path.splitext(bibfile)
     jsonfile = f"bibtex/{basename}_out.json"
 
     from papis.bibtex import bibtex_to_dict
 
-    bib, = bibtex_to_dict(os.path.join(BIBTEX_RESOURCES, bibfile))
+    (bib,) = bibtex_to_dict(os.path.join(BIBTEX_RESOURCES, bibfile))
     expected = resource_cache.get_local_resource(jsonfile, bib)
 
     from papis.bibtex import _bibtexparser_version  # ruff: ignore[import-private-name]
+
     if _bibtexparser_version() == "v1":
         bib["author_list"][0]["given"] = expected["author_list"][0]["given"]
 
@@ -189,12 +200,12 @@ def test_author_list_conversion(
 def test_clean_ref(tmp_config: TemporaryConfiguration) -> None:
     from papis.bibtex import ref_cleanup
 
-    for (r, rc) in [
-            (r"Albert Einstein ()\:1923", "Albert_Einstein:1923"),
-            ("Einstein über etwas und so 1923", "Einstein_uber_etwas_und_so_1923"),
-            ("Äöasf () : Aλבert Eιنς€in", "Aoasf_Albert_EinsEURin"),  # ruff:ignore[ambiguous-unicode-character-string]
-            (r"Albert_Ein\_stein\.1923.b", "Albert_Ein_stein.1923_b"),
-            ]:
+    for r, rc in [
+        (r"Albert Einstein ()\:1923", "Albert_Einstein:1923"),
+        ("Einstein über etwas und so 1923", "Einstein_uber_etwas_und_so_1923"),
+        ("Äöasf () : Aλבert Eιنς€in", "Aoasf_Albert_EinsEURin"),  # ruff:ignore[ambiguous-unicode-character-string]
+        (r"Albert_Ein\_stein\.1923.b", "Albert_Ein_stein.1923_b"),
+    ]:
         assert rc == ref_cleanup(r)
 
 
@@ -208,8 +219,8 @@ def test_to_bibtex_wrong_type(tmp_config: TemporaryConfiguration) -> None:
         "author": "Albert Einstein",
         "title": "The Theory of Everything",
         "journal": "Nature",
-        "year": 2350
-        })
+        "year": 2350,
+    })
 
     from papis.exporters.bibtex import exporter
 
@@ -220,20 +231,23 @@ def test_to_bibtex_wrong_type(tmp_config: TemporaryConfiguration) -> None:
 def test_to_bibtex_no_ref(tmp_config: TemporaryConfiguration) -> None:
     """Test no BibTeX entry is constructed for invalid references."""
     from papis.document import from_data
+
     doc = from_data({
         "type": "techreport",
         "author": "Albert Einstein",
         "title": "The Theory of Everything",
         "journal": "Nature",
         "year": 2350,
-        })
+    })
 
     # NOTE: this seems to be one of the few ways to fail the ref construction,
     # i.e. set it to some invalid characters.
     from papis.config import set as setstring
+
     setstring("ref-format", "--")
 
     from papis.exporters.bibtex import exporter
+
     result = exporter([doc])
     assert not result
 
@@ -250,26 +264,30 @@ def test_to_bibtex_formatting(tmp_config: TemporaryConfiguration) -> None:
         "title": "The Theory of Everything",
         "journal": "Nature",
         "year": 2350,
-        "ref": "MyDocument"})
+        "ref": "MyDocument",
+    })
     assert exporter([doc]) == (
         "@report{MyDocument,\n"
         "  author = {Einstein, Albert},\n"
         "  journal = {Nature},\n"
         "  title = {The Theory of Everything},\n"
         "  year = {2350},\n"
-        "}")
+        "}"
+    )
 
     doc = from_data({
         "type": "misc",
         "ref": "SDbwLashko2019",
         "author": "Alexander Lashkov",
         "author_list": [{"given": "Alexander", "family": "Lashkov"}],
-        "url": "https://github.com/alashkov83/S_Dbw"})
+        "url": "https://github.com/alashkov83/S_Dbw",
+    })
     assert exporter([doc]) == (
         "@misc{SDbwLashko2019,\n"
         "  author = {Lashkov, Alexander},\n"
         "  url = {https://github.com/alashkov83/S_Dbw},\n"
-        "}")
+        "}"
+    )
 
 
 def test_protect_case() -> None:
@@ -277,17 +295,21 @@ def test_protect_case() -> None:
     from papis.exporters.bibtex import _bibtex_protect_case  # ruff: ignore[import-private-name]
 
     for text, expected in [
-            ("On the Einstein--Podolsky--Rosen paradox",
-             "{On} the {Einstein}--{Podolsky}--{Rosen} paradox"),
-            ("SIAM Journal on Numerical Analysis",
-             "{SIAM} {Journal} on {Numerical} {Analysis}"),
-            ("the DNA-binding protein", "the {DNA}-binding protein"),
-            ("Müller and Öztürk", "{Müller} and {Öztürk}"),
-            (r"\LaTeX", r"\LaTeX"),
-            ("The {NASA} mission", "{The} {{NASA}} mission"),
-            ("iPhone and macOS", "{iPhone} and {macOS}"),
-            ("all lowercase words", "all lowercase words"),
-            ]:
+        (
+            "On the Einstein--Podolsky--Rosen paradox",
+            "{On} the {Einstein}--{Podolsky}--{Rosen} paradox",
+        ),
+        (
+            "SIAM Journal on Numerical Analysis",
+            "{SIAM} {Journal} on {Numerical} {Analysis}",
+        ),
+        ("the DNA-binding protein", "the {DNA}-binding protein"),
+        ("Müller and Öztürk", "{Müller} and {Öztürk}"),
+        (r"\LaTeX", r"\LaTeX"),
+        ("The {NASA} mission", "{The} {{NASA}} mission"),
+        ("iPhone and macOS", "{iPhone} and {macOS}"),
+        ("all lowercase words", "all lowercase words"),
+    ]:
         assert _bibtex_protect_case(text) == expected
 
 
@@ -309,7 +331,7 @@ def test_to_bibtex_protect_case(tmp_config: TemporaryConfiguration) -> None:
         "doi": "10.1234/ABCdef",
         "url": "https://example.com/SomePage",
         "year": 1935,
-        })
+    })
     assert to_bibtex(doc, bibtex_protect_case=True, bibtex_unicode=True) == (
         "@article{einstein1935,\n"
         "  author = {Einstein, Albert},\n"
@@ -323,7 +345,8 @@ def test_to_bibtex_protect_case(tmp_config: TemporaryConfiguration) -> None:
         "  titleaddon = {{The} {DNA} {Story}},\n"
         "  url = {https://example.com/SomePage},\n"
         "  year = {1935},\n"
-        "}")
+        "}"
+    )
 
 
 def test_to_bibtex_protect_case_config(tmp_config: TemporaryConfiguration) -> None:
@@ -359,7 +382,7 @@ def test_overridable(tmp_config: TemporaryConfiguration) -> None:
         "title_latex": r"The Theory of Everything \& Nothing",
         "journal": "Nature",
         "year": 2350,
-        "ref": "MyDocument"
+        "ref": "MyDocument",
     }
 
     setboolean("bibtex-unicode", True)
@@ -369,27 +392,35 @@ def test_overridable(tmp_config: TemporaryConfiguration) -> None:
         "  journal = {Nature},\n"
         "  title = {The Theory of Everything \\& Nothing},\n"
         "  year = {2350},\n"
-        "}")
+        "}"
+    )
 
     from papis.bibtex import _bibtexparser_version  # ruff: ignore[import-private-name]
 
     setboolean("bibtex-unicode", False)
-    assert exporter([from_data(doc)]) == (
-        "@report{MyDocument,\n"
-        "  author = {Einstein, Albert},\n"
-        "  journal = {Nature},\n"
-        "  title = {The Theory of Everything "
-        # this will sadly happen, and it makes sense
-        + (r"\textbackslash \&"
-           if _bibtexparser_version() == "v1" else
-           r"{\textbackslash}\&"
-        ) + " Nothing},\n"
-        "  year = {2350},\n"
-        "}")
+    assert (
+        exporter([from_data(doc)])
+        == (
+            "@report{MyDocument,\n"
+            "  author = {Einstein, Albert},\n"
+            "  journal = {Nature},\n"
+            "  title = {The Theory of Everything "
+            # this will sadly happen, and it makes sense
+            + (
+                r"\textbackslash \&"
+                if _bibtexparser_version() == "v1"
+                else r"{\textbackslash}\&"
+            )
+            + " Nothing},\n"
+            "  year = {2350},\n"
+            "}"
+        )
+    )
 
 
-def test_ignore_keys(tmp_config: TemporaryConfiguration,
-                     monkeypatch: pytest.MonkeyPatch) -> None:
+def test_ignore_keys(
+    tmp_config: TemporaryConfiguration, monkeypatch: pytest.MonkeyPatch
+) -> None:
     import papis.bibtex
     from papis.config import getlist, set as setlist
     from papis.document import from_data
@@ -400,24 +431,22 @@ def test_ignore_keys(tmp_config: TemporaryConfiguration,
         "author": "Albert Einstein",
         "author_list": [{"given": "Albert", "family": "Einstein"}],
         "year": 2350,
-        "ref": "MyDocument"
+        "ref": "MyDocument",
     }
     assert exporter([from_data(doc)]) == (
-        "@report{MyDocument,\n"
-        "  author = {Einstein, Albert},\n"
-        "  year = {2350},\n"
-        "}")
+        "@report{MyDocument,\n  author = {Einstein, Albert},\n  year = {2350},\n}"
+    )
 
     # TODO: think about this since these keys are not updated
     #       dynamically and it's possible is not worth it to update dynamically
     setlist("bibtex-ignore-keys", ["year"])
-    monkeypatch.setattr(papis.bibtex, "bibtex_ignore_keys",
-                        frozenset(getlist("bibtex-ignore-keys")))
+    monkeypatch.setattr(
+        papis.bibtex, "bibtex_ignore_keys", frozenset(getlist("bibtex-ignore-keys"))
+    )
 
     assert exporter([from_data(doc)]) == (
-        "@report{MyDocument,\n"
-        "  author = {Einstein, Albert},\n"
-        "}")
+        "@report{MyDocument,\n  author = {Einstein, Albert},\n}"
+    )
 
 
 def test_import_institution(tmp_config: TemporaryConfiguration) -> None:
@@ -432,9 +461,9 @@ def test_import_institution(tmp_config: TemporaryConfiguration) -> None:
         "  year = {1990},\n"
         "}"
     )
-    to_result, = bibtex_to_dict(orig)
+    (to_result,) = bibtex_to_dict(orig)
 
-    author, = to_result["author_list"]
+    (author,) = to_result["author_list"]
     assert not author["given"]
     assert author["family"] == "Intergovernmental Panel on Climate Change"
 

@@ -125,6 +125,7 @@ Command-line interface
 .. click:: papis.commands.doctor:cli
     :prog: papis doctor
 """
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
@@ -165,11 +166,13 @@ def _error_to_dict(error: Error) -> dict[str, Any]:
     }
 
 
-def process_errors(errors: list[Error],
-                   fix: bool = False,
-                   explain: bool = False,
-                   suggest: bool = False,
-                   edit: bool = False) -> None:
+def process_errors(
+    errors: list[Error],
+    fix: bool = False,
+    explain: bool = False,
+    suggest: bool = False,
+    edit: bool = False,
+) -> None:
     """Process a list of document errors from :func:`~papis.doctor.gather_errors`.
 
     :param fix: if *True*, any automatic fixes are applied to the document the
@@ -196,28 +199,31 @@ def process_errors(errors: list[Error],
         click.echo(
             f"{c.Style.BRIGHT}{c.Fore.RED}{error.name}{c.Style.RESET_ALL}"
             f"\t{c.Style.BRIGHT}{error.payload}{c.Style.RESET_ALL}"
-            f"\t{c.Fore.YELLOW}{error.path}{c.Style.RESET_ALL}")
+            f"\t{c.Fore.YELLOW}{error.path}{c.Style.RESET_ALL}"
+        )
 
         if explain:
             click.echo(
-                f"\t{c.Style.BRIGHT}{c.Fore.CYAN}Reason{c.Style.RESET_ALL}: "
-                f"{error.msg}")
+                f"\t{c.Style.BRIGHT}{c.Fore.CYAN}Reason{c.Style.RESET_ALL}: {error.msg}"
+            )
 
         if suggest:
             click.echo(
                 f"\t{c.Style.BRIGHT}{c.Fore.GREEN}Suggestion{c.Style.RESET_ALL}: "
-                f"{_suggestion_cmd(error)}")
+                f"{_suggestion_cmd(error)}"
+            )
 
         if fix and error.fix_action:
             try:
                 error.fix_action()
                 fixed += 1
             except Exception as exc:
-                logger.error("Failed to fix '%s' for document '%s'.",
-                             error.name,
-                             describe(error.doc)
-                             if error.doc else "unknown",
-                             exc_info=exc)
+                logger.error(
+                    "Failed to fix '%s' for document '%s'.",
+                    error.name,
+                    describe(error.doc) if error.doc else "unknown",
+                    exc_info=exc,
+                )
 
         if error.doc:
             if edit:
@@ -233,12 +239,14 @@ def process_errors(errors: list[Error],
         logger.info("Auto-fixed %d / %d errors!", fixed, len(errors))
 
 
-def run(doc: Document,
-        checks: list[str] | None = None,
-        fix: bool = True,
-        explain: bool = False,
-        suggest: bool = False,
-        edit: bool = False) -> None:
+def run(
+    doc: Document,
+    checks: list[str] | None = None,
+    fix: bool = True,
+    explain: bool = False,
+    suggest: bool = False,
+    edit: bool = False,
+) -> None:
     """
     Runner for ``papis doctor``.
 
@@ -247,53 +255,56 @@ def run(doc: Document,
     with processing and fixing each error in turn.
     """
     errors = gather_errors([doc], checks=checks)
-    process_errors(errors,
-                   fix=fix,
-                   explain=explain,
-                   suggest=suggest,
-                   edit=edit)
+    process_errors(errors, fix=fix, explain=explain, suggest=suggest, edit=edit)
 
 
 @click.command("doctor")
 @click.help_option("--help", "-h")
 @papis.cli.query_argument()
 @papis.cli.sort_option()
-@click.option("-t", "--checks", "_checks",
-              default=(),
-              multiple=True,
-              type=str,
-              help="Checks to run on every document.")
+@click.option(
+    "-t",
+    "--checks",
+    "_checks",
+    default=(),
+    multiple=True,
+    type=str,
+    help="Checks to run on every document.",
+)
 @papis.cli.bool_flag("--list-checks", help="List all supported checks.")
-@papis.cli.bool_flag("--json", "_json",
-                     help="Output the results in JSON format.")
-@papis.cli.bool_flag("--fix",
-                     help="Auto fix the errors with the auto fixer mechanism.")
-@papis.cli.bool_flag("-s", "--suggest",
-                     help="Suggest commands to be run for resolution.")
-@papis.cli.bool_flag("-e", "--explain",
-                     help="Give a short message for the reason of the error.")
-@papis.cli.bool_flag("--edit",
-                     help="Edit every file with the edit command.")
+@papis.cli.bool_flag("--json", "_json", help="Output the results in JSON format.")
+@papis.cli.bool_flag("--fix", help="Auto fix the errors with the auto fixer mechanism.")
+@papis.cli.bool_flag(
+    "-s", "--suggest", help="Suggest commands to be run for resolution."
+)
+@papis.cli.bool_flag(
+    "-e", "--explain", help="Give a short message for the reason of the error."
+)
+@papis.cli.bool_flag("--edit", help="Edit every file with the edit command.")
 @papis.cli.all_option()
 @papis.cli.doc_folder_option()
-@papis.cli.bool_flag("--all-checks", "all_checks",
-                     help="Run all available checks (ignores --checks).")
-def cli(query: str,
-        doc_folder: tuple[str, ...],
-        sort_field: str | None,
-        sort_reverse: bool,
-        _all: bool,
-        fix: bool,
-        edit: bool,
-        explain: bool,
-        _checks: tuple[str, ...],
-        list_checks: bool,
-        _json: bool,
-        suggest: bool,
-        all_checks: bool) -> None:
+@papis.cli.bool_flag(
+    "--all-checks", "all_checks", help="Run all available checks (ignores --checks)."
+)
+def cli(
+    query: str,
+    doc_folder: tuple[str, ...],
+    sort_field: str | None,
+    sort_reverse: bool,
+    _all: bool,
+    fix: bool,
+    edit: bool,
+    explain: bool,
+    _checks: tuple[str, ...],
+    list_checks: bool,
+    _json: bool,
+    suggest: bool,
+    all_checks: bool,
+) -> None:
     """Check for common problems in documents."""
     if list_checks:
         from papis.commands.list import list_plugins
+
         for o in list_plugins(show_doctor=True, verbose=True):
             click.echo(o)
         return
@@ -302,9 +313,9 @@ def cli(query: str,
         checks = list(REGISTERED_CHECKS)
     else:
         if not _checks:
-            checks = (
-                papis.config.getlist("default-checks", section="doctor")
-                + papis.config.getlist("default-checks-extend", section="doctor"))
+            checks = papis.config.getlist(
+                "default-checks", section="doctor"
+            ) + papis.config.getlist("default-checks-extend", section="doctor")
 
         # NOTE: ensure uniqueness of the checks so we don't run the same ones
         checks = list(set(_checks))
@@ -313,17 +324,22 @@ def cli(query: str,
         extra_checks = set(checks).difference(known_checks)
         if extra_checks:
             if _checks:
-                logger.error("Unknown checks chosen with '--check': ['%s'].",
-                             "', '".join(extra_checks))
+                logger.error(
+                    "Unknown checks chosen with '--check': ['%s'].",
+                    "', '".join(extra_checks),
+                )
             else:
-                logger.error("Unknown checks found in the configuration file: ['%s'].",
-                             "', '".join(extra_checks))
+                logger.error(
+                    "Unknown checks found in the configuration file: ['%s'].",
+                    "', '".join(extra_checks),
+                )
 
             logger.error("Supported checks are: ['%s'].", "', '".join(known_checks))
             return
 
     documents = papis.cli.handle_doc_folder_query_all_sort(
-        query, doc_folder, sort_field, sort_reverse, _all)
+        query, doc_folder, sort_field, sort_reverse, _all
+    )
 
     if not documents:
         from papis.strings import no_documents_retrieved_message
@@ -336,9 +352,12 @@ def cli(query: str,
         check_name = check
         new_check_name = DEPRECATED_CHECK_NAMES.get(check)
         if new_check_name is not None:
-            logger.warning("Check '%s' is deprecated and has been replace by "
-                           "'%s'. Please use this in the future.",
-                           check_name, new_check_name)
+            logger.warning(
+                "Check '%s' is deprecated and has been replace by "
+                "'%s'. Please use this in the future.",
+                check_name,
+                new_check_name,
+            )
 
             check_name = new_check_name
 
@@ -354,13 +373,7 @@ def cli(query: str,
     if _json:
         import json
 
-        click.echo(json.dumps(
-            list(map(_error_to_dict, errors)),
-            indent=2))
+        click.echo(json.dumps(list(map(_error_to_dict, errors)), indent=2))
         return
 
-    process_errors(errors,
-                   fix=fix,
-                   explain=explain,
-                   suggest=suggest,
-                   edit=edit)
+    process_errors(errors, fix=fix, explain=explain, suggest=suggest, edit=edit)

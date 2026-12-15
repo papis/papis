@@ -35,8 +35,8 @@ class ArxivDownloader(Downloader):
             results = list(client.results(arxiv.Search(id_list=[self.arxivid])))
         except arxiv.ArxivError as exc:
             self.logger.error(
-                "Failed to download metadata from arXiv: '%s'.",
-                self.uri, exc_info=exc)
+                "Failed to download metadata from arXiv: '%s'.", self.uri, exc_info=exc
+            )
             results = []
 
         if not results:
@@ -45,7 +45,8 @@ class ArxivDownloader(Downloader):
         if len(results) > 1:
             self.logger.error(
                 "Found multiple results for arxivid '%s'. Picking the first one!",
-                self.arxivid)
+                self.arxivid,
+            )
 
         return results[0]
 
@@ -55,6 +56,7 @@ class ArxivDownloader(Downloader):
             return {}
 
         from papis.arxiv import arxiv_to_papis
+
         return arxiv_to_papis(result)
 
     def get_document_url(self) -> str | None:

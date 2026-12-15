@@ -32,8 +32,9 @@ def test_docmatcher(tmp_config: TemporaryConfiguration) -> None:
     # Test basic term matching (case-insensitive)
     matcher = make_document_matcher("Lithium")
     assert any(matcher(doc) for doc in docs)
-    assert all(not matcher(doc) for doc in docs
-               if "Lithium" not in doc.get("title", ""))
+    assert all(
+        not matcher(doc) for doc in docs if "Lithium" not in doc.get("title", "")
+    )
 
     # Test key:value matching
     matcher = make_document_matcher("author:Seitz")
@@ -188,6 +189,7 @@ def test_docmatcher_config_format(tmp_config: TemporaryConfiguration) -> None:
 
 def test_regex_patterns(tmp_config: TemporaryConfiguration) -> None:
     from papis.docmatcher import make_document_matcher
+
     docs = get_docs()
 
     # Character class (no quotes)
@@ -208,8 +210,10 @@ def test_regex_patterns(tmp_config: TemporaryConfiguration) -> None:
     matcher = make_document_matcher("title:principles$")
     matched_docs = [doc for doc in docs if matcher(doc)]
     assert len(matched_docs) > 0
-    assert all(doc.get("title", "").strip().lower().endswith("principles")
-               for doc in matched_docs)
+    assert all(
+        doc.get("title", "").strip().lower().endswith("principles")
+        for doc in matched_docs
+    )
 
     # Quoted regex with space and wildcard
     matcher = make_document_matcher('author:"Iwata.*Ohno"')

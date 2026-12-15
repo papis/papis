@@ -29,6 +29,7 @@ def cli(ctx: click.Context, yamlfile: str) -> None:
         from yaml import SafeLoader as Loader
 
     from papis.document import from_data
+
     with open(yamlfile, encoding="utf-8") as fd:
         docs = [from_data(d) for d in yaml.load_all(fd, Loader=Loader)]
     ctx.obj["documents"] += docs

@@ -62,8 +62,7 @@ def test_new_derives_author_list(tmp_config: TemporaryConfiguration) -> None:
 
     # NOTE: an existing 'author_list' should not be overwritten
     author_list = [{"family": "Curie", "given": "Marie"}]
-    doc = papis.document.new(
-        {"author": "Someone Else", "author_list": author_list}, [])
+    doc = papis.document.new({"author": "Someone Else", "author_list": author_list}, [])
     assert doc["author_list"] == author_list
 
 
@@ -159,7 +158,7 @@ def test_main_features() -> None:
     doc = papis.document.from_data({
         "title": "Hello World",
         "author": "Turing, Alan",
-        })
+    })
 
     assert doc.has("title")
     assert doc["title"] == "Hello World"
@@ -199,7 +198,7 @@ def test_to_bibtex(tmp_config: TemporaryConfiguration) -> None:
         "year": "3200BCE",
         "type": "book",
         "journal": "jcp",
-        })
+    })
     doc.set_folder("path/to/superfolder")
 
     assert exporter([doc]) == (
@@ -208,7 +207,8 @@ def test_to_bibtex(tmp_config: TemporaryConfiguration) -> None:
         "  journal = {jcp},\n"
         "  title = {Hello},\n"
         "  year = {3200BCE},\n"
-        "}")
+        "}"
+    )
 
     doc["journal_abbrev"] = "j"
     assert exporter([doc]) == (
@@ -217,7 +217,8 @@ def test_to_bibtex(tmp_config: TemporaryConfiguration) -> None:
         "  journal = {j},\n"
         "  title = {Hello},\n"
         "  year = {3200BCE},\n"
-        "}")
+        "}"
+    )
     del doc["title"]
 
     doc["ref"] = "hello1992"
@@ -226,7 +227,8 @@ def test_to_bibtex(tmp_config: TemporaryConfiguration) -> None:
         "  author = {Fernandez, Gilgamesh},\n"
         "  journal = {j},\n"
         "  year = {3200BCE},\n"
-        "}")
+        "}"
+    )
 
 
 def test_to_json() -> None:
@@ -264,7 +266,7 @@ def test_dump(tmp_config: TemporaryConfiguration) -> None:
         "title": "Computing machinery and intelligence",
         "year": 1950,
         "some-longer-key": "value",
-        })
+    })
 
     result = papis.document.dump(doc)
     expected_result = (
@@ -272,14 +274,15 @@ def test_dump(tmp_config: TemporaryConfiguration) -> None:
         "some-longer-key: value\n"
         "title: Computing machinery and intelligence\n"
         "year: 1950"
-        )
+    )
 
     assert result == expected_result
 
 
 @pytest.mark.parametrize("formatter", ["python", "jinja2"])
-def test_multiple_authors_separator(tmp_config: TemporaryConfiguration,
-                                    formatter: str) -> None:
+def test_multiple_authors_separator(
+    tmp_config: TemporaryConfiguration, formatter: str
+) -> None:
     # Test fix for https://github.com/papis/papis/issues/905
     papis.config.set("formatter", formatter)
 
@@ -295,25 +298,25 @@ def test_multiple_authors_separator(tmp_config: TemporaryConfiguration,
         "author_list": [
             {"family": "Cox", "given": "David"},
             {"family": "Little", "given": "John"},
-            {"family": "O'Shea", "given": "Donald"}
+            {"family": "O'Shea", "given": "Donald"},
         ],
         "publisher": "Springer",
         "title": "Ideals, Varieties, and Algorithms",
         "type": "book",
-        "year": 2015
+        "year": 2015,
     }
 
     from papis.document import author_list_to_author
 
-    result = author_list_to_author(data, separator=" and ",
-                                   multiple_authors_format=multiple_authors_format)
+    result = author_list_to_author(
+        data, separator=" and ", multiple_authors_format=multiple_authors_format
+    )
 
     assert result == "Cox and Little and O'Shea"
 
 
 @pytest.mark.parametrize("formatter", ["python", "jinja2"])
-def test_single_name_author(tmp_config: TemporaryConfiguration,
-                            formatter: str) -> None:
+def test_single_name_author(tmp_config: TemporaryConfiguration, formatter: str) -> None:
     papis.config.set("formatter", formatter)
 
     if formatter == "jinja2":
@@ -333,8 +336,9 @@ def test_single_name_author(tmp_config: TemporaryConfiguration,
 
     from papis.document import author_list_to_author
 
-    result = author_list_to_author(data, separator=" and ",
-                                   multiple_authors_format=multiple_authors_format)
+    result = author_list_to_author(
+        data, separator=" and ", multiple_authors_format=multiple_authors_format
+    )
 
     assert result == "Turing, Alan and Single"
 
@@ -353,26 +357,32 @@ def test_author_separator_heuristics(tmp_config: TemporaryConfiguration) -> None
     # check: separator "and" is inside a word
     s = "Roland Doe and Steven Nicklen"
     sep = guess_authors_separator(s)
-    expected = [{"family": "Doe", "given": "Roland"},
-                {"family": "Nicklen", "given": "Steven"}]
+    expected = [
+        {"family": "Doe", "given": "Roland"},
+        {"family": "Nicklen", "given": "Steven"},
+    ]
     assert sep == "and"
     assert split_authors_name([s], separator=sep) == expected
 
     # check: "and" separator and "Family, Given" author formatting
     s = "Sanger, F. and Nicklen, S. and Coulson, A. R."
     sep = guess_authors_separator(s)
-    expected = [{"family": "Sanger", "given": "F."},
-                {"family": "Nicklen", "given": "S."},
-                {"family": "Coulson", "given": "A. R."}]
+    expected = [
+        {"family": "Sanger", "given": "F."},
+        {"family": "Nicklen", "given": "S."},
+        {"family": "Coulson", "given": "A. R."},
+    ]
     assert sep == "and"
     assert split_authors_name([s], separator=sep) == expected
 
     # check: "and" separator and "Given Family" author formatting
     s = "Fabian Sanger and Steven Nicklen and Alexander R. Coulson"
     sep = guess_authors_separator(s)
-    expected = [{"family": "Sanger", "given": "Fabian"},
-                {"family": "Nicklen", "given": "Steven"},
-                {"family": "Coulson", "given": "Alexander R."}]
+    expected = [
+        {"family": "Sanger", "given": "Fabian"},
+        {"family": "Nicklen", "given": "Steven"},
+        {"family": "Coulson", "given": "Alexander R."},
+    ]
     assert sep == "and"
     assert split_authors_name([s], separator=sep) == expected
 
@@ -397,18 +407,22 @@ def test_author_separator_heuristics(tmp_config: TemporaryConfiguration) -> None
     # check: combined "," and ", and" separator and "Given Family" author formatting
     s = "John Doe, Jane Dorian, and James T. Unknown "
     sep = guess_authors_separator(s)
-    expected = [{"family": "Doe", "given": "John"},
-                {"family": "Dorian", "given": "Jane"},
-                {"family": "Unknown", "given": "James T."}]
+    expected = [
+        {"family": "Doe", "given": "John"},
+        {"family": "Dorian", "given": "Jane"},
+        {"family": "Unknown", "given": "James T."},
+    ]
     assert is_comma_and_re(sep)
     assert split_authors_name([s], separator=sep) == expected
 
     # check: "and" separator and mixed author formatting
     s = "Dagobert Duck and von Beethoven, Ludwig and Ford, Jr., Henry"
     sep = guess_authors_separator(s)
-    expected = [{"family": "Duck", "given": "Dagobert"},
-                {"family": "von Beethoven", "given": "Ludwig"},
-                {"family": "Ford Jr.", "given": "Henry"}]
+    expected = [
+        {"family": "Duck", "given": "Dagobert"},
+        {"family": "von Beethoven", "given": "Ludwig"},
+        {"family": "Ford Jr.", "given": "Henry"},
+    ]
     assert sep == "and"
     assert split_authors_name([s], separator=sep) == expected
 
@@ -454,9 +468,7 @@ def test_document_move(tmp_config: TemporaryConfiguration) -> None:
 
     # Moving to a path whose parent directory does not exist must raise
     # NotADirectoryError
-    nonexistent_parent_target = os.path.join(
-        target_parent, "nonexistent_sub", "target"
-    )
+    nonexistent_parent_target = os.path.join(target_parent, "nonexistent_sub", "target")
     with pytest.raises(NotADirectoryError):
         papis.document.move(doc, nonexistent_parent_target)
 
@@ -466,7 +478,5 @@ def test_document_move(tmp_config: TemporaryConfiguration) -> None:
         papis.document.move(doc, os.path.join(target_parent, "another_folder"))
 
     # Moving when doc has no folder should return cleanly
-    doc_no_folder = papis.document.from_data(
-        {"author": "Turing", "title": "Computing"}
-    )
+    doc_no_folder = papis.document.from_data({"author": "Turing", "title": "Computing"})
     papis.document.move(doc_no_folder, os.path.join(target_parent, "ignored"))

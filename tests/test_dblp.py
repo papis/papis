@@ -32,9 +32,11 @@ def get(code: int, url: str) -> requests.Response:
 
 
 @pytest.mark.xfail(reason="dblp times out sometimes")
-def test_valid_dblp_key(tmp_config: TemporaryConfiguration,
-                        monkeypatch: pytest.MonkeyPatch,
-                        has_connection: bool = True) -> None:
+def test_valid_dblp_key(
+    tmp_config: TemporaryConfiguration,
+    monkeypatch: pytest.MonkeyPatch,
+    has_connection: bool = True,
+) -> None:
     from papis.dblp import is_valid_dblp_key
 
     with monkeypatch.context() as m:
@@ -53,9 +55,11 @@ def test_valid_dblp_key(tmp_config: TemporaryConfiguration,
 
 
 @pytest.mark.xfail(reason="dblp times out sometimes")
-def test_importer_match(tmp_config: TemporaryConfiguration,
-                        monkeypatch: pytest.MonkeyPatch,
-                        has_connection: bool = True) -> None:
+def test_importer_match(
+    tmp_config: TemporaryConfiguration,
+    monkeypatch: pytest.MonkeyPatch,
+    has_connection: bool = True,
+) -> None:
     from papis.dblp import DBLP_URL_FORMAT
     from papis.importer.dblp import DBLPImporter
 
@@ -76,17 +80,19 @@ def test_importer_match(tmp_config: TemporaryConfiguration,
             assert importer is None
 
         for url in [
-                "https://dblp.net/rec/books/sp/02/ST2002.html",
-                "https://dblp.org/rec/books/sp/02/ST2002.bib",
-                ]:
+            "https://dblp.net/rec/books/sp/02/ST2002.html",
+            "https://dblp.org/rec/books/sp/02/ST2002.bib",
+        ]:
             importer = DBLPImporter.match(url)
             assert importer is None
 
 
 @pytest.mark.resource_setup(cachedir="resources/dblp")
-def test_importer_fetch(tmp_config: TemporaryConfiguration,
-                        monkeypatch: pytest.MonkeyPatch,
-                        resource_cache: ResourceCache) -> None:
+def test_importer_fetch(
+    tmp_config: TemporaryConfiguration,
+    monkeypatch: pytest.MonkeyPatch,
+    resource_cache: ResourceCache,
+) -> None:
     from papis.dblp import DBLP_URL_FORMAT
     from papis.importer.dblp import DBLPImporter
 
@@ -98,8 +104,11 @@ def test_importer_fetch(tmp_config: TemporaryConfiguration,
         importer = DBLPImporter.match(url)
         assert importer is not None
 
-        m.setattr(importer, "_get_body", lambda url:
-                    resource_cache.get_remote_resource(infile, url))
+        m.setattr(
+            importer,
+            "_get_body",
+            lambda url: resource_cache.get_remote_resource(infile, url),
+        )
 
         importer.fetch()
         extracted_data = importer.ctx.data

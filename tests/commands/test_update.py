@@ -68,12 +68,21 @@ def test_update_set_general_cli(tmp_library: TemporaryLibrary) -> None:
 
     # check --set multiple values
     result = cli_runner.invoke(
-        cli, [
-            "--set", "doi", "10.213.phys.rev/213",
-            "--set", "ref", "NewRef",
-            "--set", "year", "1234",
-            "--set", "author_list", "[{'family': 'Krishnamurti', 'given': 'J.'}]",
-            "krishnamurti"
+        cli,
+        [
+            "--set",
+            "doi",
+            "10.213.phys.rev/213",
+            "--set",
+            "ref",
+            "NewRef",
+            "--set",
+            "year",
+            "1234",
+            "--set",
+            "author_list",
+            "[{'family': 'Krishnamurti', 'given': 'J.'}]",
+            "krishnamurti",
         ],
     )
     assert result.exit_code == 0
@@ -86,11 +95,8 @@ def test_update_set_general_cli(tmp_library: TemporaryLibrary) -> None:
 
     # check --set multiple values to the same key
     result = cli_runner.invoke(
-        cli, [
-            "--set", "ref", "NewRef",
-            "--set", "ref", "NewerRef",
-            "krishnamurti"
-        ],
+        cli,
+        ["--set", "ref", "NewRef", "--set", "ref", "NewerRef", "krishnamurti"],
     )
     assert result.exit_code == 0
 
@@ -106,10 +112,15 @@ def test_update_set_clean_cli(tmp_library: TemporaryLibrary) -> None:
 
     # check --set cleans up file names
     result = cli_runner.invoke(
-        cli, [
-            "--set", "notes", "a note $ to be cleaned.md",
-            "--set", "files", "['file 1.pdf', 'file @.epub']",
-            "krishnamurti"
+        cli,
+        [
+            "--set",
+            "notes",
+            "a note $ to be cleaned.md",
+            "--set",
+            "files",
+            "['file 1.pdf', 'file @.epub']",
+            "krishnamurti",
         ],
     )
     assert result.exit_code == 0
@@ -127,10 +138,8 @@ def test_update_set_force_str_cli(tmp_library: TemporaryLibrary) -> None:
 
     # check --set converts to string for known keys
     result = cli_runner.invoke(
-        cli, [
-            "--set", "title", "1234",
-            "krishnamurti"
-        ],
+        cli,
+        ["--set", "title", "1234", "krishnamurti"],
     )
     assert result.exit_code == 0
 
@@ -173,9 +182,15 @@ def test_update_set_list_item(
     # check --set non-list key
     result = cli_runner.invoke(
         cli,
-        ["--set", "funkykey", "['funkyvalue']",
-         "--set", "funkykey", "0:othervalue",
-         "krishnamurti"],
+        [
+            "--set",
+            "funkykey",
+            "['funkyvalue']",
+            "--set",
+            "funkykey",
+            "0:othervalue",
+            "krishnamurti",
+        ],
     )
     assert result.exit_code == 0
 
@@ -193,10 +208,8 @@ def test_update_append_general_cli(tmp_library: TemporaryLibrary) -> None:
 
     # check --append to a string value
     result = cli_runner.invoke(
-        cli, [
-            "--append", "title", "appended",
-            "krishnamurti"
-        ],
+        cli,
+        ["--append", "title", "appended", "krishnamurti"],
     )
     assert result.exit_code == 0
 
@@ -212,10 +225,8 @@ def test_update_append_to_new_key_cli(tmp_library: TemporaryLibrary) -> None:
 
     # check --append to non-existent key with known type
     result = cli_runner.invoke(
-        cli, [
-            "--append", "notes", "a-note.md",
-            "krishnamurti"
-        ],
+        cli,
+        ["--append", "notes", "a-note.md", "krishnamurti"],
     )
     assert result.exit_code == 0
 
@@ -237,10 +248,8 @@ def test_update_append_to_int_cli(
 
     # check --append to unsupported value
     result = cli_runner.invoke(
-        cli, [
-            "--append", "year", "123",
-            "krishnamurti"
-        ],
+        cli,
+        ["--append", "year", "123", "krishnamurti"],
     )
     assert result.exit_code == 1
 
@@ -262,10 +271,8 @@ def test_update_append_str_to_empty_int_cli(
 
     # check --append to non-existent key with known type
     result = cli_runner.invoke(
-        cli, [
-            "--append", "year", "string",
-            "popper"
-        ],
+        cli,
+        ["--append", "year", "string", "popper"],
     )
     assert result.exit_code == 1
 
@@ -302,10 +309,15 @@ def test_update_append_del_duplicates_in_list_cli(
 
     # check --append multiple items to same key
     result = cli_runner.invoke(
-        cli, [
-            "--append", "files", "file1.pdf",
-            "--append", "files", "file1.pdf",
-            "krishnamurti"
+        cli,
+        [
+            "--append",
+            "files",
+            "file1.pdf",
+            "--append",
+            "files",
+            "file1.pdf",
+            "krishnamurti",
         ],
     )
     assert result.exit_code == 0
@@ -325,11 +337,8 @@ def test_update_remove_general_cli(
 
     # check --remove all items from a list
     result = cli_runner.invoke(
-        cli, [
-            "--remove", "tags", "tag1",
-            "--remove", "tags", "1234",
-            "krishnamurti"
-        ],
+        cli,
+        ["--remove", "tags", "tag1", "--remove", "tags", "1234", "krishnamurti"],
     )
     assert result.exit_code == 0
 
@@ -347,12 +356,17 @@ def test_update_remove_from_missing_key_cli(
 
     # check --remove missing key and then --remove existing key
     result = cli_runner.invoke(
-        cli, [
+        cli,
+        [
             # NOTE: --batch makes it ignore the missingkey and pass through
             "--batch",
-            "--remove", "missingkey", "value",
-            "--remove", "tags", "tag1",
-            "krishnamurti"
+            "--remove",
+            "missingkey",
+            "value",
+            "--remove",
+            "tags",
+            "tag1",
+            "krishnamurti",
         ],
     )
     assert result.exit_code == 1
@@ -450,11 +464,14 @@ def test_update_drop_batch_cli(
 
     # check that --batch skips a failing --drop but still applies subsequent ops
     result = cli_runner.invoke(
-        cli, [
+        cli,
+        [
             "--batch",
-            "--drop", "notes",   # notes doesn't exist: skipped
-            "--drop", "tags",    # tags exists: should be applied
-            "krishnamurti"
+            "--drop",
+            "notes",  # notes doesn't exist: skipped
+            "--drop",
+            "tags",  # tags exists: should be applied
+            "krishnamurti",
         ],
     )
     assert result.exit_code == 1
@@ -521,27 +538,21 @@ def test_update_reset_cli(
     assert doc["ref"] == "scott2008that"
 
     folder = doc.get_main_folder()
-    orig_filename, = doc.get_files()
+    (orig_filename,) = doc.get_files()
     _, ext = os.path.splitext(orig_filename)
     assert os.path.exists(orig_filename)
     assert folder is not None
 
     # check invalid key reset
-    result = cli_runner.invoke(
-        cli,
-        ["--reset", "missingkey", "scott"])
+    result = cli_runner.invoke(cli, ["--reset", "missingkey", "scott"])
     assert result.exit_code == 1
 
-    result = cli_runner.invoke(
-        cli,
-        ["--reset", "booktitle", "scott"])
+    result = cli_runner.invoke(cli, ["--reset", "booktitle", "scott"])
     assert result.exit_code == 1
 
     # check refs get reset
     expected_ref = "test_Scott_Michael_2008"
-    result = cli_runner.invoke(
-        cli,
-        ["--reset", "ref", "scott"])
+    result = cli_runner.invoke(cli, ["--reset", "ref", "scott"])
     assert result.exit_code == 0
 
     (doc,) = db.query_dict({"author": "Scott"})
@@ -549,9 +560,7 @@ def test_update_reset_cli(
 
     # check files get reset
     expected_filename = f"test-2008-scott-michael{ext}"
-    result = cli_runner.invoke(
-        cli,
-        ["--reset", "files", "scott"])
+    result = cli_runner.invoke(cli, ["--reset", "files", "scott"])
     assert result.exit_code == 0
 
     (doc,) = db.query_dict({"author": "Scott"})
@@ -560,9 +569,7 @@ def test_update_reset_cli(
     assert not os.path.exists(orig_filename)
 
     # check author gets reset
-    result = cli_runner.invoke(
-        cli,
-        ["--reset", "author", "scott"])
+    result = cli_runner.invoke(cli, ["--reset", "author", "scott"])
     assert result.exit_code == 0
 
     (doc,) = db.query_dict({"author": "Scott"})
@@ -580,7 +587,7 @@ def test_update_set_files_renames_on_disk(tmp_library: TemporaryLibrary) -> None
     folder = doc.get_main_folder()
     assert folder is not None
 
-    orig_filename, = doc["files"]
+    (orig_filename,) = doc["files"]
     orig_path = os.path.join(folder, orig_filename)
     assert os.path.exists(orig_path)
 
@@ -627,9 +634,7 @@ def test_update_reset_many_files_cli(tmp_library: TemporaryLibrary) -> None:
     cli_runner = PapisRunner()
 
     # check --reset for many files to make sure that they are not overwritten
-    result = cli_runner.invoke(
-        cli,
-        ["--reset", "files", "scott"])
+    result = cli_runner.invoke(cli, ["--reset", "files", "scott"])
     assert result.exit_code == 0
 
     (doc,) = db.query_dict({"author": "scott"})
@@ -647,10 +652,17 @@ def test_update_rename_general_cli(
 
     # check --rename known keys with valid values
     result = cli_runner.invoke(
-        cli, [
-            "--rename", "tags", "tag1", "tag_renamed1",
-            "--rename", "tags", "1234", "2345",
-            "krishnamurti"
+        cli,
+        [
+            "--rename",
+            "tags",
+            "tag1",
+            "tag_renamed1",
+            "--rename",
+            "tags",
+            "1234",
+            "2345",
+            "krishnamurti",
         ],
     )
     assert result.exit_code == 0
@@ -672,10 +684,8 @@ def test_update_rename_missing_value_cli(
 
     # check --rename non-existent key value
     result = cli_runner.invoke(
-        cli, [
-            "--rename", "tags", "tag_nonexistent", "tag_renamed1",
-            "krishnamurti"
-        ],
+        cli,
+        ["--rename", "tags", "tag_nonexistent", "tag_renamed1", "krishnamurti"],
     )
     assert result.exit_code == 1
 
@@ -690,12 +700,19 @@ def test_update_batch_cli(
 
     # check --batch in a series of operations
     result = cli_runner.invoke(
-        cli, [
+        cli,
+        [
             "--batch",
-            "--append", "year", "123",      # this fails
-            "--remove", "year", "123",      # this fails
-            "--append", "tags", "tag3",     # but this should still work
-            "krishnamurti"
+            "--append",
+            "year",
+            "123",  # this fails
+            "--remove",
+            "year",
+            "123",  # this fails
+            "--append",
+            "tags",
+            "tag3",  # but this should still work
+            "krishnamurti",
         ],
     )
     assert result.exit_code == 1
@@ -715,11 +732,16 @@ def test_update_batch_same_key_cli(
     # check that --batch applies the successful operations even if another
     # operation on the same key fails
     result = cli_runner.invoke(
-        cli, [
+        cli,
+        [
             "--batch",
-            "--remove", "tags", "tag_nonexistent",   # this fails
-            "--append", "tags", "philosophy",        # but this should still work
-            "krishnamurti"
+            "--remove",
+            "tags",
+            "tag_nonexistent",  # this fails
+            "--append",
+            "tags",
+            "philosophy",  # but this should still work
+            "krishnamurti",
         ],
     )
     assert result.exit_code == 1
@@ -734,6 +756,7 @@ def test_update_append_idempotent_cli(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     import logging
+
     caplog.set_level(logging.INFO)
 
     from papis.commands.update import cli
@@ -744,8 +767,12 @@ def test_update_append_idempotent_cli(
     # appending a value that is already present is a no-op and should be
     # reported as such, rather than counting as an "updated" document
     result = cli_runner.invoke(
-        cli, [
-            "--append", "tags", "tag1", "krishnamurti",
+        cli,
+        [
+            "--append",
+            "tags",
+            "tag1",
+            "krishnamurti",
         ],
     )
     assert result.exit_code == 0

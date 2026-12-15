@@ -8,26 +8,26 @@ from papis.downloaders import Downloader
 class ACSDownloader(Downloader):
     """Retrieve documents from `ACS Publications <https://pubs.acs.org>`__"""
 
-    DOCUMENT_URL: ClassVar[str] = (
-        "https://pubs.acs.org/doi/pdf/{doi}"
-        )
+    DOCUMENT_URL: ClassVar[str] = "https://pubs.acs.org/doi/pdf/{doi}"
 
     BIBTEX_URL: ClassVar[str] = (
         "https://pubs.acs.org/action/downloadCitation"
         "?format=bibtex&cookieSet=1&doi={doi}"
-        )
+    )
 
     def __init__(self, url: str) -> None:
         super().__init__(
-            url, "acs",
+            url,
+            "acs",
             expected_document_extension="pdf",
             cookies={"gdpr": "true"},
             priority=10,
-            )
+        )
 
     @classmethod
     def match(cls, url: str) -> Downloader | None:
         import re
+
         return ACSDownloader(url) if re.match(r".*acs.org.*", url) else None
 
     def get_data(self) -> dict[str, Any]:

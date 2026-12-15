@@ -10,9 +10,10 @@ class AIPDownloader(Downloader):
 
     def __init__(self, url: str) -> None:
         super().__init__(
-            url, name="scitationaip",
+            url,
+            name="scitationaip",
             expected_document_extension="pdf",
-            )
+        )
 
     @classmethod
     def match(cls, url: str) -> Downloader | None:
@@ -38,8 +39,10 @@ class AIPDownloader(Downloader):
         return durl
 
     def get_bibtex_url(self) -> str | None:
-        url = ("https://aip.scitation.org/action/downloadCitation"
-               f"?format=bibtex&cookieSet=1&doi={self.get_doi()}")
+        url = (
+            "https://aip.scitation.org/action/downloadCitation"
+            f"?format=bibtex&cookieSet=1&doi={self.get_doi()}"
+        )
         self.logger.debug("Using BibTeX URL: '%s'.", url)
 
         return url

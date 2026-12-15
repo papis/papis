@@ -24,6 +24,7 @@ class ArxivImporter(Importer):
     @property
     def url(self) -> str:
         from papis.arxiv import ARXIV_ABS_URL
+
         return f"{ARXIV_ABS_URL}/{self.arxivid}"
 
     @classmethod

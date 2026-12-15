@@ -101,6 +101,7 @@ Command-line interface
 .. click:: papis.commands.add:cli
     :prog: papis add
 """
+
 from __future__ import annotations
 
 import os
@@ -126,14 +127,17 @@ logger = papis.logging.get_logger(__name__)
     "Papis v0.16. Use 'papis.paths.get_document_file_name' instead.",
 )
 def get_file_name(
-        doc: Document,
-        original_filepath: str,
-        suffix: str = "",
-        file_name_format: AnyString | None = None,
-        base_name_limit: int = 150) -> str:
+    doc: Document,
+    original_filepath: str,
+    suffix: str = "",
+    file_name_format: AnyString | None = None,
+    base_name_limit: int = 150,
+) -> str:
     from papis.paths import get_document_file_name
-    return get_document_file_name(doc, original_filepath, suffix,
-                                  base_name_limit=base_name_limit)
+
+    return get_document_file_name(
+        doc, original_filepath, suffix, base_name_limit=base_name_limit
+    )
 
 
 @deprecated(
@@ -142,6 +146,7 @@ def get_file_name(
 )
 def get_hash_folder(data: dict[str, Any], document_paths: list[str]) -> str:
     from papis.paths import get_document_hash_folder  # ty: ignore[deprecated]
+
     return get_document_hash_folder(data, document_paths)  # ty: ignore[deprecated]
 
 
@@ -151,24 +156,27 @@ def get_hash_folder(data: dict[str, Any], document_paths: list[str]) -> str:
 )
 def ensure_new_folder(path: str) -> str:
     from papis.paths import _make_unique_folder
+
     return _make_unique_folder(path)
 
 
-def run(paths: list[str],
-        data: dict[str, Any] | None = None,
-        folder_name: AnyString | None = None,
-        file_name: AnyString | None = None,
-        subfolder: str | None = None,
-        base_path: str | None = None,
-        batch: bool = False,
-        confirm: bool = False,
-        open_file: bool = False,
-        edit: bool = False,
-        git: bool = False,
-        link: bool = False,
-        move: bool = False,
-        citations: Citations | None = None,
-        auto_doctor: bool = False) -> None:
+def run(
+    paths: list[str],
+    data: dict[str, Any] | None = None,
+    folder_name: AnyString | None = None,
+    file_name: AnyString | None = None,
+    subfolder: str | None = None,
+    base_path: str | None = None,
+    batch: bool = False,
+    confirm: bool = False,
+    open_file: bool = False,
+    edit: bool = False,
+    git: bool = False,
+    link: bool = False,
+    move: bool = False,
+    citations: Citations | None = None,
+    auto_doctor: bool = False,
+) -> None:
     """
     :param paths: Paths to the documents to be added.
     :param data: Data for the document to be added.
@@ -239,7 +247,8 @@ def run(paths: list[str],
                 open_file_viewer(in_file_path)
 
             if confirm and not ask_confirm(
-                    f"Add file '{os.path.basename(in_file_path)}' to document?"):
+                f"Add file '{os.path.basename(in_file_path)}' to document?"
+            ):
                 continue
 
             approved_files.append(in_file_path)
@@ -254,7 +263,8 @@ def run(paths: list[str],
         approved_files,
         mode="link" if link else "copy",
         file_name_format=file_name,
-        auto_doctor=auto_doctor)
+        auto_doctor=auto_doctor,
+    )
 
     verb = "Linking" if link else "Moving" if move else "Copying"
     for in_file, out_name in zip(approved_files, tmp_document["files"], strict=True):
@@ -264,8 +274,8 @@ def run(paths: list[str],
     from papis.paths import get_document_unique_folder
 
     out_folder_path = get_document_unique_folder(
-        tmp_document, base_path,
-        folder_name_format=folder_name)
+        tmp_document, base_path, folder_name_format=folder_name
+    )
 
     logger.info("Document folder is '%s'.", out_folder_path)
     logger.debug("Document includes files: '%s'.", "', '".join(tmp_document["files"]))
@@ -275,15 +285,18 @@ def run(paths: list[str],
     # some metadata that changes the file format or the folder name
     if edit:
         from papis.api import edit_file
+
         logger.info("Editing file before adding it.")
 
         import subprocess
+
         try:
             edit_file(tmp_document.get_info_file(), wait=True)
         except subprocess.CalledProcessError as exc:
             logger.error(
                 "Editor exited with code %d. No new document is created.",
-                exc.returncode)
+                exc.returncode,
+            )
 
             import shutil
 
@@ -296,41 +309,50 @@ def run(paths: list[str],
         tmp_document.load()
 
     from papis.hooks import run as run_hook
+
     run_hook("on_add_done", tmp_document)
 
     # duplication checking
     from papis.utils import locate_document_in_lib
 
-    logger.info("Checking if this document is already in the library. "
-                "This uses the keys ['%s'] to determine uniqueness.",
-                "', '".join(papis.config.getlist("unique-document-keys")))
+    logger.info(
+        "Checking if this document is already in the library. "
+        "This uses the keys ['%s'] to determine uniqueness.",
+        "', '".join(papis.config.getlist("unique-document-keys")),
+    )
 
     has_duplicate = False
     try:
         found_document = locate_document_in_lib(tmp_document)
     except IndexError:
-        logger.info("No document matching the new metadata found in the '%s' library.",
-                    lib.name)
+        logger.info(
+            "No document matching the new metadata found in the '%s' library.", lib.name
+        )
     else:
         text_area(
             dump(found_document),
             title="This document is already in your library",
-            lexer_name="yaml")
+            lexer_name="yaml",
+        )
 
         logger.warning("Duplication Warning")
         logger.warning(
             "A document (shown above) in the '%s' library seems to match the "
-            "one to be added.", lib.name)
+            "one to be added.",
+            lib.name,
+        )
 
         if batch:
             logger.warning(
                 "No new document is created! Add this document in "
-                "interactive mode (no '--batch') or use 'papis update' instead.")
+                "interactive mode (no '--batch') or use 'papis update' instead."
+            )
             return
 
         logger.warning(
             "Hint: Use the 'papis update' command instead to update the "
-            "existing document.")
+            "existing document."
+        )
 
         # NOTE: we always want the user to confirm if a duplicate is found!
         confirm = True
@@ -338,15 +360,16 @@ def run(paths: list[str],
 
     if citations:
         from papis.citations import save_citations
+
         save_citations(tmp_document, citations)
 
     if not batch and confirm:
         dup_text = " (duplicate) " if has_duplicate else " "
         text_area(
             dump(tmp_document),
-            title=f"This{dup_text}document will be added to the "
-                  f"'{lib.name}' library",
-            lexer_name="yaml")
+            title=f"This{dup_text}document will be added to the '{lib.name}' library",
+            lexer_name="yaml",
+        )
 
     if confirm:
         if not ask_confirm("Do you want to add the new document?"):
@@ -373,8 +396,8 @@ def run(paths: list[str],
 
         try:
             git_add_and_commit(
-                out_folder_path, ".",
-                f"Add document '{describe(tmp_document)}'")
+                out_folder_path, ".", f"Add document '{describe(tmp_document)}'"
+            )
         except GitError as exc:
             logger.error("%s", exc)
 
@@ -386,101 +409,113 @@ def run(paths: list[str],
                 logger.error("Failed to move file: '%s'.", in_file_path, exc_info=exc)
 
 
-@click.command(
-    "add",
-    help="Add a document into a given library."
-)
+@click.command("add", help="Add a document into a given library.")
 @click.help_option("--help", "-h")
 @click.argument("files", type=click.Path(), nargs=-1)
 @click.option(
-    "-s", "--set", "set_list",
+    "-s",
+    "--set",
+    "set_list",
     help="Set some information before.",
     multiple=True,
-    type=(papis.cli.KeyParamType(), papis.cli.ValueParamType()))
+    type=(papis.cli.KeyParamType(), papis.cli.ValueParamType()),
+)
 @click.option(
-    "-d", "--subfolder",
+    "-d",
+    "--subfolder",
     help="Subfolder in the library.",
-    default=lambda: papis.config.getstring("add-subfolder"))
-@papis.cli.bool_flag(
-    "-p", "--pick-subfolder",
-    help="Pick from existing subfolders.")
+    default=lambda: papis.config.getstring("add-subfolder"),
+)
+@papis.cli.bool_flag("-p", "--pick-subfolder", help="Pick from existing subfolders.")
 @click.option(
     "--folder-name",
     help="Name format for the document main folder.",
     type=papis.cli.FormatPatternParamType(),
-    default=lambda: papis.config.getformatpattern("add-folder-name"))
+    default=lambda: papis.config.getformatpattern("add-folder-name"),
+)
 @click.option(
     "--file-name",
     help="File name format for the document.",
     type=papis.cli.FormatPatternParamType(),
-    default=None)
+    default=None,
+)
 @click.option(
-    "--from", "from_importer",
+    "--from",
+    "from_importer",
     help="Add document from a specific importer.",
     type=str,
     nargs=2,
     multiple=True,
-    default=(),)
+    default=(),
+)
 @papis.cli.bool_flag("--list-importers", help="List all supported importers.")
-@papis.cli.bool_flag(
-    "-b", "--batch",
-    help="Batch mode (do not prompt or otherwise).")
+@papis.cli.bool_flag("-b", "--batch", help="Batch mode (do not prompt or otherwise).")
 @papis.cli.bool_flag(
     "--confirm/--no-confirm",
     help="Ask to confirm before adding to the collection.",
-    default=lambda: papis.config.getboolean("add-confirm"))
+    default=lambda: papis.config.getboolean("add-confirm"),
+)
 @papis.cli.bool_flag(
-    "--open/--no-open", "open_file",
+    "--open/--no-open",
+    "open_file",
     help="Open files before adding them to the document.",
-    default=lambda: papis.config.getboolean("add-open"))
+    default=lambda: papis.config.getboolean("add-open"),
+)
 @papis.cli.bool_flag(
     "--edit/--no-edit",
     help="Edit info file before adding document.",
-    default=lambda: papis.config.getboolean("add-edit"))
+    default=lambda: papis.config.getboolean("add-edit"),
+)
 @papis.cli.bool_flag(
     "--link/--no-link",
     help="Instead of copying the file to the library, create a link to "
-         "its original location.",
-    default=False)
+    "its original location.",
+    default=False,
+)
 @papis.cli.bool_flag(
     "--move/--no-move",
     help="Instead of copying the file to the library, "
-         "move it from its original location.",
-    default=False)
+    "move it from its original location.",
+    default=False,
+)
 @papis.cli.bool_flag(
     "--auto-doctor/--no-auto-doctor",
     help="Apply papis doctor to newly added documents.",
-    default=lambda: papis.config.getboolean("auto-doctor"))
+    default=lambda: papis.config.getboolean("auto-doctor"),
+)
 @papis.cli.git_option(help="Git add and commit the new document.")
 @papis.cli.bool_flag(
     "--download-files/--no-download-files",
     help="Download file with importer if available or not.",
-    default=lambda: papis.config.getboolean("add-download-files"))
+    default=lambda: papis.config.getboolean("add-download-files"),
+)
 @papis.cli.bool_flag(
     "--fetch-citations/--no-fetch-citations",
     help="Fetch citations from a DOI (Digital Object Identifier).",
-    default=lambda: papis.config.getboolean("add-fetch-citations"))
+    default=lambda: papis.config.getboolean("add-fetch-citations"),
+)
 @click.pass_context
 def cli(
-        ctx: click.Context,
-        files: list[str],
-        set_list: tuple[tuple[str, str], ...],
-        subfolder: str,
-        pick_subfolder: bool,
-        folder_name: AnyString,
-        file_name: AnyString | None,
-        from_importer: tuple[tuple[str, str], ...],
-        list_importers: bool,
-        batch: bool,
-        confirm: bool,
-        open_file: bool,
-        edit: bool,
-        auto_doctor: bool,
-        git: bool,
-        link: bool,
-        move: bool,
-        download_files: bool,
-        fetch_citations: bool) -> None:
+    ctx: click.Context,
+    files: list[str],
+    set_list: tuple[tuple[str, str], ...],
+    subfolder: str,
+    pick_subfolder: bool,
+    folder_name: AnyString,
+    file_name: AnyString | None,
+    from_importer: tuple[tuple[str, str], ...],
+    list_importers: bool,
+    batch: bool,
+    confirm: bool,
+    open_file: bool,
+    edit: bool,
+    auto_doctor: bool,
+    git: bool,
+    link: bool,
+    move: bool,
+    download_files: bool,
+    fetch_citations: bool,
+) -> None:
     """
     Command line interface for papis-add.
     """
@@ -501,6 +536,7 @@ def cli(
 
     if list_importers:
         from papis.commands.list import list_plugins
+
         for o in list_plugins(show_importers=True, verbose=True):
             click.echo(o)
         ctx.exit(0)
@@ -512,27 +548,34 @@ def cli(
 
         # NOTE: only `batch` can disable this check, not `confirm`.
         if batch or ask_confirm(
-                f"Create directory '{lib.path}' for library '{lib.name}'? "
-            ):
-
+            f"Create directory '{lib.path}' for library '{lib.name}'? "
+        ):
             dirumask = papis.config.getint("dir-umask")
             assert dirumask is not None
 
             os.makedirs(lib.path, mode=dirumask)
-            logger.info("Created directory '%s' for library '%s' (mode 0o%o).",
-                        lib.path, lib.name, dirumask)
+            logger.info(
+                "Created directory '%s' for library '%s' (mode 0o%o).",
+                lib.path,
+                lib.name,
+                dirumask,
+            )
         else:
-            logger.error("Cannot add document to library '%s': "
-                         "library directory does not exist.",
-                         lib.name)
+            logger.error(
+                "Cannot add document to library '%s': "
+                "library directory does not exist.",
+                lib.name,
+            )
             ctx.exit(1)
 
     # gather up importer data
     known_importers = get_available_importers()
     extra_importers = {name for name, _ in from_importer}.difference(known_importers)
     if extra_importers:
-        logger.error("Unknown importers chosen with '--from': ['%s'].",
-                     "', '".join(extra_importers))
+        logger.error(
+            "Unknown importers chosen with '--from': ['%s'].",
+            "', '".join(extra_importers),
+        )
         logger.error("Supported importers are: ['%s'].", "', '".join(known_importers))
         ctx.exit(1)
 
@@ -544,20 +587,27 @@ def cli(
         importers = list(
             chain.from_iterable(
                 get_matching_importers_by_uri(f, include_downloaders=True)
-                for f in files))
+                for f in files
+            )
+        )
 
         if importers and not batch:
             from papis.tui.utils import select_range
 
-            logger.info("These importers were automatically matched. "
-                        "Select the ones you want to use.")
+            logger.info(
+                "These importers were automatically matched. "
+                "Select the ones you want to use."
+            )
 
             matching_indices = select_range(
-                ["{} (files: {}) ".format(
-                    imp.name,
-                    ", ".join(imp.ctx.files) if imp.ctx.files else "none")
-                 for imp in importers],
-                "Select matching importers (for instance 0, 1, 3-10, a, all...)")
+                [
+                    "{} (files: {}) ".format(
+                        imp.name, ", ".join(imp.ctx.files) if imp.ctx.files else "none"
+                    )
+                    for imp in importers
+                ],
+                "Select matching importers (for instance 0, 1, 3-10, a, all...)",
+            )
 
             importers = [importers[i] for i in matching_indices]
     else:
@@ -576,26 +626,30 @@ def cli(
             data.update(set_list)
         else:
             from papis.utils import update_doc_from_data_interactively
-            update_doc_from_data_interactively(
-                data,
-                dict(set_list),
-                "command-line")
+
+            update_doc_from_data_interactively(data, dict(set_list), "command-line")
 
     if not data and not files:
-        logger.error("No document is created, since no metadata or files have been "
-                     "obtained. Try providing a filename, an URL or use "
-                     "`--from [importer] [uri]` to extract metadata for the "
-                     "document.")
+        logger.error(
+            "No document is created, since no metadata or files have been "
+            "obtained. Try providing a filename, an URL or use "
+            "`--from [importer] [uri]` to extract metadata for the "
+            "document."
+        )
         ctx.exit(1)
 
     if papis.config.getboolean("time-stamp"):
         from papis.strings import get_timestamp
+
         data["time-added"] = get_timestamp()
 
     from papis.pick import pick_subfolder_from_lib
+
     base_path = (
-        pick_subfolder_from_lib(papis.config.get_lib_name())[0]
-    ) if pick_subfolder else None
+        (pick_subfolder_from_lib(papis.config.get_lib_name())[0])
+        if pick_subfolder
+        else None
+    )
 
     if fetch_citations:
         from papis.citations import fetch_citations as fetch_citations_for_doc
@@ -611,7 +665,8 @@ def cli(
         citations = []
 
     try:
-        run(files,
+        run(
+            files,
             data=data,
             folder_name=folder_name,
             file_name=file_name,
@@ -625,8 +680,10 @@ def cli(
             link=link,
             move=move,
             citations=citations,
-            auto_doctor=auto_doctor)
+            auto_doctor=auto_doctor,
+        )
     except Exception as exc:
-        logger.error("Failed to add new document to library '%s'.",
-                     lib.name, exc_info=exc)
+        logger.error(
+            "Failed to add new document to library '%s'.", lib.name, exc_info=exc
+        )
         ctx.exit(1)

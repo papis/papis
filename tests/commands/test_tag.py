@@ -32,11 +32,8 @@ def test_tag_add_general_cli(tmp_library: TemporaryLibrary) -> None:
 
     # check --add multiple tags
     result = cli_runner.invoke(
-        cli, [
-            "--add", "tag3",
-            "--add", "2345",
-            "krishnamurti"
-        ],
+        cli,
+        ["--add", "tag3", "--add", "2345", "krishnamurti"],
     )
     assert result.exit_code == 0
 
@@ -167,10 +164,15 @@ def test_tag_rename_general_cli(
 
     # check --rename multiple tags
     result = cli_runner.invoke(
-        cli, [
-            "--rename", "tag1", "tag_renamed1",
-            "--rename", "1234", "2345",
-            "krishnamurti"
+        cli,
+        [
+            "--rename",
+            "tag1",
+            "tag_renamed1",
+            "--rename",
+            "1234",
+            "2345",
+            "krishnamurti",
         ],
     )
     assert result.exit_code == 0

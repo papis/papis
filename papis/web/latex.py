@@ -10,17 +10,23 @@ def katex_header() -> None:
     """
     Everything connected to Katex
     """
-    t.link(rel="stylesheet",
-           type="text/css",
-           href=papis.config.getstring("serve-katex-css"))
-    t.script(type="text/javascript",
-             charset="utf8",
-             defer=True,
-             src=papis.config.getstring("serve-katex-js"))
-    t.script(type="text/javascript",
-             charset="utf8",
-             defer=True,
-             src=papis.config.getstring("serve-katex-auto-render-js"))
+    t.link(
+        rel="stylesheet",
+        type="text/css",
+        href=papis.config.getstring("serve-katex-css"),
+    )
+    t.script(
+        type="text/javascript",
+        charset="utf8",
+        defer=True,
+        src=papis.config.getstring("serve-katex-js"),
+    )
+    t.script(
+        type="text/javascript",
+        charset="utf8",
+        defer=True,
+        src=papis.config.getstring("serve-katex-auto-render-js"),
+    )
     katex_script = r"""
 document.addEventListener('DOMContentLoaded', () => {
     renderMathInElement(document.body, {
@@ -43,6 +49,4 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
         """
-    t.script(tu.raw(katex_script),
-             charset="utf8",
-             type="text/javascript")
+    t.script(tu.raw(katex_script), charset="utf8", type="text/javascript")

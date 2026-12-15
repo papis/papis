@@ -14,16 +14,18 @@ logger = papis.logging.get_logger(__name__)
 DATABASES: dict[str, Database] = {}
 
 
-def _instantiate_database(backend_name: str,
-                          library: Library) -> Database:
+def _instantiate_database(backend_name: str, library: Library) -> Database:
     if backend_name == "papis":
         from papis.database.cache import PickleDatabase
+
         return PickleDatabase(library)
     elif backend_name == "sqlite":
         from papis.database.sqlite import SQLiteDatabase
+
         return SQLiteDatabase(library)
     elif backend_name == "whoosh":
         from papis.database.whoosh import WhooshDatabase
+
         return WhooshDatabase(library)
     else:
         raise ValueError(f"Invalid database backend: '{backend_name}'")

@@ -27,6 +27,7 @@ Command-line interface
 .. click:: papis.commands.default:run
     :prog: papis
 """
+
 from __future__ import annotations
 
 import os
@@ -47,8 +48,9 @@ if TYPE_CHECKING:
 logger = papis.logging.get_logger(__name__)
 
 
-def generate_profile_writing_function(profiler: cProfile.Profile,
-                                      filename: str) -> Callable[[], None]:
+def generate_profile_writing_function(
+    profiler: cProfile.Profile, filename: str
+) -> Callable[[], None]:
     def _on_finish() -> None:
         profiler.disable()
         profiler.dump_stats(filename)
@@ -56,81 +58,94 @@ def generate_profile_writing_function(profiler: cProfile.Profile,
     return _on_finish
 
 
-@click.group(
-    cls=CommandPluginLoaderGroup,
-    invoke_without_command=False)
+@click.group(cls=CommandPluginLoaderGroup, invoke_without_command=False)
 @click.help_option("--help", "-h")
 @click.version_option(version=__version__)
 @papis.cli.bool_flag(
-    "-v", "--verbose",
+    "-v",
+    "--verbose",
     help="Make the output verbose (equivalent to --log DEBUG).",
-    default=lambda: "PAPIS_DEBUG" in os.environ)
+    default=lambda: "PAPIS_DEBUG" in os.environ,
+)
 @click.option(
     "--profile",
     help="Print profiling information into file.",
     type=click.Path(),
-    default=None)
+    default=None,
+)
 @click.option(
-    "-l", "--lib",
+    "-l",
+    "--lib",
     help="Choose a library name or library path (unnamed library).",
     type=papis.cli.LibraryParamType(),
-    default=None)
+    default=None,
+)
 @click.option(
     "-c",
     "--config",
     help="Configuration file to use.",
     type=click.Path(exists=True),
-    default=None)
-@papis.cli.bool_flag(
-    "--pick-lib",
-    help="Pick library to use.")
+    default=None,
+)
+@papis.cli.bool_flag("--pick-lib", help="Pick library to use.")
 @click.option(
-    "-s", "--set", "set_list",
+    "-s",
+    "--set",
+    "set_list",
     type=(papis.cli.KeyParamType(), papis.cli.ValueParamType()),
     multiple=True,
     help="Set key value, e.g., "
-         "'--set info-name information.yaml --set opentool evince'.")
+    "'--set info-name information.yaml --set opentool evince'.",
+)
 @click.option(
     "--color",
     type=click.Choice(["always", "auto", "no"]),
     default=lambda: os.environ.get("PAPIS_LOG_COLOR", "auto"),
-    help="Prevent the output from having color.")
+    help="Prevent the output from having color.",
+)
 @click.option(
     "--log",
     help="Logging level.",
     type=click.Choice(["INFO", "DEBUG", "WARNING", "ERROR", "CRITICAL"]),
-    default=lambda: os.environ.get("PAPIS_LOG_LEVEL", "INFO"))
+    default=lambda: os.environ.get("PAPIS_LOG_LEVEL", "INFO"),
+)
 @click.option(
     "--logfile",
     help="File to dump the log.",
     type=click.Path(dir_okay=False),
-    default=lambda: os.environ.get("PAPIS_LOG_FILE"))
+    default=lambda: os.environ.get("PAPIS_LOG_FILE"),
+)
 @click.option(
     "--np",
     help="Use number of processors for multicore functionalities in Papis.",
     type=int,
-    default=None)
+    default=None,
+)
 @click.pass_context
-def run(ctx: click.Context,
-        verbose: bool,
-        profile: str,
-        config: str,
-        lib: str | None,
-        log: str,
-        logfile: str | None,
-        pick_lib: bool,
-        set_list: tuple[tuple[str, str], ...],
-        color: str,
-        np: int | None) -> None:
+def run(
+    ctx: click.Context,
+    verbose: bool,
+    profile: str,
+    config: str,
+    lib: str | None,
+    log: str,
+    logfile: str | None,
+    pick_lib: bool,
+    set_list: tuple[tuple[str, str], ...],
+    color: str,
+    np: int | None,
+) -> None:
     if np:
         os.environ["PAPIS_NP"] = str(np)
 
     if profile:
         import cProfile
+
         profiler = cProfile.Profile()
         profiler.enable()
 
         import atexit
+
         atexit.register(generate_profile_writing_function(profiler, profile))
 
     papis.logging.setup(log, color=color, logfile=logfile, verbose=verbose)
@@ -195,13 +210,17 @@ def run(ctx: click.Context,
                 "Directory '%s' for library '%s' does not exist. Please "
                 "create it or update the 'dir' setting in the "
                 "configuration file.",
-                library.path, library.name)
+                library.path,
+                library.name,
+            )
     elif ctx.invoked_subcommand != "init":
         logger.warning("No configuration file exists at '%s'.", config_file)
-        logger.warning("Create a configuration file and define your "
-                       "libraries before using Papis. You can use "
-                       "'papis init /path/to/my/library' for a quick "
-                       "interactive setup.")
+        logger.warning(
+            "Create a configuration file and define your "
+            "libraries before using Papis. You can use "
+            "'papis init /path/to/my/library' for a quick "
+            "interactive setup."
+        )
 
     # read in configuration from command-line
     sections = configuration.sections()
@@ -211,10 +230,13 @@ def run(ctx: click.Context,
         key, value, section = pair[0], pair[1], None
         for s in sections:
             if key.startswith(s):
-                key, section = key[len(s) + 1:], s
+                key, section = key[len(s) + 1 :], s
 
-        logger.debug("Setting '%s' to '%s' (section '%s').",
-                     key, value,
-                     section if section else papis.config.GENERAL_SETTINGS_NAME)
+        logger.debug(
+            "Setting '%s' to '%s' (section '%s').",
+            key,
+            value,
+            section if section else papis.config.GENERAL_SETTINGS_NAME,
+        )
 
         papis.config.set(key, value, section=section)

@@ -15,50 +15,53 @@ logger = papis.logging.get_logger(__name__)
 
 
 @as_explorer("crossref")
+@click.option("-q", "--query", help="General query.", default="")
+@click.option("-a", "--author", help="Author of the query.", default="")
+@click.option("-t", "--title", help="Title of the query.", default="")
 @click.option(
-    "-q", "--query",
-    help="General query.",
-    default="")
-@click.option(
-    "-a", "--author",
-    help="Author of the query.",
-    default="")
-@click.option(
-    "-t", "--title",
-    help="Title of the query.",
-    default="")
-@click.option(
-    "-m", "--max", "max_results",
+    "-m",
+    "--max",
+    "max_results",
     help="Maximum number of results.",
     default=20,
     type=click.IntRange(1),
-    show_default=True)
+    show_default=True,
+)
 @click.option(
-    "-f", "--filter", "filters",
+    "-f",
+    "--filter",
+    "filters",
     help="Filters to apply.",
     default=(),
     type=(click.Choice(list(CROSSREF_FILTER_NAMES)), str),
-    multiple=True)
+    multiple=True,
+)
 @click.option(
-    "-o", "--order",
+    "-o",
+    "--order",
     help="Order of appearance according to sorting.",
     default="desc",
     type=click.Choice(list(CROSSREF_ORDER_VALUES)),
-    show_default=True)
+    show_default=True,
+)
 @click.option(
-    "-s", "--sort",
+    "-s",
+    "--sort",
     help="Sorting parameter.",
     default="score",
     type=click.Choice(list(CROSSREF_SORT_VALUES)),
-    show_default=True)
-def cli(ctx: click.Context,
-        query: str,
-        author: str,
-        title: str,
-        max_results: int,
-        filters: tuple[tuple[str, str], ...],
-        order: str,
-        sort: str) -> None:
+    show_default=True,
+)
+def cli(
+    ctx: click.Context,
+    query: str,
+    author: str,
+    title: str,
+    max_results: int,
+    filters: tuple[tuple[str, str], ...],
+    order: str,
+    sort: str,
+) -> None:
     """
     Look for documents on `Crossref <https://www.crossref.org/>`__.
 
@@ -79,6 +82,7 @@ def cli(ctx: click.Context,
     logger.info("Looking up Crossref documents...")
 
     from papis.document import from_data
+
     data = get_data(
         query=query,
         author=author,
@@ -86,7 +90,8 @@ def cli(ctx: click.Context,
         max_results=max_results,
         filters=dict(filters),
         sort=sort,
-        order=order)
+        order=order,
+    )
     docs = [from_data(data=d) for d in data]
     ctx.obj["documents"] += docs
 

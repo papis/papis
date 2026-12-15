@@ -81,9 +81,11 @@ class DOIFromPDFImporter(DOIImporter):
     def match(cls, uri: str) -> DOIFromPDFImporter | None:
         from papis.filetype import get_document_extension
 
-        if (not os.path.exists(uri)
-                or os.path.isdir(uri)
-                or get_document_extension(uri) != "pdf"):
+        if (
+            not os.path.exists(uri)
+            or os.path.isdir(uri)
+            or get_document_extension(uri) != "pdf"
+        ):
             return None
 
         from doi import pdf_to_doi

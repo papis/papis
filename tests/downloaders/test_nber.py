@@ -37,10 +37,12 @@ def test_nber_match(tmp_config: TemporaryConfiguration) -> None:
 
 
 @pytest.mark.parametrize("url", NBER_URLS)
-def test_nber_fetch(tmp_config: TemporaryConfiguration,
-                    resource_cache: ResourceCache,
-                    monkeypatch: pytest.MonkeyPatch,
-                    url: str) -> None:
+def test_nber_fetch(
+    tmp_config: TemporaryConfiguration,
+    resource_cache: ResourceCache,
+    monkeypatch: pytest.MonkeyPatch,
+    url: str,
+) -> None:
     """Fetch and parse metadata from an NBER working paper URL."""
     cls = get_downloader_by_name("nber")
     assert cls is NberDownloader
@@ -55,13 +57,16 @@ def test_nber_fetch(tmp_config: TemporaryConfiguration,
     bib_url = down.get_bibtex_url()
     bibfile = f"NBER_{uid}.bib"
 
-    monkeypatch.setattr(down, "_get_body",
-                        lambda: resource_cache.get_remote_resource(infile, url))
+    monkeypatch.setattr(
+        down, "_get_body", lambda: resource_cache.get_remote_resource(infile, url)
+    )
     monkeypatch.setattr(down, "download_document", lambda: None)
     monkeypatch.setattr(
-        down, "download_bibtex",
+        down,
+        "download_bibtex",
         lambda: setattr(
-            down, "bibtex_data",
+            down,
+            "bibtex_data",
             resource_cache.get_remote_resource(bibfile, bib_url).decode(),
         ),
     )
@@ -71,6 +76,7 @@ def test_nber_fetch(tmp_config: TemporaryConfiguration,
     expected_data = resource_cache.get_local_resource(outfile, extracted_data)
 
     from papis.bibtex import _bibtexparser_version  # ruff: ignore[import-private-name]
+
     if _bibtexparser_version() == "v1":
         expected_data["month"] = {4: "April", 5: "May"}[expected_data["month"]]
         expected_data["type"] = "Working Paper"

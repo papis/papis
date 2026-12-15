@@ -51,7 +51,10 @@ class DBLPImporter(Importer):
             return
 
         if len(entries) > 1:
-            self.logger.warning("Found %d BibTeX entries for '%s'. Picking first one!",
-                                len(entries), self.uri)
+            self.logger.warning(
+                "Found %d BibTeX entries for '%s'. Picking first one!",
+                len(entries),
+                self.uri,
+            )
 
         self.ctx.data.update(entries[0])

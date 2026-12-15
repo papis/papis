@@ -2,6 +2,7 @@
 This file creates a timeline of documents with year and possibly month
 information.
 """
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
@@ -15,9 +16,7 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
 
-def widget(documents: Sequence[dict[str, Any]],
-           libname: str,
-           _id: str) -> None:
+def widget(documents: Sequence[dict[str, Any]], libname: str, _id: str) -> None:
     """
     Creates a div element and a script with the timeline API used.
     """
@@ -29,22 +28,30 @@ def widget(documents: Sequence[dict[str, Any]],
         text = describe(_d)
         href = wp.doc_server_path(libname, _d)
         if href:
-            return fr"<a href='{href}'>{text}<i class='fa fa-check'></i></a>"
+            return rf"<a href='{href}'>{text}<i class='fa fa-check'></i></a>"
 
         return text
 
-    json_data = [{"text": {"text": _make_text(d)},
-                  "start_date": {"year": d["year"],
-                                 "month": d["month"]
-                                 if "month" in d
-                                 and isinstance(d["month"], int)
-                                 else 1}}
-                 for d in documents if "year" in d]
-    t.script(tu.raw(f"""
+    json_data = [
+        {
+            "text": {"text": _make_text(d)},
+            "start_date": {
+                "year": d["year"],
+                "month": d["month"]
+                if "month" in d and isinstance(d["month"], int)
+                else 1,
+            },
+        }
+        for d in documents
+        if "year" in d
+    ]
+    t.script(
+        tu.raw(f"""
     new TL.Timeline('{_id}',
                     {{'events': {json_data} }},
                     {{
                       timenav_height_percentage: 80,
                       width: "100%"
                     }})
-    """))
+    """)
+    )

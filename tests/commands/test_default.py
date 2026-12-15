@@ -10,9 +10,11 @@ from papis.testing import PapisRunner, TemporaryConfiguration, TemporaryLibrary
 
 
 @pytest.mark.parametrize("with_library", [False, True])
-def test_no_config_shows_init_hint(tmp_config: TemporaryConfiguration,
-                                   monkeypatch: pytest.MonkeyPatch,
-                                   with_library: bool) -> None:
+def test_no_config_shows_init_hint(
+    tmp_config: TemporaryConfiguration,
+    monkeypatch: pytest.MonkeyPatch,
+    with_library: bool,
+) -> None:
     import papis.config
     from papis.commands.default import run as cli
 
@@ -20,8 +22,11 @@ def test_no_config_shows_init_hint(tmp_config: TemporaryConfiguration,
         # NOTE: this is the default directory set in
         #   papis.config::Configuration.__init__
         # See https://github.com/papis/papis/issues/1227
-        m.setattr(platformdirs, "user_documents_dir",
-                  lambda: os.path.join(tmp_config.tmpdir, "Documents"))
+        m.setattr(
+            platformdirs,
+            "user_documents_dir",
+            lambda: os.path.join(tmp_config.tmpdir, "Documents"),
+        )
         libdir = os.path.join(platformdirs.user_documents_dir(), "papers")
 
         if with_library:
@@ -48,14 +53,10 @@ def test_default_cli(tmp_library: TemporaryLibrary) -> None:
     from papis.commands.default import run as cli
 
     cli_runner = PapisRunner()
-    result = cli_runner.invoke(
-        cli,
-        ["--version"])
+    result = cli_runner.invoke(cli, ["--version"])
     assert result.exit_code == 0
     assert __version__ in result.output
 
-    result = cli_runner.invoke(
-        cli,
-        ["--set", "something", "42"])
+    result = cli_runner.invoke(cli, ["--set", "something", "42"])
     # error missing command
     assert result.exit_code == 2

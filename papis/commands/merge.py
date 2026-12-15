@@ -56,6 +56,7 @@ Command-line interface
 .. click:: papis.commands.merge:cli
     :prog: papis merge
 """
+
 from __future__ import annotations
 
 import os
@@ -72,12 +73,14 @@ if TYPE_CHECKING:
 logger = papis.logging.get_logger(__name__)
 
 
-def run(keep: Document,
-        erase: Document,
-        data: dict[str, Any],
-        files: list[str],
-        keep_both: bool,
-        git: bool = False) -> None:
+def run(
+    keep: Document,
+    erase: Document,
+    data: dict[str, Any],
+    files: list[str],
+    keep_both: bool,
+    git: bool = False,
+) -> None:
     import shutil
 
     files_to_move = set(files) - set(keep.get_files())
@@ -94,6 +97,7 @@ def run(keep: Document,
             keep["files"] = keep_file_names
 
     from papis.commands.update import run as update
+
     update(keep, data, git=git)
 
     if not keep_both:
@@ -111,30 +115,36 @@ def run(keep: Document,
 @papis.cli.query_argument()
 @papis.cli.sort_option()
 @papis.cli.bool_flag(
-    "-s", "--second",
+    "-s",
+    "--second",
     help="Keep the second document after merge and erase the first "
-         "(the default is to keep the first).")
+    "(the default is to keep the first).",
+)
 @papis.cli.bool_flag(
-    "-p", "--pick",
+    "-p",
+    "--pick",
     help="If your picker does not support picking two documents"
-         " at once, call the picker twice to get two documents.")
-@papis.cli.bool_flag(
-    "-k", "--keep", "keep_both",
-    help="Keep both documents.")
-@click.option("-o",
-              "--out",
-              help="Create the resulting document in this path.",
-              type=click.Path(file_okay=False),
-              default=None)
+    " at once, call the picker twice to get two documents.",
+)
+@papis.cli.bool_flag("-k", "--keep", "keep_both", help="Keep both documents.")
+@click.option(
+    "-o",
+    "--out",
+    help="Create the resulting document in this path.",
+    type=click.Path(file_okay=False),
+    default=None,
+)
 @papis.cli.git_option(help="Merge in git.")
-def cli(query: str,
-        sort_field: str | None,
-        out: str | None,
-        second: bool,
-        git: bool,
-        keep_both: bool,
-        sort_reverse: bool,
-        pick: bool) -> None:
+def cli(
+    query: str,
+    sort_field: str | None,
+    out: str | None,
+    second: bool,
+    git: bool,
+    keep_both: bool,
+    sort_reverse: bool,
+    pick: bool,
+) -> None:
     """Merge two documents from a given library."""
     from papis.database import get_database
 
@@ -148,10 +158,12 @@ def cli(query: str,
 
     if not documents:
         from papis.strings import no_documents_retrieved_message
+
         logger.warning(no_documents_retrieved_message)
         return
 
     from papis.pick import pick_doc
+
     documents = pick_doc(documents)
 
     if pick:
@@ -160,8 +172,8 @@ def cli(query: str,
 
     if len(documents) != 2:
         logger.error(
-            "You have to pick exactly two documents (picked %d)!",
-            len(documents))
+            "You have to pick exactly two documents (picked %d)!", len(documents)
+        )
         return
 
     a = documents[0]
@@ -176,16 +188,19 @@ def cli(query: str,
                 d.pop(key)
 
     from papis.utils import update_doc_from_data_interactively
+
     update_doc_from_data_interactively(data_a, data_b, describe(b))
 
     from papis.tui.utils import confirm, select_range
+
     files: list[str] = []
     for doc in documents:
         indices = select_range(
             doc.get_files(),
             "Documents from A to keep",
             accept_none=True,
-            bottom_toolbar=describe(a))
+            bottom_toolbar=describe(a),
+        )
         files += [doc.get_files()[i] for i in indices]
 
     if not confirm("Are you sure you want to merge?"):

@@ -246,6 +246,7 @@ class OperationError(Exception):
 @enum.unique
 class OperationType(enum.Enum):
     """Supported types of operations on document fields."""
+
     Set = enum.auto()
     Reset = enum.auto()
     Drop = enum.auto()
@@ -256,6 +257,7 @@ class OperationType(enum.Enum):
 
 class Operation(NamedTuple):
     """Operation on document fields."""
+
     optype: OperationType
     key: str
     value: FormatPattern
@@ -293,9 +295,12 @@ def _try_parse_list_element(key: str, value: str) -> tuple[int | None, Any]:
 
 
 def _apply_operation_set(
-        data: dict[str, Any], key: str, vformat: FormatPattern, *,
-        field_types: dict[str, type]
-    ) -> None:
+    data: dict[str, Any],
+    key: str,
+    vformat: FormatPattern,
+    *,
+    field_types: dict[str, type],
+) -> None:
     """Update the *key* with the given *vformat* in *data* (in place).
 
     This function also supports some custom behavior:
@@ -316,10 +321,12 @@ def _apply_operation_set(
         in some way.
     """
     from papis.format import format
+
     value: Any = format(vformat, data, default=str(vformat))
 
     if key == "ref":
         from papis.bibtex import ref_cleanup
+
         value = ref_cleanup(value)
     else:
         eval_value = _try_eval_value(key, value)
@@ -333,7 +340,8 @@ def _apply_operation_set(
                     if not isinstance(doc_value, list):
                         raise OperationError(
                             f"cannot use list syntax 'n:value' for document key "
-                            f"'{key}' that is not a list ({type(doc_value)})")
+                            f"'{key}' that is not a list ({type(doc_value)})"
+                        )
 
                     if not 0 <= index < len(doc_value):
                         raise OperationError(
@@ -368,10 +376,7 @@ def _apply_operation_set(
     data[key] = value
 
 
-def _apply_operation_reset(
-        data: dict[str, Any], key: str, *,
-        folder: str
-    ) -> None:
+def _apply_operation_reset(data: dict[str, Any], key: str, *, folder: str) -> None:
     """Reset the *key* to its default value (in place).
 
     Most keys do not have a predefined default value. The following keys are
@@ -388,9 +393,11 @@ def _apply_operation_reset(
 
     if key == "ref":
         from papis.bibtex import create_reference
+
         value: Any = create_reference(data, force=True)
     elif key == "author":
         from papis.document import author_list_to_author
+
         value = author_list_to_author(data)
     elif key == "notes":
         # NOTE: we do not check if the notes file exists, since it is usually
@@ -408,14 +415,17 @@ def _apply_operation_reset(
                     # NOTE: restoring the file list as is on error
                     data["files"] = files
                     raise OperationError(
-                        f"file '{os.path.basename(filename)}' does not exist")
+                        f"file '{os.path.basename(filename)}' does not exist"
+                    )
 
             from papis.paths import rename_document_files
+
             file_name_format = papis.config.getformatpattern("add-file-name")
             if not file_name_format:
                 data["files"] = files
                 raise OperationError(
-                    "cannot reset 'files' ('add-file-name' not defined in config)")
+                    "cannot reset 'files' ('add-file-name' not defined in config)"
+                )
 
             value = rename_document_files(
                 data, paths, file_name_format=file_name_format
@@ -428,9 +438,7 @@ def _apply_operation_reset(
     data[key] = value
 
 
-def _apply_operation_drop(
-        data: dict[str, Any], key: str
-    ) -> None:
+def _apply_operation_drop(data: dict[str, Any], key: str) -> None:
     """Remove the *key* from *data* (in place)."""
     if key not in data:
         raise OperationError(f"'{key}' field not in document")
@@ -439,9 +447,12 @@ def _apply_operation_drop(
 
 
 def _apply_operation_append(
-        data: dict[str, Any], key: str, vformat: FormatPattern, *,
-        field_types: dict[str, type],
-    ) -> None:
+    data: dict[str, Any],
+    key: str,
+    vformat: FormatPattern,
+    *,
+    field_types: dict[str, type],
+) -> None:
     """Append a *value* to the *key* in *data* (in place).
 
     A key can only be appended to if its type is known through
@@ -468,6 +479,7 @@ def _apply_operation_append(
         raise OperationError(f"cannot append to '{key}' field (unknown type)")
 
     from papis.format import format
+
     value: Any = format(vformat, data, default=str(vformat))
 
     field_type = field_types.get(key)
@@ -500,14 +512,15 @@ def _apply_operation_append(
                 value = [*doc_value, value]
     else:
         raise OperationError(
-            f"cannot append to key '{key}' of type '{field_type.__name__}'")
+            f"cannot append to key '{key}' of type '{field_type.__name__}'"
+        )
 
     data[key] = value
 
 
 def _apply_operation_remove(
     data: dict[str, Any], key: str, vformat: FormatPattern
-    ) -> int:
+) -> int:
     """Remove the *value* from the *key* in *data* (in place).
 
     This operation removes a given value from a list in *data*. If the given
@@ -525,6 +538,7 @@ def _apply_operation_remove(
         raise OperationError(f"'{key}' field is not a list: {type(doc_value)}")
 
     from papis.format import format
+
     value = format(vformat, data, default=str(vformat))
 
     try:
@@ -541,9 +555,11 @@ def _apply_operation_remove(
 
 
 def _apply_operation_rename(
-        data: dict[str, Any],
-        key: str, from_vformat: FormatPattern, to_vformat: FormatPattern
-    ) -> None:
+    data: dict[str, Any],
+    key: str,
+    from_vformat: FormatPattern,
+    to_vformat: FormatPattern,
+) -> None:
     """Rename an element from a list in *data* (in place).
 
     If the given *key* is not a list, then this operation is not allowed. Also,
@@ -566,14 +582,15 @@ def _apply_operation_rename(
 
 
 def _process_command_line_operations(
-        options: Sequence[_Option], *,
-        to_set: Iterable[tuple[str, AnyString]],
-        to_reset: Iterable[str],
-        to_drop: Iterable[str],
-        to_append: Iterable[tuple[str, AnyString]],
-        to_remove: Iterable[tuple[str, AnyString]],
-        to_rename: Iterable[tuple[str, AnyString, AnyString]],
-    ) -> Sequence[tuple[str, Sequence[Operation]]]:
+    options: Sequence[_Option],
+    *,
+    to_set: Iterable[tuple[str, AnyString]],
+    to_reset: Iterable[str],
+    to_drop: Iterable[str],
+    to_append: Iterable[tuple[str, AnyString]],
+    to_remove: Iterable[tuple[str, AnyString]],
+    to_rename: Iterable[tuple[str, AnyString, AnyString]],
+) -> Sequence[tuple[str, Sequence[Operation]]]:
     """
     :returns: a sequence of ``(key, ops)`` aggregated from the input iterables.
     """
@@ -593,13 +610,15 @@ def _process_command_line_operations(
             key, value = process_format_pattern_pair(key, value)
 
             ops.setdefault(key, []).append(
-                Operation(OperationType.Set, key, value, value))
+                Operation(OperationType.Set, key, value, value)
+            )
         elif option.name == "to_reset":
             key = next(to_reset)
             key, value = process_format_pattern_pair(key, "")
 
             ops.setdefault(key, []).append(
-                Operation(OperationType.Reset, key, value, value))
+                Operation(OperationType.Reset, key, value, value)
+            )
         elif option.name in {"to_drop", "drop"}:
             # NOTE: "drop" is added to handle `papis tag`, which just has a
             # --drop flag, but not a `--drop key` type option
@@ -607,26 +626,30 @@ def _process_command_line_operations(
             key, value = process_format_pattern_pair(key, "")
 
             ops.setdefault(key, []).append(
-                Operation(OperationType.Drop, key, value, value))
+                Operation(OperationType.Drop, key, value, value)
+            )
         elif option.name == "to_append":
             key, value = next(to_append)
             key, value = process_format_pattern_pair(key, value)
 
             ops.setdefault(key, []).append(
-                Operation(OperationType.Append, key, value, value))
+                Operation(OperationType.Append, key, value, value)
+            )
         elif option.name == "to_remove":
             key, value = next(to_remove)
             key, value = process_format_pattern_pair(key, value)
 
             ops.setdefault(key, []).append(
-                Operation(OperationType.Remove, key, value, value))
+                Operation(OperationType.Remove, key, value, value)
+            )
         elif option.name == "to_rename":
             key, from_value, to_value = next(to_rename)
             key, from_value = process_format_pattern_pair(key, from_value)
             key, to_value = process_format_pattern_pair(key, to_value)
 
             ops.setdefault(key, []).append(
-                Operation(OperationType.Rename, key, from_value, to_value))
+                Operation(OperationType.Rename, key, from_value, to_value)
+            )
         else:
             logger.debug("Unsupported option: %s.", option.name)
 
@@ -641,23 +664,27 @@ class ApplyStatus(enum.Flag):
 
 
 def _apply_operations(
-        document: Document,
-        key_ops: Sequence[tuple[str, Sequence[Operation]]], *,
-        field_types: dict[str, type] | None = None,
-    ) -> tuple[dict[str, Any], ApplyStatus]:
+    document: Document,
+    key_ops: Sequence[tuple[str, Sequence[Operation]]],
+    *,
+    field_types: dict[str, type] | None = None,
+) -> tuple[dict[str, Any], ApplyStatus]:
     if field_types is None:
         field_types = {}
 
     # NOTE: we need to make a deepcopy here, since the document can have nested
     # lists and dictionaries and we do not want to worry about it when applying
     from copy import deepcopy
+
     new_data = deepcopy(dict(document))
 
     from papis.document import describe
+
     folder = document.get_main_folder()
 
     if not folder:
         from papis.exceptions import DocumentFolderNotFound
+
         raise DocumentFolderNotFound(describe(document))
 
     status = ApplyStatus.Finished
@@ -666,15 +693,16 @@ def _apply_operations(
             try:
                 if op.optype == OperationType.Set:
                     _apply_operation_set(
-                        new_data, op.key, op.value, field_types=field_types)
+                        new_data, op.key, op.value, field_types=field_types
+                    )
                 elif op.optype == OperationType.Reset:
-                    _apply_operation_reset(
-                        new_data, op.key, folder=folder)
+                    _apply_operation_reset(new_data, op.key, folder=folder)
                 elif op.optype == OperationType.Drop:
                     _apply_operation_drop(new_data, op.key)
                 elif op.optype == OperationType.Append:
                     _apply_operation_append(
-                        new_data, op.key, op.value, field_types=field_types)
+                        new_data, op.key, op.value, field_types=field_types
+                    )
                 elif op.optype == OperationType.Remove:
                     _apply_operation_remove(new_data, op.key, op.value)
                 elif op.optype == OperationType.Rename:
@@ -682,8 +710,12 @@ def _apply_operations(
                 else:
                     raise TypeError(f"unknown operation type: {type(op)}")
             except OperationError as exc:
-                logger.error("Failed '--%s' operation on key '%s': %s.",
-                             op.optype.name.lower(), key, exc)
+                logger.error(
+                    "Failed '--%s' operation on key '%s': %s.",
+                    op.optype.name.lower(),
+                    key,
+                    exc,
+                )
 
                 status |= ApplyStatus.Failed
             else:
@@ -692,9 +724,9 @@ def _apply_operations(
     return new_data, status
 
 
-def _rename_files_safely(folder: str,
-                         from_files: Sequence[str],
-                         to_files: Sequence[str]) -> None:
+def _rename_files_safely(
+    folder: str, from_files: Sequence[str], to_files: Sequence[str]
+) -> None:
     import shutil
     import tempfile
 
@@ -763,7 +795,8 @@ def _rename_files_safely(folder: str,
 
 def run(
     document: Document,
-    data: dict[str, Any] | None = None, *,
+    data: dict[str, Any] | None = None,
+    *,
     git: bool = False,
     auto_doctor: bool = False,
     overwrite: bool = False,
@@ -844,20 +877,23 @@ def run(
         # * 0 as an integer
         # * False as a boolean
         if (
-                value is None
-                or (isinstance(value, str) and not value)
-                or (isinstance(value, (list, dict)) and not value)):
+            value is None
+            or (isinstance(value, str) and not value)
+            or (isinstance(value, (list, dict)) and not value)
+        ):
             del document[key]
 
     if auto_doctor:
         from papis.doctor import fix_errors
 
         logger.info(
-            "Running doctor auto-fixers on document: '%s'.", describe(document),
+            "Running doctor auto-fixers on document: '%s'.",
+            describe(document),
         )
         fix_errors(document)
 
     from papis.api import save_doc
+
     save_doc(document)
 
     if git:
@@ -878,8 +914,10 @@ def run(
 # flags into lists for the same type, so any order is lost. Only the parser
 # seems to know the original order, so we get it from there.
 
+
 class _Option(NamedTuple):
     """A :class:`click.Option` look-alike that remembers the argument name."""
+
     name: str | None
 
 
@@ -915,7 +953,7 @@ class _OrderedCommand(click.Command):
 @papis.cli.sort_option()
 @papis.cli.bool_flag(
     "--auto",
-    help="Automatically select importers and downloaders based on document metadata."
+    help="Automatically select importers and downloaders based on document metadata.",
 )
 @papis.cli.bool_flag(
     "--auto-doctor/--no-auto-doctor",
@@ -933,47 +971,58 @@ class _OrderedCommand(click.Command):
 )
 @papis.cli.bool_flag("--list-importers", help="List all supported importers.")
 @click.option(
-    "-s", "--set", "to_set",
+    "-s",
+    "--set",
+    "to_set",
     help="Set the key to the given value.",
     multiple=True,
     type=(papis.cli.KeyParamType(), papis.cli.FormatPatternParamType()),
 )
 @click.option(
-    "--reset", "to_reset",
+    "--reset",
+    "to_reset",
     help="Reset fields to their default values.",
     multiple=True,
     type=papis.cli.KeyParamType(),
 )
 @click.option(
-    "-d", "--drop", "to_drop",
+    "-d",
+    "--drop",
+    "to_drop",
     help="Drop a field from the document.",
     multiple=True,
     type=papis.cli.KeyParamType(),
 )
 @click.option(
-    "-p", "--append", "to_append",
+    "-p",
+    "--append",
+    "to_append",
     help="Append a value to a document field.",
     multiple=True,
     type=(papis.cli.KeyParamType(), papis.cli.FormatPatternParamType()),
 )
 @click.option(
-    "-r", "--remove", "to_remove",
+    "-r",
+    "--remove",
+    "to_remove",
     help="Remove an item from a list.",
     multiple=True,
     type=(papis.cli.KeyParamType(), papis.cli.FormatPatternParamType()),
 )
 @click.option(
-    "-n", "--rename", "to_rename",
+    "-n",
+    "--rename",
+    "to_rename",
     help="Rename an item in a list.",
     multiple=True,
-    type=(papis.cli.KeyParamType(),
-          papis.cli.FormatPatternParamType(),
-          papis.cli.FormatPatternParamType()),
+    type=(
+        papis.cli.KeyParamType(),
+        papis.cli.FormatPatternParamType(),
+        papis.cli.FormatPatternParamType(),
+    ),
 )
 @papis.cli.bool_flag(
-    "-b",
-    "--batch",
-    help="Do not prompt, and skip documents containing errors."
+    "-b", "--batch", help="Do not prompt, and skip documents containing errors."
 )
 @click.pass_context
 def cli(
@@ -1007,6 +1056,7 @@ def cli(
 
     if list_importers:
         from papis.commands.list import list_plugins
+
         for o in list_plugins(show_importers=True, verbose=True):
             click.echo(o)
         return
@@ -1017,6 +1067,7 @@ def cli(
     )
     if not documents:
         from papis.strings import no_documents_retrieved_message
+
         logger.warning(no_documents_retrieved_message)
         return
 
@@ -1024,8 +1075,10 @@ def cli(
     known_importers = get_available_importers()
     extra_importers = {name for name, _ in from_importer}.difference(known_importers)
     if extra_importers:
-        logger.error("Unknown importers chosen with '--from': ['%s'].",
-                     "', '".join(extra_importers))
+        logger.error(
+            "Unknown importers chosen with '--from': ['%s'].",
+            "', '".join(extra_importers),
+        )
         logger.error("Supported importers are: ['%s'].", "', '".join(known_importers))
         ctx.exit(1)
         return
@@ -1047,6 +1100,7 @@ def cli(
     )
 
     from papis.document import get_document_field_types
+
     known_field_types = get_document_field_types()
 
     from papis.document import describe
@@ -1055,19 +1109,26 @@ def cli(
     ret = 0
     updated = 0
     for i, document in enumerate(documents):
-        logger.info("[%d/%d] Gathering metadata changes for document: %s.",
-                    i + 1, len(documents), describe(document))
+        logger.info(
+            "[%d/%d] Gathering metadata changes for document: %s.",
+            i + 1,
+            len(documents),
+            describe(document),
+        )
 
         # apply changes to document
         try:
             new_data, status = _apply_operations(
-                document, operations,
-                field_types=known_field_types)
+                document, operations, field_types=known_field_types
+            )
         except Exception as exc:
             # NOTE: this should generally not happen, unless there's a bug or
             # the database is in an inconsistent state, so we just move on
-            logger.error("Failed to apply metadata changes to document: %s.",
-                         describe(document), exc_info=exc)
+            logger.error(
+                "Failed to apply metadata changes to document: %s.",
+                describe(document),
+                exc_info=exc,
+            )
             ret = 1
             continue
 
@@ -1103,16 +1164,23 @@ def cli(
             ):
                 continue
 
-        logger.info("[%d/%d] Applying metadata changes to document: %s.",
-                    i + 1, len(documents), describe(document))
+        logger.info(
+            "[%d/%d] Applying metadata changes to document: %s.",
+            i + 1,
+            len(documents),
+            describe(document),
+        )
 
         try:
             # NOTE: data contains all the fields in doc (modified by the flags),
             # so we want to just overwrite it with them => overwrite=True
             run(document, new_data, git=git, auto_doctor=auto_doctor, overwrite=True)
         except OSError as exc:
-            logger.error("Failed to rename files for document: %s",
-                         describe(document), exc_info=exc)
+            logger.error(
+                "Failed to rename files for document: %s",
+                describe(document),
+                exc_info=exc,
+            )
             ret = 1
             if batch:
                 continue
@@ -1125,8 +1193,11 @@ def cli(
             else:
                 break
         except Exception as exc:
-            logger.error("Failed to apply changes to document: %s",
-                         describe(document), exc_info=exc)
+            logger.error(
+                "Failed to apply changes to document: %s",
+                describe(document),
+                exc_info=exc,
+            )
             ret = 1
             if batch:
                 continue

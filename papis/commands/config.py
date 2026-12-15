@@ -69,6 +69,7 @@ Command-line interface
 .. click:: papis.commands.config:cli
     :prog: papis config
 """
+
 from __future__ import annotations
 
 from typing import Any
@@ -86,16 +87,16 @@ logger = papis.logging.get_logger(__name__)
 def format_option(key: str, value: Any) -> str:
     return (
         f"{colorama.Style.BRIGHT}{key}{colorama.Style.NORMAL} "
-        f"= {colorama.Fore.GREEN}{value!r}{colorama.Style.RESET_ALL}")
+        f"= {colorama.Fore.GREEN}{value!r}{colorama.Style.RESET_ALL}"
+    )
 
 
-def parse_option(
-        option: str, default_section: str | None
-        ) -> tuple[str | None, str]:
+def parse_option(option: str, default_section: str | None) -> tuple[str | None, str]:
     """
     :returns: a ``(section, key)`` tuple parsed from *option*.
     """
     from papis.format import get_available_formatters
+
     formatters = set(get_available_formatters())
 
     parts = option.split(".")
@@ -117,8 +118,10 @@ def parse_option(
 
 
 def _get_option_safe(
-        option: str, default_section: str | None, default: bool = False,
-        ) -> tuple[str | None, str | None]:
+    option: str,
+    default_section: str | None,
+    default: bool = False,
+) -> tuple[str | None, str | None]:
     key = option
     value = None
 
@@ -126,8 +129,8 @@ def _get_option_safe(
         section, key = parse_option(option, default_section)
     except ValueError:
         logger.error(
-            "Options should be in a <section>.<key> or <key> format: got '%s'.",
-            option)
+            "Options should be in a <section>.<key> or <key> format: got '%s'.", option
+        )
         return key, value
 
     if default:
@@ -139,25 +142,29 @@ def _get_option_safe(
             value = defaults[section][key]
         except KeyError:
             logger.error(
-                "No default value for setting '%s' found in section '%s'.",
-                key, section)
+                "No default value for setting '%s' found in section '%s'.", key, section
+            )
     else:
         from papis.exceptions import DefaultSettingValueMissing
 
         try:
             value = papis.config.get(key, section=section)
         except DefaultSettingValueMissing as exc:
-            logger.error("No value for setting '%s' found in section '%s'.",
-                         key, section, exc_info=exc)
+            logger.error(
+                "No value for setting '%s' found in section '%s'.",
+                key,
+                section,
+                exc_info=exc,
+            )
 
     return key, value
 
 
 def run(
-        options: list[str],
-        section: str | None = None,
-        default: bool = False,
-        ) -> dict[str, Any]:
+    options: list[str],
+    section: str | None = None,
+    default: bool = False,
+) -> dict[str, Any]:
     """
     :param options: a list of strings, each in a format ``[<section>].<key>``
         (i.e. where the section is optional).
@@ -177,9 +184,11 @@ def run(
             elif section in defaults:
                 result = defaults[section]
             else:
-                logger.error("Section '%s' does not exist in defaults. "
-                             "Known sections are '%s'.",
-                             section, "', '".join(defaults))
+                logger.error(
+                    "Section '%s' does not exist in defaults. Known sections are '%s'.",
+                    section,
+                    "', '".join(defaults),
+                )
         else:
             if section is None:
                 for sec in defaults:
@@ -187,23 +196,28 @@ def run(
                     if sec in config:
                         result.update({
                             key: papis.config.get(key, section=sec)
-                            for key in config.options(sec) if key in result
-                            })
+                            for key in config.options(sec)
+                            if key in result
+                        })
             elif section in defaults:
                 result = defaults[section].copy()
                 if section in config:
                     result.update({
                         key: papis.config.get(key, section=section)
-                        for key in config.options(section) if key in result
-                        })
+                        for key in config.options(section)
+                        if key in result
+                    })
             elif section in config:
                 # NOTE: libraries are in the config but not in the defaults,
                 # so we just print whatever settings are in there.
                 result = {key: config[section][key] for key in config.options(section)}
             else:
-                logger.error("Section '%s' not found in configuration file. "
-                             "Known sections are '%s'.",
-                             section, "', '".join(config.sections()))
+                logger.error(
+                    "Section '%s' not found in configuration file. "
+                    "Known sections are '%s'.",
+                    section,
+                    "', '".join(config.sections()),
+                )
     else:
         # NOTE: options given -> print only chosen options
         for option in options:
@@ -219,20 +233,18 @@ def run(
 @click.help_option("--help", "-h")
 @click.argument("options", nargs=-1)
 @click.option(
-    "-s", "--section",
-    help="Select a default section for the options.",
-    default=None)
+    "-s", "--section", help="Select a default section for the options.", default=None
+)
 @papis.cli.bool_flag(
-    "-d", "--default",
+    "-d",
+    "--default",
     help="List default configuration setting values, instead of those in the "
-         "configuration file.")
-@papis.cli.bool_flag(
-    "--json", "print_json",
-    help="Print settings in a JSON format.")
-def cli(options: list[str],
-        section: str | None,
-        default: bool,
-        print_json: bool) -> None:
+    "configuration file.",
+)
+@papis.cli.bool_flag("--json", "print_json", help="Print settings in a JSON format.")
+def cli(
+    options: list[str], section: str | None, default: bool, print_json: bool
+) -> None:
     """Print configuration values."""
     if len(options) == 1:
         # NOTE: a single option is printed directly for a bit of backwards
@@ -248,6 +260,7 @@ def cli(options: list[str],
 
     if print_json:
         import json
+
         click.echo(json.dumps(result, indent=2))
         return
 

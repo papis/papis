@@ -20,6 +20,7 @@ id     Id (use id_list instead)
 all    All of the above
 ====== ========================
 """
+
 from __future__ import annotations
 
 import os
@@ -53,24 +54,37 @@ def _get_arxiv_key_conversions() -> list[KeyConversionPair]:
     from papis.document import KeyConversionPair, split_authors_name
 
     return [
-        KeyConversionPair("authors", [{
-            "key": "author_list",
-            "action": lambda x: split_authors_name([author.name for author in x])
-        }]),
+        KeyConversionPair(
+            "authors",
+            [
+                {
+                    "key": "author_list",
+                    "action": lambda x: split_authors_name([
+                        author.name for author in x
+                    ]),
+                }
+            ],
+        ),
         KeyConversionPair("doi", [{"key": "doi", "action": None}]),
         KeyConversionPair("entry_id", [{"key": "url", "action": None}]),
         KeyConversionPair("journal_ref", [{"key": "journal", "action": None}]),
-        KeyConversionPair("pdf_url", [{
-            "key": papis.config.getstring("doc-url-key-name"),
-            "action": None
-        }]),
-        KeyConversionPair("published", [
-            {"key": "year", "action": lambda x: x.year},
-            {"key": "month", "action": lambda x: x.month}
-        ]),
-        KeyConversionPair("summary", [
-            {"key": "abstract", "action": lambda x: x.replace("\n", " ")},
-        ]),
+        KeyConversionPair(
+            "pdf_url",
+            [{"key": papis.config.getstring("doc-url-key-name"), "action": None}],
+        ),
+        KeyConversionPair(
+            "published",
+            [
+                {"key": "year", "action": lambda x: x.year},
+                {"key": "month", "action": lambda x: x.month},
+            ],
+        ),
+        KeyConversionPair(
+            "summary",
+            [
+                {"key": "abstract", "action": lambda x: x.replace("\n", " ")},
+            ],
+        ),
         KeyConversionPair("title", [{"key": "title", "action": None}]),
     ]
 
@@ -102,18 +116,18 @@ def arxiv_to_papis(result: arxiv.Result) -> dict[str, Any]:
 
 
 def get_data(
-        query: str = "",
-        author: str = "",
-        title: str = "",
-        abstract: str = "",
-        comment: str = "",
-        journal: str = "",
-        report_number: str = "",
-        category: str = "",
-        id_list: str = "",
-        page: int = 0,
-        max_results: int = 30
-        ) -> list[dict[str, Any]]:
+    query: str = "",
+    author: str = "",
+    title: str = "",
+    abstract: str = "",
+    comment: str = "",
+    journal: str = "",
+    report_number: str = "",
+    category: str = "",
+    id_list: str = "",
+    page: int = 0,
+    max_results: int = 30,
+) -> list[dict[str, Any]]:
     """
     Retrieve data from arXiv based on the given query parameters.
     """
@@ -128,11 +142,11 @@ def get_data(
         "abs": abstract,
         "co": comment,
         "jr": journal,
-        "rn": report_number
+        "rn": report_number,
     }
-    search_query = " AND ".join(
-        [f"{key}:{quote(value)}" for key, value in search_params.items() if value]
-    )
+    search_query = " AND ".join([
+        f"{key}:{quote(value)}" for key, value in search_params.items() if value
+    ])
     logger.debug("Performing query: '%s'.", search_query)
 
     # gather results
@@ -143,7 +157,7 @@ def get_data(
             query=search_query,
             max_results=max_results,
             id_list=id_list.split(";"),
-            )
+        )
     except arxiv.ArxivError as exc:
         logger.error("Failed to download metadata from arXiv.", exc_info=exc)
         return []
@@ -167,7 +181,8 @@ def validate_arxivid(arxivid: str) -> None:
     if not response.ok:
         raise ValueError(
             f"HTTP ({response.status_code} {response.reason}): "
-            f"'{arxivid}' not an arxivid")
+            f"'{arxivid}' not an arxivid"
+        )
 
 
 def is_arxivid(arxivid: str) -> bool:
@@ -186,9 +201,9 @@ def is_arxivid(arxivid: str) -> bool:
 
 
 def pdf_to_arxivid(
-        filepath: str,
-        maxlines: float = float("inf"),
-        ) -> str | None:
+    filepath: str,
+    maxlines: float = float("inf"),
+) -> str | None:
     """
     Find an arXiv identifier in the given *filepath*.
 
@@ -211,8 +226,7 @@ def pdf_to_arxivid(
 
     with open(filepath, "rb") as fd:
         for j, line in enumerate(fd):
-            arxivid = find_arxivid_in_text(
-                line.decode("ascii", errors="ignore"))
+            arxivid = find_arxivid_in_text(line.decode("ascii", errors="ignore"))
 
             if arxivid:
                 return arxivid
@@ -230,9 +244,9 @@ _ARXIVID_REGEX = re.compile(
     r"(/abs|/pdf)?"
     r"\s*(=|:|/|\()\s*"
     r"(\"|')?"
-    fr"(?P<arxivid>[^{_ARXIVID_FORBIDDEB_CHARACTERS}]+)"
+    rf"(?P<arxivid>[^{_ARXIVID_FORBIDDEB_CHARACTERS}]+)"
     r'("|\'|\))?',
-    re.I
+    re.I,
 )
 
 

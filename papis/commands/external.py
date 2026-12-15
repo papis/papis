@@ -1,6 +1,7 @@
 """
 This module define the entry point for external scripts to be called by Papis.
 """
+
 from __future__ import annotations
 
 import os
@@ -59,8 +60,8 @@ def get_exported_variables(ctx: dict[str, Any] | None = None) -> dict[str, str]:
     context_settings={
         "ignore_unknown_options": True,
         "help_option_names": [],
-        }
-    )
+    }
+)
 @papis.cli.query_argument()
 @click.argument("flags", nargs=-1)
 @click.pass_context
@@ -88,6 +89,7 @@ def external_cli(ctx: click.core.Context, query: str, flags: list[str]) -> None:
     try:
         run(cmd, env=environ)
     except subprocess.CalledProcessError as exc:
-        logger.error("External script '%s' exited with code %d.",
-                     cmd[0], exc.returncode)
+        logger.error(
+            "External script '%s' exited with code %d.", cmd[0], exc.returncode
+        )
         ctx.exit(exc.returncode)

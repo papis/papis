@@ -30,11 +30,7 @@ CURRENT_LIBRARY = None
 CURRENT_CONFIGURATION: Configuration | None = None
 
 DEFAULT_SETTINGS: PapisConfigType | None = None
-OVERRIDE_VARS: dict[str, str | None] = {
-    "folder": None,
-    "file": None,
-    "scripts": None
-}
+OVERRIDE_VARS: dict[str, str | None] = {"folder": None, "file": None, "scripts": None}
 
 GENERAL_SETTINGS_NAME = "settings"
 
@@ -42,8 +38,8 @@ GENERAL_SETTINGS_NAME = "settings"
 def get_general_settings_name() -> str:
     """Get the section name of the general settings.
 
-        >>> get_general_settings_name()
-        'settings'
+    >>> get_general_settings_name()
+    'settings'
     """
 
     return GENERAL_SETTINGS_NAME
@@ -69,9 +65,7 @@ class Configuration(configparser.ConfigParser):
             "papers": {
                 "dir": os.path.join(platformdirs.user_documents_dir(), "papers")
             },
-            GENERAL_SETTINGS_NAME: {
-                "default-library": "papers"
-            }
+            GENERAL_SETTINGS_NAME: {"default-library": "papers"},
         }
         self.initialize()
 
@@ -93,8 +87,8 @@ class Configuration(configparser.ConfigParser):
     def initialize(self) -> None:
         deprecated_config = _get_deprecated_config_folder()
         has_deprecated_config = (
-            self.dir_location != deprecated_config
-            and os.path.exists(deprecated_config))
+            self.dir_location != deprecated_config and os.path.exists(deprecated_config)
+        )
 
         # ensure all configuration directories exist
         if os.path.exists(self.dir_location):
@@ -103,16 +97,19 @@ class Configuration(configparser.ConfigParser):
                     f"The configuration is loaded from '{self.dir_location}'. A "
                     "deprecated configuration folder was found at "
                     f"'{deprecated_config}' and skipped. Please remove it to "
-                    "avoid seeing this warning in the future.")
+                    "avoid seeing this warning in the future."
+                )
         else:
             if has_deprecated_config:
                 click.echo(
                     "A deprecated configuration folder was found at "
                     f"'{deprecated_config}' and has been copied to the new "
                     f"location '{self.dir_location}'. Please remove the deprecated "
-                    "folder to avoid seeing this warning in the future.")
+                    "folder to avoid seeing this warning in the future."
+                )
 
                 import shutil
+
                 shutil.copytree(deprecated_config, self.dir_location)
             else:
                 self.include_defaults()
@@ -124,10 +121,10 @@ class Configuration(configparser.ConfigParser):
                 self.read(self.file_location)
                 self.handle_includes()
             except configparser.DuplicateOptionError as exc:
-                click.echo("Failed to read configuration file "
-                           f"'{self.file_location}'.")
-                click.echo(f"Error: Duplicate option '{exc.option}' "
-                           f"in section {exc.section}")
+                click.echo(f"Failed to read configuration file '{self.file_location}'.")
+                click.echo(
+                    f"Error: Duplicate option '{exc.option}' in section {exc.section}"
+                )
                 raise SystemExit(1) from None
 
         # if no sections were actually read, add default ones
@@ -138,8 +135,10 @@ class Configuration(configparser.ConfigParser):
         if GENERAL_SETTINGS_NAME not in self:
             libs = get_libs_from_config(self)
             default_library = (
-                libs[0] if libs else
-                self.default_info[GENERAL_SETTINGS_NAME]["default-library"])
+                libs[0]
+                if libs
+                else self.default_info[GENERAL_SETTINGS_NAME]["default-library"]
+            )
 
             self[GENERAL_SETTINGS_NAME] = {"default-library": default_library}
 
@@ -169,11 +168,13 @@ def get_default_settings() -> PapisConfigType:
         DEFAULT_SETTINGS = {}
 
         from papis.defaults import settings
+
         DEFAULT_SETTINGS.update({
             GENERAL_SETTINGS_NAME: settings,
         })
 
         from papis.tui import get_default_settings
+
         DEFAULT_SETTINGS.update(get_default_settings())
 
     return DEFAULT_SETTINGS
@@ -329,17 +330,23 @@ def set(key: str, value: Any, section: str | None = None) -> None:
     try:
         config[section][key] = str(value)
     except ValueError as exc:
-        logger.error("Failed to set the key '%s' in section '%s' with value '%s'.",
-                     key, section, value)
-        logger.error("If the value contains a '%', this should be properly "
-                     "escaped (using a double percent '%%') or the proper "
-                     "interpolation syntax should be used (i.e. '%(other_key)').",
-                     exc_info=exc)
+        logger.error(
+            "Failed to set the key '%s' in section '%s' with value '%s'.",
+            key,
+            section,
+            value,
+        )
+        logger.error(
+            "If the value contains a '%', this should be properly "
+            "escaped (using a double percent '%%') or the proper "
+            "interpolation syntax should be used (i.e. '%(other_key)').",
+            exc_info=exc,
+        )
 
 
-def general_get(key: str,
-                section: str | None = None,
-                data_type: type | None = None) -> Any | None:
+def general_get(
+    key: str, section: str | None = None, data_type: type | None = None
+) -> Any | None:
     """Get the value for a given *key* in *section*.
 
     This function is a bit more general than the get from :class:`Configuration`
@@ -407,7 +414,7 @@ def general_get(key: str,
         [(global_section, qualified_key)]
         + ([] if section is None else [(section, key)])
         + [(libname, qualified_key)]
-        )
+    )
 
     # Try to get key's value from configuration
     value: Any = None
@@ -441,9 +448,9 @@ def get(key: str, section: str | None = None) -> Any | None:
 def getint(key: str, section: str | None = None) -> int | None:
     """Retrieve an integer value from the configuration file.
 
-        >>> set("something", 42)
-        >>> getint("something")
-        42
+    >>> set("something", 42)
+    >>> getint("something")
+    42
     """
     try:
         return general_get(key, section=section, data_type=int)
@@ -457,9 +464,9 @@ def getint(key: str, section: str | None = None) -> int | None:
 def getfloat(key: str, section: str | None = None) -> float | None:
     """Retrieve an floating point value from the configuration file.
 
-        >>> set("something", 0.42)
-        >>> getfloat("something")
-        0.42
+    >>> set("something", 0.42)
+    >>> getfloat("something")
+    0.42
     """
     try:
         return general_get(key, section=section, data_type=float)
@@ -473,9 +480,9 @@ def getfloat(key: str, section: str | None = None) -> float | None:
 def getboolean(key: str, section: str | None = None) -> bool | None:
     """Retrieve a boolean value from the configuration file.
 
-        >>> set("add-open", True)
-        >>> getboolean("add-open")
-        True
+    >>> set("add-open", True)
+    >>> getboolean("add-open")
+    True
     """
     try:
         return general_get(key, section=section, data_type=bool)
@@ -489,21 +496,18 @@ def getboolean(key: str, section: str | None = None) -> bool | None:
 def getstring(key: str, section: str | None = None) -> str:
     """Retrieve a string value from the configuration file.
 
-        >>> set("add-open", "hello world")
-        >>> getstring("add-open")
-        'hello world'
+    >>> set("add-open", "hello world")
+    >>> getstring("add-open")
+    'hello world'
     """
     result = general_get(key, section=section, data_type=str)
     if not isinstance(result, str):
-        raise UnexpectedSettingTypeError(
-            f"Key '{key}' should be a string: {result!r}"
-        )
+        raise UnexpectedSettingTypeError(f"Key '{key}' should be a string: {result!r}")
 
     return str(result)
 
 
-def getformatpattern(key: str,
-                     section: str | None = None) -> FormatPattern:
+def getformatpattern(key: str, section: str | None = None) -> FormatPattern:
     """Retrieve a format pattern from the configuration file.
 
     Format patterns use the :class:`~papis.strings.FormatPattern` class to
@@ -559,9 +563,7 @@ def getformatpattern(key: str,
     elif isinstance(result, str):
         return FormatPattern(formatter, result)
     else:
-        raise UnexpectedSettingTypeError(
-            f"Key '{key}' should be a string: '{result}'"
-        )
+        raise UnexpectedSettingTypeError(f"Key '{key}' should be a string: '{result}'")
 
 
 def getlist(key: str, section: str | None = None) -> list[str]:
@@ -586,12 +588,13 @@ def getlist(key: str, section: str | None = None) -> list[str]:
     except Exception as exc:
         raise UnexpectedSettingTypeError(
             f"The key '{key}' must be a valid Python object: {rawvalue}"
-            ) from exc
+        ) from exc
     else:
         if not isinstance(rawvalue, list):
             raise UnexpectedSettingTypeError(
                 f"The key '{key}' must be a valid Python list. "
-                f"Got: {rawvalue} (type {type(rawvalue)})")
+                f"Got: {rawvalue} (type {type(rawvalue)})"
+            )
 
         return list(map(str, rawvalue))
 
@@ -615,8 +618,9 @@ def get_configuration() -> Configuration:
     return CURRENT_CONFIGURATION
 
 
-def merge_configuration_from_path(path: str | None,
-                                  configuration: Configuration) -> None:
+def merge_configuration_from_path(
+    path: str | None, configuration: Configuration
+) -> None:
     """Merge information of a configuration file found in *path* into *configuration*.
 
     :param path: a path to a configuration file.
@@ -676,8 +680,9 @@ def get_lib_from_name(libname_or_path: str) -> Library:
 
         lib = Library(libname_or_path, path)
         if os.path.isdir(path):
-            logger.warning("Setting path '%s' as the main library folder.",
-                           libname_or_path)
+            logger.warning(
+                "Setting path '%s' as the main library folder.", libname_or_path
+            )
 
             # NOTE: can't use set(...) here due to cyclic dependencies
             config[lib.name] = {"dir": escape_interp(path)}
@@ -687,8 +692,8 @@ def get_lib_from_name(libname_or_path: str) -> Library:
                 "To add a library simply write the following "
                 f"in your configuration file located at '{get_config_file()}'\n\n"
                 f"\t[{libname_or_path}]\n"
-                f"\tdir = path/to/your/{libname_or_path}/folder"
-                )
+                f"\tdir = path/to/your/{libname_or_path}/folder",
+            )
     else:
         libname = libname_or_path
 
@@ -707,7 +712,9 @@ def get_lib_from_name(libname_or_path: str) -> Library:
                     "deprecated and will be removed in Papis 0.17. "
                     "Use 'dir' with a single path instead. "
                     "Only the first path in 'dirs' will be used.",
-                    DeprecationWarning, stacklevel=2)
+                    DeprecationWarning,
+                    stacklevel=2,
+                )
                 try:
                     # NOTE: can't use `getlist(...)` due to cyclic dependency
                     dirs = eval(config[libname]["dirs"])
@@ -716,12 +723,14 @@ def get_lib_from_name(libname_or_path: str) -> Library:
                     raise MissingLibraryDirectoryError(
                         "To define a library you have to set 'dir' "
                         "in the configuration file.\n"
-                        "\t'dir' must be a path to an existing folder.") from exc
+                        "\t'dir' must be a path to an existing folder."
+                    ) from exc
             else:
                 raise MissingLibraryDirectoryError(
                     "To define a library you have to set 'dir' "
                     "in the configuration file.\n"
-                    "\t'dir' must be a path to an existing folder.") from None
+                    "\t'dir' must be a path to an existing folder."
+                ) from None
 
         lib = Library(libname, path)
 
@@ -768,6 +777,7 @@ def get_lib() -> Library:
         set_lib_from_name(lib)
 
     from papis.library import Library
+
     assert isinstance(CURRENT_LIBRARY, Library)
 
     return CURRENT_LIBRARY
@@ -798,7 +808,9 @@ def get_libs_from_config(config: Configuration) -> list[str]:
                 "deprecated and will be removed in Papis 0.17. "
                 "Use 'dir' with a single path instead. "
                 "Only the first path in 'dirs' will be used.",
-                DeprecationWarning, stacklevel=2)
+                DeprecationWarning,
+                stacklevel=2,
+            )
             libs.append(section)
 
     # NOTE: also look through default settings in case they were registered
@@ -818,7 +830,9 @@ def get_libs_from_config(config: Configuration) -> list[str]:
                 "deprecated and will be removed in Papis 0.17. "
                 "Use 'dir' with a single path instead. "
                 "Only the first path in 'dirs' will be used.",
-                DeprecationWarning, stacklevel=2)
+                DeprecationWarning,
+                stacklevel=2,
+            )
             libs.append(name)
 
     return sorted(libs)

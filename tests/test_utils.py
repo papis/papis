@@ -11,8 +11,9 @@ if TYPE_CHECKING:
     from papis.testing import TemporaryConfiguration
 
 
-def test_get_cache_home(tmp_config: TemporaryConfiguration,
-                        monkeypatch: pytest.MonkeyPatch) -> None:
+def test_get_cache_home(
+    tmp_config: TemporaryConfiguration, monkeypatch: pytest.MonkeyPatch
+) -> None:
     import papis.config
     from papis.utils import get_cache_home
 
@@ -27,19 +28,17 @@ def test_get_cache_home(tmp_config: TemporaryConfiguration,
 def test_general_open_with_spaces(tmp_config: TemporaryConfiguration) -> None:
     suffix = "File with at least a couple of spaces"
     with tempfile.NamedTemporaryFile(
-            "w", encoding="utf-8", suffix=suffix, delete=False
-            ) as f:
+        "w", encoding="utf-8", suffix=suffix, delete=False
+    ) as f:
         filename = f.name
         f.write("Some content")
 
     assert os.path.exists(filename)
 
     from papis.utils import general_open
+
     general_open(
-        filename,
-        "nonexistentoption",
-        default_opener="sed -i s/o/u/g",
-        wait=True
+        filename, "nonexistentoption", default_opener="sed -i s/o/u/g", wait=True
     )
 
     with open(filename, encoding="utf-8") as fd:
@@ -51,15 +50,14 @@ def test_general_open_with_spaces(tmp_config: TemporaryConfiguration) -> None:
 
 def test_locate_document(tmp_config: TemporaryConfiguration) -> None:
     from papis.document import from_data
+
     docs = [
         from_data({"doi": "10.1021/ct5004252", "title": "Hello world"}),
-        from_data(
-            {
-                "doi": "10.123/12afad12",
-                "author": "no one really",
-                "title": "Hello world"
-            }
-        ),
+        from_data({
+            "doi": "10.123/12afad12",
+            "author": "no one really",
+            "title": "Hello world",
+        }),
     ]
 
     from papis.utils import locate_document
@@ -93,6 +91,7 @@ def test_extension(tmp_config: TemporaryConfiguration) -> None:
     ]
 
     from papis.filetype import get_document_extension
+
     for d in docs:
         assert get_document_extension(d[0]) == d[1]
 
@@ -101,7 +100,7 @@ def test_yaml_unicode_dump(tmp_config: TemporaryConfiguration) -> None:
     from papis.crossref import get_data
 
     doi = "10.1111/febs.15572"
-    doc, = get_data(dois=[doi])
+    (doc,) = get_data(dois=[doi])
     assert doc["doi"] == doi
 
     from papis.yaml import data_to_yaml, yaml_to_data

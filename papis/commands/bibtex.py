@@ -120,6 +120,7 @@ Command-line interface
     :prog: papis bibtex
     :nested: full
 """
+
 from __future__ import annotations
 
 import os
@@ -136,18 +137,19 @@ from papis.explorers.bibtex import cli as bibtex_explorer
 logger = papis.logging.get_logger(__name__)
 
 
-papis.config.register_default_settings({"bibtex": {
-    "default-read-bibfile": "",
-    "auto-read": "",
-    "default-save-bibfile": ""
-}})
+papis.config.register_default_settings({
+    "bibtex": {"default-read-bibfile": "", "auto-read": "", "default-save-bibfile": ""}
+})
 
 
 @click.group("bibtex", cls=AliasedGroup, chain=True)
 @click.help_option("-h", "--help")
 @papis.cli.bool_flag(
-    "--noar", "--no-auto-read", "no_auto_read",
-    help="Do not auto read the 'default-read-file' (must call 'read' explicitly).")
+    "--noar",
+    "--no-auto-read",
+    "no_auto_read",
+    help="Do not auto read the 'default-read-file' (must call 'read' explicitly).",
+)
 @click.pass_context
 def cli(ctx: click.Context, no_auto_read: bool) -> None:
     """Interact with BibTeX files."""
@@ -172,15 +174,14 @@ cli.add_command(bibtex_explorer, "read")
 @papis.cli.all_option()
 @papis.cli.query_option()
 @click.option(
-    "-r", "--refs-file",
+    "-r",
+    "--refs-file",
     help="File with references to query in the database and then add.",
     type=click.Path(exists=True),
-    default=None)
+    default=None,
+)
 @click.pass_context
-def cli_add(ctx: click.Context,
-            query: str,
-            _all: bool,
-            refs_file: str | None) -> None:
+def cli_add(ctx: click.Context, query: str, _all: bool, refs_file: str | None) -> None:
     """Add documents from the library to the BibTeX file."""
     from papis.api import get_documents_in_lib, pick_doc
 
@@ -220,17 +221,23 @@ def cli_add(ctx: click.Context,
 @cli.command("update")
 @click.help_option("-h", "--help")
 @papis.cli.all_option()
-@papis.cli.bool_flag("--from", "-f", "fromdb",
-                     help="Update the document from the library.")
-@papis.cli.bool_flag("-t", "--to", "todb",
-                     help="Update the library document from the BibTeX file.")
-@click.option("-k", "--keys",
-              help="Update only given keys (can be given multiple times).",
-              type=papis.cli.KeyParamType(),
-              multiple=True)
+@papis.cli.bool_flag(
+    "--from", "-f", "fromdb", help="Update the document from the library."
+)
+@papis.cli.bool_flag(
+    "-t", "--to", "todb", help="Update the library document from the BibTeX file."
+)
+@click.option(
+    "-k",
+    "--keys",
+    help="Update only given keys (can be given multiple times).",
+    type=papis.cli.KeyParamType(),
+    multiple=True,
+)
 @click.pass_context
-def cli_update(ctx: click.Context, _all: bool,
-               fromdb: bool, todb: bool, keys: tuple[str, ...]) -> None:
+def cli_update(
+    ctx: click.Context, _all: bool, fromdb: bool, todb: bool, keys: tuple[str, ...]
+) -> None:
     """Update documents from and to the library."""
     if fromdb and todb:
         logger.error("Cannot pass both '--from' and '--to'.")
@@ -254,8 +261,10 @@ def cli_update(ctx: click.Context, _all: bool,
 
     libname = papis.config.get_lib_name()
     unique_document_keys = papis.config.getlist("unique-document-keys")
-    logger.info("This uses the keys %s to determine a match in the library.",
-                unique_document_keys)
+    logger.info(
+        "This uses the keys %s to determine a match in the library.",
+        unique_document_keys,
+    )
 
     from papis.document import describe
 
@@ -263,17 +272,21 @@ def cli_update(ctx: click.Context, _all: bool,
         if picked_doc and doc["ref"] != picked_doc["ref"]:
             continue
 
-        logger.info("Checking for BibTeX entry in the '%s' library: '%s'.",
-                    libname, describe(doc))
+        logger.info(
+            "Checking for BibTeX entry in the '%s' library: '%s'.",
+            libname,
+            describe(doc),
+        )
 
         try:
             libdoc = locate_document_in_lib(
                 doc, libname, unique_document_keys=unique_document_keys
-                )
+            )
         except IndexError:
             logger.warning(
                 "No document matching the BibTeX entry found in the '%s' library.",
-                libname)
+                libname,
+            )
             continue
 
         if fromdb:
@@ -284,8 +297,9 @@ def cli_update(ctx: click.Context, _all: bool,
                 docs[j] = libdoc.copy()
 
         if todb:
-            logger.info("Adding BibTeX entry to library document: '%s'.",
-                        describe(libdoc))
+            logger.info(
+                "Adding BibTeX entry to library document: '%s'.", describe(libdoc)
+            )
             if keys:
                 libdoc.update({k: doc[k] for k in keys if k in doc})
             else:
@@ -310,16 +324,17 @@ def cli_open(ctx: click.Context) -> None:
 
     if not docs:
         from papis.strings import no_documents_retrieved_message
+
         logger.warning(no_documents_retrieved_message)
         return
 
     from papis.document import describe
+
     doc = docs[0]
 
     libname = papis.config.get_lib_name()
     unique_document_keys = papis.config.getlist("unique-document-keys")
-    logger.info("Checking the '%s' library for document: '%s'",
-                libname, describe(doc))
+    logger.info("Checking the '%s' library for document: '%s'", libname, describe(doc))
 
     from papis.utils import locate_document_in_lib
 
@@ -329,8 +344,8 @@ def cli_open(ctx: click.Context) -> None:
         )
     except IndexError:
         logger.warning(
-            "No document matching the BibTeX entry found in the '%s' library.",
-            libname)
+            "No document matching the BibTeX entry found in the '%s' library.", libname
+        )
     else:
         from papis.commands.open import run
 
@@ -339,15 +354,19 @@ def cli_open(ctx: click.Context) -> None:
 
 @cli.command("edit")
 @click.help_option("-h", "--help")
-@click.option("-s", "--set", "set_tuples",
-              help="Update a document with key value pairs.",
-              multiple=True,
-              type=(papis.cli.KeyParamType(), papis.cli.FormatPatternParamType()),)
+@click.option(
+    "-s",
+    "--set",
+    "set_tuples",
+    help="Update a document with key value pairs.",
+    multiple=True,
+    type=(papis.cli.KeyParamType(), papis.cli.FormatPatternParamType()),
+)
 @papis.cli.all_option()
 @click.pass_context
-def cli_edit(ctx: click.Context,
-             set_tuples: tuple[tuple[str, str], ...],
-             _all: bool) -> None:
+def cli_edit(
+    ctx: click.Context, set_tuples: tuple[tuple[str, str], ...], _all: bool
+) -> None:
     """
     Edit documents by adding keys or opening an editor.
 
@@ -377,12 +396,15 @@ def cli_edit(ctx: click.Context,
     for doc in docs:
         try:
             located = locate_document_in_lib(
-                doc, libname, unique_document_keys=unique_document_keys,
+                doc,
+                libname,
+                unique_document_keys=unique_document_keys,
             )
         except IndexError:
             not_found += 1
-            logger.warning("Document not found in library '%s': %s.",
-                           libname, describe(doc))
+            logger.warning(
+                "Document not found in library '%s': %s.", libname, describe(doc)
+            )
             continue
 
         if set_tuples:
@@ -394,8 +416,9 @@ def cli_edit(ctx: click.Context,
                 try:
                     located[kp] = format(vp, located)
                 except FormatFailedError as exc:
-                    logger.error("Could not format '%s' with value '%s'.",
-                                 kp, vp, exc_info=exc)
+                    logger.error(
+                        "Could not format '%s' with value '%s'.", kp, vp, exc_info=exc
+                    )
 
             save_doc(located)
         else:
@@ -417,6 +440,7 @@ def cli_browse(ctx: click.Context, key: str | None) -> None:
     docs = pick_doc(ctx.obj["documents"])
     if not docs:
         from papis.strings import no_documents_retrieved_message
+
         logger.warning(no_documents_retrieved_message)
         return
 
@@ -439,8 +463,13 @@ def cli_rm(ctx: click.Context) -> None:
 
 @cli.command("ref")
 @click.help_option("-h", "--help")
-@click.option("-o", "--out", help="Output ref to a file.",
-              type=click.Path(dir_okay=False), default=None)
+@click.option(
+    "-o",
+    "--out",
+    help="Output ref to a file.",
+    type=click.Path(dir_okay=False),
+    default=None,
+)
 @click.pass_context
 def cli_ref(ctx: click.Context, out: str | None) -> None:
     """Print the reference for a document."""
@@ -451,6 +480,7 @@ def cli_ref(ctx: click.Context, out: str | None) -> None:
 
     if not docs:
         from papis.strings import no_documents_retrieved_message
+
         logger.warning(no_documents_retrieved_message)
         return
 
@@ -467,7 +497,9 @@ def cli_ref(ctx: click.Context, out: str | None) -> None:
 @click.argument(
     "bibfile",
     default=lambda: papis.config.getstring("default-save-bibfile", section="bibtex"),
-    required=True, type=click.Path())
+    required=True,
+    type=click.Path(),
+)
 @papis.cli.bool_flag("-f", "--force", help="Do not ask for confirmation when saving.")
 @click.pass_context
 def cli_save(ctx: click.Context, bibfile: str, force: bool) -> None:
@@ -489,31 +521,37 @@ def cli_save(ctx: click.Context, bibfile: str, force: bool) -> None:
 
 @cli.command("sort")
 @click.help_option("-h", "--help")
-@click.option("-k", "--key",
-              help="Field to order by.",
-              default=None,
-              type=papis.cli.KeyParamType(),
-              required=True)
+@click.option(
+    "-k",
+    "--key",
+    help="Field to order by.",
+    default=None,
+    type=papis.cli.KeyParamType(),
+    required=True,
+)
 @papis.cli.bool_flag("-r", "--reverse", help="Reverse the sort order.")
 @click.pass_context
 def cli_sort(ctx: click.Context, key: str | None, reverse: bool) -> None:
     """Sort the documents in the BibTeX file."""
     docs = ctx.obj["documents"]
-    ctx.obj["documents"] = sorted(docs,
-                                  key=lambda d: str(d[key]),
-                                  reverse=reverse)
+    ctx.obj["documents"] = sorted(docs, key=lambda d: str(d[key]), reverse=reverse)
 
 
 @cli.command("unique")
 @click.help_option("-h", "--help")
-@click.option("-k", "--key",
-              help="Field to test for uniqueness, default is ref.",
-              default="ref",
-              type=papis.cli.KeyParamType())
-@click.option("-o",
-              help="Output the discarded documents to a file.",
-              default=None,
-              type=click.Path(dir_okay=False))
+@click.option(
+    "-k",
+    "--key",
+    help="Field to test for uniqueness, default is ref.",
+    default="ref",
+    type=papis.cli.KeyParamType(),
+)
+@click.option(
+    "-o",
+    help="Output the discarded documents to a file.",
+    default=None,
+    type=click.Path(dir_okay=False),
+)
 @click.pass_context
 def cli_unique(ctx: click.Context, key: str, o: str | None) -> None:
     """Remove duplicate BibTeX entries."""
@@ -539,9 +577,11 @@ def cli_unique(ctx: click.Context, key: str, o: str | None) -> None:
                 logger.info(
                     "Found a duplicate document for key '%s' with value '%s'.\n"
                     "\t%s\n\t%s",
-                    key, doc_value,
+                    key,
+                    doc_value,
                     describe(doc),
-                    describe(other))
+                    describe(other),
+                )
         docs = [d for (i, d) in enumerate(docs) if i not in indices]
 
     logger.info("Found %d unique documents.", len(unique_docs))
@@ -559,11 +599,14 @@ def cli_unique(ctx: click.Context, key: str, o: str | None) -> None:
 
 @cli.command("doctor")
 @click.help_option("-h", "--help")
-@click.option("-k", "--key",
-              help="Key to check exists in all documents",
-              multiple=True,
-              default=("doi", "url", "year", "title", "author"),
-              type=papis.cli.KeyParamType())
+@click.option(
+    "-k",
+    "--key",
+    help="Key to check exists in all documents",
+    multiple=True,
+    default=("doi", "url", "year", "title", "author"),
+    type=papis.cli.KeyParamType(),
+)
 @click.pass_context
 def cli_doctor(ctx: click.Context, key: tuple[str, ...]) -> None:
     """
@@ -576,26 +619,33 @@ def cli_doctor(ctx: click.Context, key: tuple[str, ...]) -> None:
         papis bibtex doctor -k title -k url -k doi
     """
     logger.info("Checking for existence of keys '%s'.", "', '".join(key))
-    failed = [(d, keys) for d, keys in [(d, [k for k in key if k not in d])
-                                        for d in ctx.obj["documents"]]
-              if keys]
+    failed = [
+        (d, keys)
+        for d, keys in [
+            (d, [k for k in key if k not in d]) for d in ctx.obj["documents"]
+        ]
+        if keys
+    ]
 
     from papis.document import describe
 
     for j, (doc, keys) in enumerate(failed):
-        logger.info("%d. {c.Fore.RED}%-80.80s{c.Style.RESET_ALL}",
-                    j, describe(doc))
+        logger.info("%d. {c.Fore.RED}%-80.80s{c.Style.RESET_ALL}", j, describe(doc))
         for k in keys:
             logger.info("\tMissing: %s", k)
 
 
 @cli.command("filter-cited")
 @click.help_option("-h", "--help")
-@click.option("-f", "--file", "_files",
-              help="Text file to check for references.",
-              multiple=True,
-              required=True,
-              type=click.Path(exists=True))
+@click.option(
+    "-f",
+    "--file",
+    "_files",
+    help="Text file to check for references.",
+    multiple=True,
+    required=True,
+    type=click.Path(exists=True),
+)
 @click.pass_context
 def cli_filter_cited(ctx: click.Context, _files: tuple[str, ...]) -> None:
     """
@@ -623,11 +673,15 @@ def cli_filter_cited(ctx: click.Context, _files: tuple[str, ...]) -> None:
 
 @cli.command("iscited")
 @click.help_option("-h", "--help")
-@click.option("-f", "--file", "_files",
-              help="Text file to check for references.",
-              multiple=True,
-              required=True,
-              type=click.Path(exists=True))
+@click.option(
+    "-f",
+    "--file",
+    "_files",
+    help="Text file to check for references.",
+    multiple=True,
+    required=True,
+    type=click.Path(exists=True),
+)
 @click.pass_context
 def cli_iscited(ctx: click.Context, _files: tuple[str, ...]) -> None:
     """
@@ -654,22 +708,16 @@ def cli_iscited(ctx: click.Context, _files: tuple[str, ...]) -> None:
     from papis.document import describe
 
     for j, doc in enumerate(unfound):
-        logger.info("%d. {c.Fore.RED}%-80.80s{c.Style.RESET_ALL}",
-                    j, describe(doc))
+        logger.info("%d. {c.Fore.RED}%-80.80s{c.Style.RESET_ALL}", j, describe(doc))
 
 
 @cli.command("import")
 @click.help_option("-h", "--help")
 @click.option("-o", "--out", help="Out folder to export.", default=None)
 @papis.cli.all_option()
-@papis.cli.bool_flag(
-    "-b", "--batch",
-    help="Batch mode (do not prompt or otherwise).")
+@papis.cli.bool_flag("-b", "--batch", help="Batch mode (do not prompt or otherwise).")
 @click.pass_context
-def cli_import(ctx: click.Context,
-               out: str | None,
-               _all: bool,
-               batch: bool) -> None:
+def cli_import(ctx: click.Context, out: str | None, _all: bool, batch: bool) -> None:
     """
     Import documents from a BibTeX file to the current library.
 
@@ -714,8 +762,11 @@ def cli_import(ctx: click.Context,
                 if not filepaths:
                     logger.info(
                         "\t{c.Fore.RED}Provided files do not exist{c.Style.RESET_ALL}: "
-                        "%s.", file_value)
+                        "%s.",
+                        file_value,
+                    )
 
             run(filepaths, data=doc, batch=batch)
-            logger.info("%d.\t{c.Fore.YELLOW}%-80.80s{c.Style.RESET_ALL}",
-                        j, describe(doc))
+            logger.info(
+                "%d.\t{c.Fore.YELLOW}%-80.80s{c.Style.RESET_ALL}", j, describe(doc)
+            )

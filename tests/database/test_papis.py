@@ -17,6 +17,7 @@ def test_database_query(tmp_library: TemporaryLibrary) -> None:
     db.initialize()
 
     from papis.database.cache import PickleDatabase
+
     assert isinstance(db, PickleDatabase)
     assert db.get_backend_name() == "papis"
 
@@ -36,6 +37,7 @@ def test_database_reload(tmp_library: TemporaryLibrary) -> None:
     db = get_database()
 
     from papis.database.cache import PickleDatabase
+
     assert isinstance(db, PickleDatabase)
 
     ndocs = len(db.get_all_documents())
@@ -54,15 +56,14 @@ def test_database_missing(tmp_library: TemporaryLibrary) -> None:
     db = get_database()
 
     from papis.database.cache import PickleDatabase
+
     assert isinstance(db, PickleDatabase)
 
     docs = db.get_all_documents()
     doc = docs[0]
     db.delete(doc)
 
-    with pytest.raises(
-            Exception,
-            match="Document could not be found"):
+    with pytest.raises(Exception, match="Document could not be found"):
         db._locate_document(doc)
 
 

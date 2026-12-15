@@ -19,11 +19,12 @@ class Action(NamedTuple):
     action: Callable[[KeyPressEvent], None]
 
 
-def prompt(text: str | FormattedText,
-           title: str = "",
-           actions: list[Action] | None = None,
-           **kwargs: Any
-           ) -> None:
+def prompt(
+    text: str | FormattedText,
+    title: str = "",
+    actions: list[Action] | None = None,
+    **kwargs: Any,
+) -> None:
     """A simple and extensible prompt helper routine
 
     :param text: Text to be printed before the prompt, it can be formatted text
@@ -52,41 +53,48 @@ def prompt(text: str | FormattedText,
         action_texts.append(("", a.name))
         action_texts.append(("fg:ansiyellow", "[" + a.key + "] "))
 
-    root_container = HSplit([
-        Window(
-            wrap_lines=True,
-            height=1,
-            align=WindowAlign.LEFT,
-            always_hide_cursor=True,
-            style="bg:ansiblack",
-            content=FormattedTextControl(
-                focusable=False,
-                text=FormattedText(action_texts)
-            )
-        )]
-        + ([
+    root_container = HSplit(
+        [
             Window(
-                height=1, align=WindowAlign.LEFT,
+                wrap_lines=True,
+                height=1,
+                align=WindowAlign.LEFT,
                 always_hide_cursor=True,
-                style="bold",
-                content=FormattedTextControl(focusable=False, text=title))
-        ] if title else [])
+                style="bg:ansiblack",
+                content=FormattedTextControl(
+                    focusable=False, text=FormattedText(action_texts)
+                ),
+            )
+        ]
+        + (
+            [
+                Window(
+                    height=1,
+                    align=WindowAlign.LEFT,
+                    always_hide_cursor=True,
+                    style="bold",
+                    content=FormattedTextControl(focusable=False, text=title),
+                )
+            ]
+            if title
+            else []
+        )
     )
 
     app: Application[Any] = Application(
-        layout=Layout(root_container),
-        key_bindings=kb,
-        **kwargs)
+        layout=Layout(root_container), key_bindings=kb, **kwargs
+    )
     app.run()
 
 
-def diffshow(texta: str,
-             textb: str,
-             title: str = "",
-             namea: str = "a",
-             nameb: str = "b",
-             actions: list[Action] | None = None
-             ) -> None:
+def diffshow(
+    texta: str,
+    textb: str,
+    title: str = "",
+    namea: str = "a",
+    nameb: str = "b",
+    actions: list[Action] | None = None,
+) -> None:
     """Show the difference of texta and textb with a prompt.
 
     :param texta: From text
@@ -102,9 +110,8 @@ def diffshow(texta: str,
     import difflib
 
     diffs = list(
-        difflib.ndiff(
-            texta.splitlines(keepends=True),
-            textb.splitlines(keepends=True)))
+        difflib.ndiff(texta.splitlines(keepends=True), textb.splitlines(keepends=True))
+    )
 
     if len(diffs) == 1:
         # this means that _diffs is just a new line character, so there is
@@ -128,16 +135,14 @@ def diffshow(texta: str,
         for line in raw_text
     ])
 
-    prompt(title="--- Diff view: " + title + " ---",
-           text=formatted_text,
-           actions=actions)
+    prompt(
+        title="--- Diff view: " + title + " ---", text=formatted_text, actions=actions
+    )
 
 
-def diffdict(dicta: dict[str, Any],
-             dictb: dict[str, Any],
-             namea: str = "a",
-             nameb: str = "b"
-             ) -> dict[str, Any]:
+def diffdict(
+    dicta: dict[str, Any], dictb: dict[str, Any], namea: str = "a", nameb: str = "b"
+) -> dict[str, Any]:
     """
     Compute the difference of two dictionaries.
 
@@ -169,39 +174,36 @@ def diffdict(dicta: dict[str, Any],
         event.app.exit(result=0)
 
     actions = [
-        Action(
-            name="Add all",
-            key="a", action=lambda e: oset(e, "add_all", True)),
-        Action(
-            name="Split",
-            key="s", action=lambda e: oset(e, "split", True)),
-        Action(
-            name="Reject",
-            key="n", action=lambda e: oset(e, "reject", True)),
-        Action(
-            name="Quit",
-            key="q", action=lambda e: oset(e, "quit", True)),
-        Action(
-            name="Cancel",
-            key="c", action=lambda e: oset(e, "cancel", True)),
+        Action(name="Add all", key="a", action=lambda e: oset(e, "add_all", True)),
+        Action(name="Split", key="s", action=lambda e: oset(e, "split", True)),
+        Action(name="Reject", key="n", action=lambda e: oset(e, "reject", True)),
+        Action(name="Quit", key="q", action=lambda e: oset(e, "quit", True)),
+        Action(name="Cancel", key="c", action=lambda e: oset(e, "cancel", True)),
     ]
 
-    keys = [k for k in sorted(set(dicta) | set(dictb))
-            if not dicta.get(k) == dictb.get(k) and dictb.get(k)]
+    keys = [
+        k
+        for k in sorted(set(dicta) | set(dictb))
+        if not dicta.get(k) == dictb.get(k) and dictb.get(k)
+    ]
 
-    texta = "\n".join(
-        "{k}: {v}".format(k=k, v=dicta.get(k, "")) for k in sorted(keys)
-        ) + "\n"
-    textb = "\n".join(
-        "{k}: {v}".format(k=k, v=dictb.get(k, "")) for k in sorted(keys)
-        ) + "\n"
+    texta = (
+        "\n".join("{k}: {v}".format(k=k, v=dicta.get(k, "")) for k in sorted(keys))
+        + "\n"
+    )
+    textb = (
+        "\n".join("{k}: {v}".format(k=k, v=dictb.get(k, "")) for k in sorted(keys))
+        + "\n"
+    )
 
     diffshow(
-        texta=texta, textb=textb,
+        texta=texta,
+        textb=textb,
         title="all changes",
         namea=namea,
         nameb=nameb,
-        actions=actions)
+        actions=actions,
+    )
 
     if options["cancel"] or options["quit"]:
         return {}
@@ -214,10 +216,10 @@ def diffdict(dicta: dict[str, Any],
 
     actions = [
         Action(name="Add", key="y", action=lambda e: oset(e, "add", True)),
-        *actions]
+        *actions,
+    ]
 
     for key in keys:
-
         if options["add_all"]:
             rdict[key] = dictb.get(key, dicta.get(key))
             continue
@@ -228,7 +230,8 @@ def diffdict(dicta: dict[str, Any],
             title=f'changes for key "{key}"',
             namea=namea,
             nameb=nameb,
-            actions=actions)
+            actions=actions,
+        )
 
         if options["cancel"]:
             return {}

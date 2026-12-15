@@ -13,19 +13,22 @@ class APSDownloader(FallbackDownloader):
 
     def __init__(self, url: str) -> None:
         super().__init__(
-            url, name="aps",
+            url,
+            name="aps",
             expected_document_extension="pdf",
             priority=10,
-            )
+        )
 
     @classmethod
     def match(cls, url: str) -> Downloader | None:
         import re
+
         return APSDownloader(url) if re.match(r".*aps.org.*", url) else None
 
     def get_bibtex_url(self) -> str | None:
         url = "{}?type=bibtex&download=true".format(
-            self.uri.replace("/abstract", "/export"))
+            self.uri.replace("/abstract", "/export")
+        )
         self.logger.debug("Using BibTeX URL '%s'.", url)
 
         return url

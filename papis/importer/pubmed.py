@@ -20,4 +20,5 @@ class PubMedImporter(Importer):
 
     def fetch_data(self) -> None:
         from papis.pubmed import get_data
+
         self.ctx.data = get_data(self.uri)

@@ -28,13 +28,17 @@ def test_match(tmp_config: TemporaryConfiguration) -> None:
     ("query", "expected"),
     [
         ("https://www.theses.fr/2014TOU30305", "2014TOU30305"),  # spell: disable
-        ("https://www.theses.fr/2014TOU30305.bib/?asdf=2", "2014TOU30305"),  # spell: disable
+        (
+            "https://www.theses.fr/2014TOU30305.bib/?asdf=2",  # spell: disable
+            "2014TOU30305",  # spell: disable
+        ),
         ("2014TOU30305", "2014TOU30305"),  # spell: disable
         ("2014TOU", None),  # spell: disable
     ],
 )
-def test_get_identifier(query: str, expected: str,
-                        tmp_config: TemporaryConfiguration) -> None:
+def test_get_identifier(
+    query: str, expected: str, tmp_config: TemporaryConfiguration
+) -> None:
     d = TheseFrDownloader(query)
     actual = d.get_identifier()
     assert actual == expected
@@ -64,8 +68,9 @@ def test_get_document_url(query: str, expected: str) -> None:
         ),
     ],
 )
-def test_get_bibtex_url(query: str, expected: str,
-                        tmp_config: TemporaryConfiguration) -> None:
+def test_get_bibtex_url(
+    query: str, expected: str, tmp_config: TemporaryConfiguration
+) -> None:
     d = TheseFrDownloader(query)
     actual = d.get_bibtex_url()
     assert actual == expected

@@ -122,11 +122,13 @@ class Open(Command[T]):
 class FzfPicker(Picker[T]):
     """A picker that uses ``fzf`` as a backend."""
 
-    def __call__(self,
-                 items: Sequence[T],
-                 header_filter: Callable[[T], str] = str,
-                 match_filter: Callable[[T], str] = str,
-                 default_index: int = 0) -> list[T]:
+    def __call__(
+        self,
+        items: Sequence[T],
+        header_filter: Callable[[T], str] = str,
+        match_filter: Callable[[T], str] = str,
+        default_index: int = 0,
+    ) -> list[T]:
         if len(items) == 0:
             return []
 
@@ -141,17 +143,21 @@ class FzfPicker(Picker[T]):
         if version < MIN_FZF_VERSION:
             raise ValueError(
                 f"Found 'fzf' version {version} but "
-                f"version >={MIN_FZF_VERSION} is required")
+                f"version >={MIN_FZF_VERSION} is required"
+            )
 
         commands: list[Command[T]] = [Browse(), Choose(), Open(), Edit(), EditNote()]
 
-        bindings = (
-            [c.binding() for c in commands]
-            + papis.config.getlist("fzf-extra-bindings"))
+        bindings = [c.binding() for c in commands] + papis.config.getlist(
+            "fzf-extra-bindings"
+        )
 
         command = [
-            fzf, "--bind", ",".join(bindings),
-            *papis.config.getlist("fzf-extra-flags")]
+            fzf,
+            "--bind",
+            ",".join(bindings),
+            *papis.config.getlist("fzf-extra-flags"),
+        ]
 
         fmt = papis.config.getformatpattern("fzf-header-format")
 
@@ -160,6 +166,7 @@ class FzfPicker(Picker[T]):
 
             if isinstance(d, Document):
                 import colorama
+
                 return format(fmt, d, additional={"c": colorama})
             else:
                 return header_filter(d)

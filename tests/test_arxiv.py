@@ -28,11 +28,8 @@ ARXIV_TEST_URLS = [
 @pytest.mark.xfail(reason="arxiv times out sometimes")
 def test_get_data(tmp_config: TemporaryConfiguration) -> None:
     from papis.arxiv import get_data
-    data = get_data(
-        author="Garnet Chan",
-        max_results=1,
-        title="Finite Temperature"
-    )
+
+    data = get_data(author="Garnet Chan", max_results=1, title="Finite Temperature")
 
     assert data
     assert len(data) == 1
@@ -43,7 +40,8 @@ def test_find_arxiv_id(tmp_config: TemporaryConfiguration) -> None:
 
     for url, arxivid in ARXIV_TEST_URLS:
         assert find_arxivid_in_text(url) == arxivid, (
-            f"Could not retrieve correct arxivid from {url}")
+            f"Could not retrieve correct arxivid from {url}"
+        )
 
 
 def test_downloader_match(tmp_config: TemporaryConfiguration) -> None:
@@ -65,12 +63,16 @@ def test_downloader_match(tmp_config: TemporaryConfiguration) -> None:
 
 
 @pytest.mark.xfail(reason="arxiv times out sometimes")
-@pytest.mark.parametrize("url", [
-    "https://arxiv.org/abs/1001.3032",
-    "https://arxiv.org/abs/1001.3032vunknown",
-    ])
-def test_importer_downloader_fetch(tmp_config: TemporaryConfiguration,
-                                   url: str) -> None:
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://arxiv.org/abs/1001.3032",
+        "https://arxiv.org/abs/1001.3032vunknown",
+    ],
+)
+def test_importer_downloader_fetch(
+    tmp_config: TemporaryConfiguration, url: str
+) -> None:
     from papis.downloaders import get_matching_downloaders
     from papis.downloaders.arxiv import ArxivDownloader
 
@@ -94,6 +96,7 @@ def test_importer_downloader_fetch(tmp_config: TemporaryConfiguration,
 @pytest.mark.xfail(reason="arxiv times out sometimes")
 def test_validate_arxivid(tmp_config: TemporaryConfiguration) -> None:
     from papis.arxiv import validate_arxivid
+
     # good
     validate_arxivid("1206.6272")
     validate_arxivid("1206.6272v1")

@@ -24,12 +24,12 @@ def test_usenix_match() -> None:
         "https://usenix.org/conference",
         "http://usenix.org/conference",
         "https://usenix.org/bogus22/link/author",
-        *USENIX_LINK_URLS
-        )
+        *USENIX_LINK_URLS,
+    )
     invalid_urls = (
         "https://usewin.org/article/123",
         "https://usenix.com/article/123",
-        )
+    )
 
     for url in valid_urls:
         assert isinstance(USENIXDownloader.match(url), USENIXDownloader)
@@ -39,10 +39,12 @@ def test_usenix_match() -> None:
 
 
 @pytest.mark.parametrize("url", USENIX_LINK_URLS)
-def test_usenix_fetch(tmp_config: TemporaryConfiguration,
-                      resource_cache: ResourceCache,
-                      monkeypatch: MonkeyPatch,
-                      url: str) -> None:
+def test_usenix_fetch(
+    tmp_config: TemporaryConfiguration,
+    resource_cache: ResourceCache,
+    monkeypatch: MonkeyPatch,
+    url: str,
+) -> None:
     cls = get_downloader_by_name("usenix")
     assert cls is USENIXDownloader
 
@@ -56,8 +58,9 @@ def test_usenix_fetch(tmp_config: TemporaryConfiguration,
 
     monkeypatch.setattr(down, "download_document", lambda: None)
     monkeypatch.setattr(down, "get_bibtex_url", lambda: None)
-    monkeypatch.setattr(down, "_get_body",
-                        lambda: resource_cache.get_remote_resource(infile, url))
+    monkeypatch.setattr(
+        down, "_get_body", lambda: resource_cache.get_remote_resource(infile, url)
+    )
 
     down.fetch()
     extracted_data = down.ctx.data

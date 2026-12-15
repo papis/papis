@@ -23,22 +23,18 @@ def get_mock_script(name: str) -> str:
     return escape_interp(f"{sys.executable} {script} {name}")
 
 
-@pytest.mark.library_setup(settings={
-    "file-browser": get_mock_script("echo")
-    })
+@pytest.mark.library_setup(settings={"file-browser": get_mock_script("echo")})
 def test_open_cli(tmp_library: TemporaryLibrary) -> None:
     from papis.commands.open import cli
+
     cli_runner = PapisRunner()
 
-    result = cli_runner.invoke(
-        cli,
-        ["doc without files"])
+    result = cli_runner.invoke(cli, ["doc without files"])
     assert result.exit_code == 0
 
     result = cli_runner.invoke(
-        cli,
-        ["--tool", "nonexistingcommand", "Krishnamurti"],
-        catch_exceptions=True)
+        cli, ["--tool", "nonexistingcommand", "Krishnamurti"], catch_exceptions=True
+    )
     assert result.exit_code != 0
     assert result.exc_info is not None
     assert result.exc_info[0] is FileNotFoundError
@@ -46,23 +42,24 @@ def test_open_cli(tmp_library: TemporaryLibrary) -> None:
     result = cli_runner.invoke(
         cli,
         ["--tool", "nonexistingcommand", "--dir", "Krishnamurti"],
-        catch_exceptions=True)
+        catch_exceptions=True,
+    )
     assert result.exit_code == 0
 
     # Use a mock scriptlet
     result = cli_runner.invoke(
-        cli,
-        ["--tool", get_mock_script("echo"),
-         "--mark", "--all", "Krishnamurti"])
+        cli, ["--tool", get_mock_script("echo"), "--mark", "--all", "Krishnamurti"]
+    )
     assert result.exit_code == 0
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="uses windows commands")
 def test_open_windows_cli(tmp_library: TemporaryLibrary) -> None:
     from papis.commands.open import cli
+
     cli_runner = PapisRunner()
 
     result = cli_runner.invoke(
-        cli,
-        ["--tool", "cmd.exe /c type", "--all", "Krishnamurti"])
+        cli, ["--tool", "cmd.exe /c type", "--all", "Krishnamurti"]
+    )
     assert result.exit_code == 0

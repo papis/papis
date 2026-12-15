@@ -32,12 +32,12 @@ class Picker(ABC, Generic[T]):
 
     @abstractmethod
     def __call__(
-            self,
-            items: Sequence[T],
-            header_filter: Callable[[T], str],
-            match_filter: Callable[[T], str],
-            default_index: int = 0
-            ) -> list[T]:
+        self,
+        items: Sequence[T],
+        header_filter: Callable[[T], str],
+        match_filter: Callable[[T], str],
+        default_index: int = 0,
+    ) -> list[T]:
         """
         :arg items: a sequence of items from which to pick a subset.
         :arg header_filter: a callable that takes an item from *items*
@@ -69,8 +69,9 @@ def get_picker_by_name(name: str) -> type[Picker[Any]]:
 
     cls = get_plugin_by_name(PICKER_NAMESPACE_NAME, name)
     if cls is None:
-        logger.error("Failed to load picker '%s'. "
-                     "Falling back to default 'papis' picker!", name)
+        logger.error(
+            "Failed to load picker '%s'. Falling back to default 'papis' picker!", name
+        )
         cls = get_plugin_by_name(PICKER_NAMESPACE_NAME, "papis")
 
     if cls is None or not issubclass(cls, Picker):
@@ -87,11 +88,14 @@ def get_picker(name: str) -> type[Picker[Any]]:
     return get_picker_by_name(name)
 
 
-def pick(items: Sequence[T],
-         header_filter: Callable[[T], str] = str,
-         match_filter: Callable[[T], str] = str,
-         default_index: int = 0, *,
-         picktool: str | None = None) -> list[T]:
+def pick(
+    items: Sequence[T],
+    header_filter: Callable[[T], str] = str,
+    match_filter: Callable[[T], str] = str,
+    default_index: int = 0,
+    *,
+    picktool: str | None = None,
+) -> list[T]:
     """Load a :class:`Picker` plugin and select a subset of *items*.
 
     The arguments to this function match those of :meth:`Picker.__call__`. The
@@ -111,17 +115,16 @@ def pick(items: Sequence[T],
         logger.error("Failed to load picker '%s'.", picktool, exc_info=exc)
         return []
 
-    return picker()(items,
-                    header_filter,
-                    match_filter,
-                    default_index)
+    return picker()(items, header_filter, match_filter, default_index)
 
 
-def pick_doc(documents: Sequence[Document], *,
-             header_format_file: str | None = None,
-             header_format: AnyString | None = None,
-             match_format: AnyString | None = None,
-             ) -> list[Document]:
+def pick_doc(
+    documents: Sequence[Document],
+    *,
+    header_format_file: str | None = None,
+    header_format: AnyString | None = None,
+    match_format: AnyString | None = None,
+) -> list[Document]:
     """Pick from a sequence of *documents* using :func:`pick`.
 
     This function uses the :confval:`header-format-file` setting or, if not
@@ -141,7 +144,8 @@ def pick_doc(documents: Sequence[Document], *,
     if header_format_file is not None:
         if header_format is not None:
             raise ValueError(
-                "cannot pass both 'header_format_file' and 'header_format'")
+                "cannot pass both 'header_format_file' and 'header_format'"
+            )
 
         with open(os.path.expanduser(header_format_file), encoding="utf-8") as fd:
             header_format = FormatPattern(None, fd.read().rstrip())
@@ -159,9 +163,7 @@ def pick_doc(documents: Sequence[Document], *,
     header_filter = partial(format, header_format)
     match_filter = partial(format, match_format)
 
-    return pick(documents,
-                header_filter=header_filter,
-                match_filter=match_filter)
+    return pick(documents, header_filter=header_filter, match_filter=match_filter)
 
 
 def pick_subfolder_from_lib(libname: str) -> list[str]:
@@ -174,6 +176,7 @@ def pick_subfolder_from_lib(libname: str) -> list[str]:
     :returns: a subset of the subfolders in the library.
     """
     from papis.api import get_all_documents_in_lib
+
     documents = get_all_documents_in_lib(libname)
 
     # get all document directories
@@ -186,9 +189,11 @@ def pick_subfolder_from_lib(libname: str) -> list[str]:
     return pick(folders)
 
 
-def pick_library(libs: list[str] | None = None, *,
-                 header_format: AnyString | None = None,
-                 ) -> list[str]:
+def pick_library(
+    libs: list[str] | None = None,
+    *,
+    header_format: AnyString | None = None,
+) -> list[str]:
     """Pick a library from the current configuration.
 
     :arg libs: a list of libraries to pick from.
@@ -207,12 +212,15 @@ def pick_library(libs: list[str] | None = None, *,
         from papis.format import format
 
         library = papis.config.get_lib_from_name(lib)
-        return format(header_format, {
-            "name": library.name,
-            "dir": library.path,
-            "paths": [library.path],
-            }, doc_key="library", additional={"c": colorama})
+        return format(
+            header_format,
+            {
+                "name": library.name,
+                "dir": library.path,
+                "paths": [library.path],
+            },
+            doc_key="library",
+            additional={"c": colorama},
+        )
 
-    return pick(libs,
-                header_filter=header_filter,
-                match_filter=str)
+    return pick(libs, header_filter=header_filter, match_filter=str)

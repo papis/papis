@@ -32,8 +32,11 @@ def _delete_citations_key(citations: Citations) -> None:
 
 def get_metadata_citations(doc: DocumentLike) -> Citations:
     """Get the citations in the metadata that contain a DOI."""
-    return [cit for cit in doc.get("citations", [])
-            if isinstance(cit, dict) and "doi" in cit]
+    return [
+        cit
+        for cit in doc.get("citations", [])
+        if isinstance(cit, dict) and "doi" in cit
+    ]
 
 
 def fetch_citations(doc: Document) -> Citations:
@@ -60,11 +63,12 @@ def fetch_citations(doc: Document) -> Citations:
             if not metadata_citations:
                 raise ValueError(
                     f"Could not retrieve citations from the DOI '{doi}' "
-                    f"for document '{describe(doc)}'")
+                    f"for document '{describe(doc)}'"
+                )
         else:
             raise ValueError(
-                "Cannot find citations in a document without a DOI: "
-                f"'{describe(doc)}'")
+                f"Cannot find citations in a document without a DOI: '{describe(doc)}'"
+            )
 
     dois = [str(d.get("doi")).lower() for d in metadata_citations if "doi" in d]
     logger.info("Found %d citations with a DOI.", len(dois))
@@ -133,8 +137,7 @@ def update_citations_from_database(citations: Citations) -> Citations:
     :param citations: a list of existing citations to update.
     """
     new_citations: list[dict[str, Any]] = []
-    dois = [str(c.get("doi")).lower() for c in citations
-            if "doi" in c]
+    dois = [str(c.get("doi")).lower() for c in citations if "doi" in c]
 
     new_data_list = get_citations_from_database(dois)
     for data in new_data_list:
@@ -208,6 +211,7 @@ def get_citations(doc: Document) -> Citations:
             return []
 
         from papis.yaml import yaml_to_list
+
         return yaml_to_list(file_path)
 
     return []
@@ -249,6 +253,7 @@ def save_cited_by(doc: Document, citations: Citations) -> None:
         return
 
     from papis.yaml import list_to_path
+
     allow_unicode = papis.config.getboolean("info-allow-unicode")
     list_to_path(citations, file_path, allow_unicode=allow_unicode)
 
@@ -263,6 +268,7 @@ def _cites_me_p(doi_doc: tuple[str, Document]) -> Citation | None:
 
     if found:
         from papis.document import to_dict
+
         return to_dict(doc)
 
     return None
@@ -279,6 +285,7 @@ def fetch_cited_by_from_database(cit: Citation) -> Citations:
         return []
 
     from papis.database import get_database
+
     db = get_database()
     documents = db.get_all_documents()
 
@@ -287,8 +294,8 @@ def fetch_cited_by_from_database(cit: Citation) -> Citations:
     # NOTE: using parmap makes it around 2.5x faster with an ssd
     # in a 2k documents library
     result: list[Citation] = [
-        d for d in parmap(_cites_me_p, [(doi, x) for x in documents])
-        if d is not None]
+        d for d in parmap(_cites_me_p, [(doi, x) for x in documents]) if d is not None
+    ]
 
     _delete_citations_key(result)
     return result
@@ -315,6 +322,7 @@ def get_cited_by(doc: Document) -> Citations:
             return []
 
         from papis.yaml import yaml_to_list
+
         return yaml_to_list(file_path)
 
     return []

@@ -9,15 +9,9 @@ logger = papis.logging.get_logger(__name__)
 
 
 @as_explorer("arxiv")
-@click.option(
-    "-q", "--query",
-    default="")
-@click.option(
-    "-a", "--author",
-    default="")
-@click.option(
-    "-t", "--title",
-    default="")
+@click.option("-q", "--query", default="")
+@click.option("-a", "--author", default="")
+@click.option("-t", "--title", default="")
 @click.option("--abstract", default="")
 @click.option("--comment", default="")
 @click.option("--journal", default="")
@@ -26,18 +20,20 @@ logger = papis.logging.get_logger(__name__)
 @click.option("--id-list", default="")
 @click.option("--page", default=0, type=click.IntRange(0))
 @click.option("--max", "-m", "max_results", default=20, type=click.IntRange(1))
-def cli(ctx: click.Context,
-        query: str,
-        author: str,
-        title: str,
-        abstract: str,
-        comment: str,
-        journal: str,
-        report_number: str,
-        category: str,
-        id_list: str,
-        page: int,
-        max_results: int) -> None:
+def cli(
+    ctx: click.Context,
+    query: str,
+    author: str,
+    title: str,
+    abstract: str,
+    comment: str,
+    journal: str,
+    report_number: str,
+    category: str,
+    id_list: str,
+    page: int,
+    max_results: int,
+) -> None:
     """
     Look for documents on `arXiv.org <https://arxiv.org/>`__.
 
@@ -72,7 +68,8 @@ def cli(ctx: click.Context,
         category=category,
         id_list=id_list,
         page=page or 0,
-        max_results=max_results)
+        max_results=max_results,
+    )
     docs = [from_data(data=d) for d in data]
     ctx.obj["documents"] += docs
 

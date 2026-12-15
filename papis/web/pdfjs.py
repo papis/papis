@@ -8,8 +8,10 @@ import dominate.tags as t
 import papis.web.html as wh
 import papis.web.static
 
-PDFJS_URL = ("https://github.com/mozilla/pdf.js/releases/download/"
-             "v3.1.81/pdfjs-3.1.81-legacy-dist.zip")
+PDFJS_URL = (
+    "https://github.com/mozilla/pdf.js/releases/download/"
+    "v3.1.81/pdfjs-3.1.81-legacy-dist.zip"
+)
 VIEWER_PATH = "pdfjs/web/viewer.html"
 
 
@@ -19,24 +21,19 @@ def widget(unquoted_file_path: str) -> None:
     """
 
     file_path = urllib.parse.quote(unquoted_file_path, safe="")
-    viewer_path = (f"/static/{VIEWER_PATH}?file={file_path}")
+    viewer_path = f"/static/{VIEWER_PATH}?file={file_path}"
 
     with wh.flex("center"):
         with t.div(cls="btn-group", role="group"):
-            with t.a(href=viewer_path,
-                     cls="btn btn-outline-success",
-                     target="_blank"):
+            with t.a(href=viewer_path, cls="btn btn-outline-success", target="_blank"):
                 wh.icon_span("square-arrow-up-right", "Open in new window")
-            with t.a(href=unquoted_file_path,
-                     cls="btn btn-outline-success",
-                     target="_blank"):
+            with t.a(
+                href=unquoted_file_path, cls="btn btn-outline-success", target="_blank"
+            ):
                 wh.icon_span("download", "Download")
 
     if detect_pdfjs():
-        t.iframe(src=viewer_path,
-                 style="resize: vertical",
-                 width="100%",
-                 height="800")
+        t.iframe(src=viewer_path, style="resize: vertical", width="100%", height="800")
     else:
         t.pre(error_message(), cls="alert alert-warning")
 

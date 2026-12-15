@@ -8,11 +8,12 @@ from papis.downloaders import Downloader
 tf_to_bibtex_converter = {
     # FIXME: what other types are there?
     "research-article": "article",
-}   # Dict[str, str]
+}  # Dict[str, str]
 
 
 def _parse_year(date: str) -> int | None:
     from datetime import datetime
+
     try:
         return datetime.strptime(date, "%d %b %Y").year
     except ValueError:
@@ -21,6 +22,7 @@ def _parse_year(date: str) -> int | None:
 
 def _parse_month(date: str) -> int | None:
     from datetime import datetime
+
     try:
         return datetime.strptime(date, "%d %b %Y").month
     except ValueError:
@@ -32,48 +34,57 @@ class TaylorFrancisDownloader(Downloader):
 
     BASE_URL: ClassVar[str] = "https://www.tandfonline.com/doi/full"
 
-    DOCUMENT_URL: ClassVar[str] = (
-        "https://www.tandfonline.com/doi/pdf/{doi}"
-        )
+    DOCUMENT_URL: ClassVar[str] = "https://www.tandfonline.com/doi/pdf/{doi}"
 
     BIBTEX_URL: ClassVar[str] = (
         "https://www.tandfonline.com/action/downloadCitation"
         "?format=bibtex&cookieSet=1&doi={doi}"
-        )
+    )
 
     def __init__(self, url: str) -> None:
         super().__init__(
-            url, name="tandfonline",
+            url,
+            name="tandfonline",
             expected_document_extension="pdf",
             priority=10,
-            )
+        )
 
     @classmethod
     def match(cls, url: str) -> Downloader | None:
-        return (TaylorFrancisDownloader(url)
-                if re.match(r".*tandfonline.com.*", url) else None)
+        return (
+            TaylorFrancisDownloader(url)
+            if re.match(r".*tandfonline.com.*", url)
+            else None
+        )
 
     def get_data(self) -> dict[str, Any]:
         from papis.downloaders.base import parse_meta_headers
+
         soup = self._get_soup()
         data = parse_meta_headers(soup)
 
         from papis.document import KeyConversionPair, keyconversion_to_data
+
         article_key_conversion = [
-            KeyConversionPair("type", [
-                {"key": None, "action": lambda x: tf_to_bibtex_converter.get(x, x)}
-            ]),
-            KeyConversionPair("date", [
-                {"key": "year", "action": _parse_year},
-                {"key": "month", "action": _parse_month},
-            ])
+            KeyConversionPair(
+                "type",
+                [{"key": None, "action": lambda x: tf_to_bibtex_converter.get(x, x)}],
+            ),
+            KeyConversionPair(
+                "date",
+                [
+                    {"key": "year", "action": _parse_year},
+                    {"key": "month", "action": _parse_month},
+                ],
+            ),
         ]
 
         data = keyconversion_to_data(
-            article_key_conversion, data, keep_unknown_keys=True)
+            article_key_conversion, data, keep_unknown_keys=True
+        )
 
         if "doi" not in data and "doi" in self.uri:
-            data["doi"] = self.uri[len(self.BASE_URL) + 1:]
+            data["doi"] = self.uri[len(self.BASE_URL) + 1 :]
 
         return data
 

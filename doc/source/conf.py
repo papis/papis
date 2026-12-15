@@ -74,7 +74,7 @@ nitpick_ignore_regex = [
     # NOTE: docutils does not seem to have Sphinx docs to link to
     ["py:class", ".*(Element|TextElement)"],
     # NOTE: this is a private pytest class that does not seem to be documented
-    ["py:class", ".*SubRequest"]
+    ["py:class", ".*SubRequest"],
 ]
 
 linkcheck_ignore = [
@@ -242,10 +242,8 @@ htmlhelp_basename = "papisdoc"
 latex_elements = {
     # The paper size ('letterpaper' or 'a4paper').
     # 'papersize': 'letterpaper',
-
     # The font size ('10pt', '11pt' or '12pt').
     # 'pointsize': '10pt',
-
     # Additional stuff for the LaTeX preamble.
     # 'preamble': '',
 }
@@ -254,8 +252,13 @@ latex_elements = {
 # (source start file, target name, title,
 #  author, documentclass [howto, manual, or own class]).
 latex_documents = [
-    ("index", f"{project}.tex", f"{project.capitalize()} Documentation",
-     papis.__author__, "manual"),
+    (
+        "index",
+        f"{project}.tex",
+        f"{project.capitalize()} Documentation",
+        papis.__author__,
+        "manual",
+    ),
 ]
 
 # The name of an image file (relative to this directory) to place at the top of
@@ -283,14 +286,28 @@ latex_documents = [
 # One entry per manual page. List of tuples
 # (source start file, name, description, authors, manual section).
 man_pages = [
-    ("configuration", "papis-config-settings", "Papis configuration",
-     [papis.__author__], 1),
-    ("library_structure", "papis-library-structure", "Papis library structure",
-     [papis.__author__], 1),
-    ("info_file", "papis-info-file", "Papis info.yaml file",
-     [papis.__author__], 1),
-    ("database_structure", "papis-database-structure", "Papis database structure",
-     [papis.__author__], 1),
+    (
+        "configuration",
+        "papis-config-settings",
+        "Papis configuration",
+        [papis.__author__],
+        1,
+    ),
+    (
+        "library_structure",
+        "papis-library-structure",
+        "Papis library structure",
+        [papis.__author__],
+        1,
+    ),
+    ("info_file", "papis-info-file", "Papis info.yaml file", [papis.__author__], 1),
+    (
+        "database_structure",
+        "papis-database-structure",
+        "Papis database structure",
+        [papis.__author__],
+        1,
+    ),
 ]
 
 for entry in os.scandir("commands"):
@@ -301,7 +318,7 @@ for entry in os.scandir("commands"):
         f"{name} command",
         [papis.__author__],
         1,
-        ))
+    ))
 
 # If true, show URL addresses after external links.
 # man_show_urls = False
@@ -312,9 +329,15 @@ for entry in os.scandir("commands"):
 # (source start file, target name, title, author,
 #  dir menu entry, description, category)
 texinfo_documents = [
-    ("index", project.capitalize(), f"{project.capitalize()} Documentation",
-     papis.__author__, project, "One line description of project.",
-     "Miscellaneous"),
+    (
+        "index",
+        project.capitalize(),
+        f"{project.capitalize()} Documentation",
+        papis.__author__,
+        project,
+        "One line description of project.",
+        "Miscellaneous",
+    ),
 ]
 
 # Documents to append as an appendix to all manuals.

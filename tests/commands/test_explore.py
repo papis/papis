@@ -11,29 +11,27 @@ from papis.testing import PapisRunner, TemporaryLibrary
 
 def test_explore_cli(tmp_library: TemporaryLibrary) -> None:
     from papis.commands.explore import cli
+
     cli_runner = PapisRunner()
 
-    result = cli_runner.invoke(
-        cli,
-        ["cmd", "ls"])
+    result = cli_runner.invoke(cli, ["cmd", "ls"])
     assert result.exit_code == 0
 
-    result = cli_runner.invoke(
-        cli,
-        ["lib", "krishnamurti"])
+    result = cli_runner.invoke(cli, ["lib", "krishnamurti"])
     assert result.exit_code == 0
 
 
 def test_explore_bibtex_cli(tmp_library: TemporaryLibrary) -> None:
     from papis.commands.explore import cli
+
     cli_runner = PapisRunner()
 
     with tempfile.NamedTemporaryFile(delete=False, dir=tmp_library.tmpdir) as f:
         path = f.name
 
     result = cli_runner.invoke(
-        cli,
-        ["lib", "krishnamurti", "export", "--format", "bibtex", "--out", path])
+        cli, ["lib", "krishnamurti", "export", "--format", "bibtex", "--out", path]
+    )
     assert result.exit_code == 0
 
     with open(path, encoding="utf-8") as fd:
@@ -50,14 +48,15 @@ def test_explore_bibtex_cli(tmp_library: TemporaryLibrary) -> None:
 
 def test_explore_yaml_cli(tmp_library: TemporaryLibrary) -> None:
     from papis.commands.explore import cli
+
     cli_runner = PapisRunner()
 
     with tempfile.NamedTemporaryFile(delete=False, dir=tmp_library.tmpdir) as f:
         path = f.name
 
     result = cli_runner.invoke(
-        cli,
-        ["lib", "popper", "export", "--format", "yaml", "--out", path])
+        cli, ["lib", "popper", "export", "--format", "yaml", "--out", path]
+    )
     assert result.exit_code == 0
 
     with open(path, encoding="utf-8") as fd:
@@ -70,20 +69,21 @@ def test_explore_yaml_cli(tmp_library: TemporaryLibrary) -> None:
         r"papis_id: .*\n"
         r"title: The open society\n"
         r"volume: I\n",
-        exported_yaml
+        exported_yaml,
     )
 
 
 def test_explore_citations_and_json_cli(tmp_library: TemporaryLibrary) -> None:
     from papis.commands.explore import cli
+
     cli_runner = PapisRunner()
 
     with tempfile.NamedTemporaryFile(delete=False, dir=tmp_library.tmpdir) as f:
         path = f.name
 
     result = cli_runner.invoke(
-        cli,
-        ["citations", "krishnamurti", "export", "--format", "json", "--out", path])
+        cli, ["citations", "krishnamurti", "export", "--format", "json", "--out", path]
+    )
     assert result.exit_code == 0
 
     with open(path, encoding="utf-8") as fd:
@@ -94,14 +94,13 @@ def test_explore_citations_and_json_cli(tmp_library: TemporaryLibrary) -> None:
 
 def test_explore_cmd_batch(tmp_library: TemporaryLibrary) -> None:
     from papis.commands.explore import cli
+
     cli_runner = PapisRunner()
 
     result = cli_runner.invoke(
-        cli,
-        ["lib", "krishnamurti", "cmd", "--batch", "sh -c 'exit 1'"])
+        cli, ["lib", "krishnamurti", "cmd", "--batch", "sh -c 'exit 1'"]
+    )
     assert result.exit_code == 0
 
     with pytest.raises(subprocess.CalledProcessError):
-        cli_runner.invoke(
-            cli,
-            ["lib", "krishnamurti", "cmd", "sh -c 'exit 1'"])
+        cli_runner.invoke(cli, ["lib", "krishnamurti", "cmd", "sh -c 'exit 1'"])

@@ -19,8 +19,7 @@ if TYPE_CHECKING:
 logger = papis.logging.get_logger(__name__)
 
 
-def filter_documents(documents: list[Document],
-                     search: str = "") -> list[Document]:
+def filter_documents(documents: list[Document], search: str = "") -> list[Document]:
     """Filter documents based on the *search* string.
 
     :param search: a search string that will be parsed by
@@ -68,10 +67,11 @@ def filter_documents(documents: list[Document],
     "Papis 0.17. This function is no longer used by `papis.docmatcher`."
 )
 def match_document(
-        document: Document,
-        search: re.Pattern[str],
-        match_format: AnyString | None = None,
-        doc_key: str | None = None) -> re.Match[str] | None:
+    document: Document,
+    search: re.Pattern[str],
+    match_format: AnyString | None = None,
+    doc_key: str | None = None,
+) -> re.Match[str] | None:
     if doc_key is not None:
         match_string = str(document[doc_key])
     else:
@@ -129,6 +129,7 @@ class PickleDatabase(Database):
             raise ValueError(f"Document folder '{folder}' does not exist")
 
         from papis.document import describe
+
         logger.debug("Adding document: '%s'.", describe(document))
         docs = self._get_documents()
 
@@ -142,12 +143,14 @@ class PickleDatabase(Database):
             return
 
         from papis.document import describe
+
         logger.debug("Updating document: '%s'.", describe(document))
 
         docs = self._get_documents()
         result = self._locate_document(document)
         if not result:
             from papis.exceptions import DocumentFolderNotFound
+
             raise DocumentFolderNotFound(describe(document))
 
         index, _ = result[0]
@@ -159,12 +162,14 @@ class PickleDatabase(Database):
             return
 
         from papis.document import describe
+
         logger.debug("Deleting document: '%s'.", describe(document))
 
         docs = self._get_documents()
         result = self._locate_document(document)
         if not result:
             from papis.exceptions import DocumentFolderNotFound
+
             raise DocumentFolderNotFound(describe(document))
 
         index, _ = result[0]
@@ -196,6 +201,7 @@ class PickleDatabase(Database):
             logger.debug("Getting documents from cache at '%s'.", cache_path)
 
             import pickle
+
             with open(cache_path, "rb") as fd:
                 self.documents = pickle.load(fd)
         elif self.lib.path:
@@ -206,6 +212,7 @@ class PickleDatabase(Database):
             self.documents = folders_to_documents(folders)
 
             from papis.id import ID_KEY_NAME
+
             logger.debug("Computing '%s' for each document.", ID_KEY_NAME)
 
             for doc in self.documents:
@@ -224,6 +231,7 @@ class PickleDatabase(Database):
         logger.debug("Saving %d documents.", len(docs))
 
         import pickle
+
         path = self._get_cache_file_path()
         with open(path, "wb+") as fd:
             pickle.dump(docs, fd)
@@ -231,15 +239,14 @@ class PickleDatabase(Database):
     def _get_cache_file_path(self) -> str:
         return get_cache_file_path(self.lib.path)
 
-    def _locate_document(self,
-                         document: Document
-                         ) -> list[tuple[int, Document]]:
+    def _locate_document(self, document: Document) -> list[tuple[int, Document]]:
         from papis.id import ID_KEY_NAME
 
         # FIXME: Why are we iterating twice over the documents here?
         # first try to match by ID
         result = [
-            (i, doc) for i, doc in enumerate(self._get_documents())
+            (i, doc)
+            for i, doc in enumerate(self._get_documents())
             if doc[ID_KEY_NAME] == document[ID_KEY_NAME]
         ]
         if result:
@@ -247,7 +254,8 @@ class PickleDatabase(Database):
 
         # if no documents match, try matching by main folder
         result = [
-            (i, doc) for i, doc in enumerate(self._get_documents())
+            (i, doc)
+            for i, doc in enumerate(self._get_documents())
             if doc.get_main_folder() == document.get_main_folder()
         ]
         if result:
@@ -255,6 +263,8 @@ class PickleDatabase(Database):
 
         # otherwise, we error
         from papis.document import describe
+
         raise ValueError(
             f"Document could not be found in the library '{self.lib.name}': "
-            f"'{describe(document)}'")
+            f"'{describe(document)}'"
+        )

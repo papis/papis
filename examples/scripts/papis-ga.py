@@ -13,6 +13,7 @@ A simple usage of this command is::
 
     papis ga -a Einstein
 """
+
 from __future__ import annotations
 
 import os
@@ -35,6 +36,7 @@ def add(doc: Document) -> None:
     logger.info("Running command: '%s'", " ".join(cmd))
 
     import subprocess
+
     subprocess.call(cmd)
 
 
@@ -61,10 +63,15 @@ if __name__ == "__main__":
     parser.add_argument(
         "query",
         default=papis.config.getstring("default-query-string"),
-        help="A query to run over the documents")
+        help="A query to run over the documents",
+    )
     parser.add_argument(
-        "-a", "--all", dest="all_", action="store_true",
-        help="Apply command to all documents returned by the query")
+        "-a",
+        "--all",
+        dest="all_",
+        action="store_true",
+        help="Apply command to all documents returned by the query",
+    )
     args = parser.parse_args()
 
     raise SystemExit(run(args.query, all_=args.all_))

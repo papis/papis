@@ -19,32 +19,38 @@ def widget(doc: Document, libname: str) -> None:
     yaml_content = ""
     editor_name = "yaml_editor"
     onsubmit_name = "update_info_text_form"
-    onsubmit_body = papis.web.ace.make_onsubmit_function(onsubmit_name,
-                                                         editor_name,
-                                                         yaml_input_id)
+    onsubmit_body = papis.web.ace.make_onsubmit_function(
+        onsubmit_name, editor_name, yaml_input_id
+    )
 
     with open(doc.get_info_file(), encoding="utf-8") as f:
         yaml_content = f.read()
 
     with wh.flex("center"):
-        with t.form(method="POST",
-                    onsubmit=f"{onsubmit_name}()",
-                    cls="p-3",
-                    action=wp.update_info(libname, doc)):
-            t.textarea(type="text",
-                       id=yaml_input_id,
-                       style="display: none;",
-                       name="value",
-                       value=yaml_content)
+        with t.form(
+            method="POST",
+            onsubmit=f"{onsubmit_name}()",
+            cls="p-3",
+            action=wp.update_info(libname, doc),
+        ):
+            t.textarea(
+                type="text",
+                id=yaml_input_id,
+                style="display: none;",
+                name="value",
+                value=yaml_content,
+            )
             with t.button(cls="btn btn-success", type="submit"):
                 wh.icon_span("check", "overwrite info.yaml")
 
-    t.p(yaml_content,
+    t.p(
+        yaml_content,
         id=yaml_id,
         width="100%",
         height=100,
         style="min-height: 500px",
-        cls="form-control")
+        cls="form-control",
+    )
 
     script = f"""
     let {editor_name} = ace.edit("{yaml_id}");
@@ -52,6 +58,4 @@ def widget(doc: Document, libname: str) -> None:
     {onsubmit_body}
     """
 
-    t.script(tu.raw(script),
-             charset="utf-8",
-             type="text/javascript")
+    t.script(tu.raw(script), charset="utf-8", type="text/javascript")

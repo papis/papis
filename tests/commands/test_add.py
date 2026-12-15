@@ -17,13 +17,9 @@ def make_document(name: str, dir: str, nfiles: int = 0) -> Document:
         os.makedirs(folder)
 
     from papis.testing import create_random_file
+
     files = [os.path.basename(create_random_file(dir=folder)) for _ in range(nfiles)]
-    data = {
-        "author": "Plato",
-        "title": "Republic",
-        "year": 375,
-        "files": files
-    }
+    data = {"author": "Plato", "title": "Republic", "year": 375, "files": files}
 
     from papis.id import ID_KEY_NAME, compute_an_id
 
@@ -35,17 +31,15 @@ def make_document(name: str, dir: str, nfiles: int = 0) -> Document:
 
 
 @pytest.mark.skipif(
-    not shutil.which("git"),
-    reason="Test requires 'git' executable to be in the PATH")
+    not shutil.which("git"), reason="Test requires 'git' executable to be in the PATH"
+)
 @pytest.mark.library_setup(use_git=True)
 def test_add_run(tmp_library: TemporaryLibrary, nfiles: int = 5) -> None:
     from papis.commands.add import run
 
     # add non-existent file
     with pytest.raises(OSError, match=r"exist.pdf"):
-        run(
-            ["/path/does/not/exist.pdf"],
-            data={"author": "Bohm", "title": "My effect"})
+        run(["/path/does/not/exist.pdf"], data={"author": "Bohm", "title": "My effect"})
 
     # add no files
     run([], data={"author": "Evangelista", "title": "MRCI"})
@@ -53,7 +47,7 @@ def test_add_run(tmp_library: TemporaryLibrary, nfiles: int = 5) -> None:
     from papis.database import get_database
 
     db = get_database()
-    doc, = db.query_dict({"author": "Evangelista"})
+    (doc,) = db.query_dict({"author": "Evangelista"})
     assert len(doc.get_files()) == 0
 
     # add many files
@@ -68,13 +62,13 @@ def test_add_run(tmp_library: TemporaryLibrary, nfiles: int = 5) -> None:
         "type": "article",
         "doi": "10.1002/qua.22384",
         "year": "2009",
-        "ref": "2FJT2E3A"
+        "ref": "2FJT2E3A",
     }
     paths = [tmp_library.create_random_file() for _ in range(nfiles)]
 
     run(paths, data=data, git=True)
 
-    doc, = db.query_dict({"author": "Kutzelnigg"})
+    (doc,) = db.query_dict({"author": "Kutzelnigg"})
     assert len(doc.get_files()) == nfiles
 
 
@@ -92,7 +86,7 @@ def test_add_auto_doctor_run(tmp_library: TemporaryLibrary) -> None:
         "type": "article",
         "doi": "10.1002/qua.22384",
         "year": "2009",
-        "ref": "#{2FJT2E3A}"
+        "ref": "#{2FJT2E3A}",
     }
     paths: list[str] = []
 
@@ -104,8 +98,9 @@ def test_add_auto_doctor_run(tmp_library: TemporaryLibrary) -> None:
 
     # check that all the broken fields are fixed
     from papis.database import get_database
+
     db = get_database()
-    doc, = db.query_dict({"author": "Kutzelnigg"})
+    (doc,) = db.query_dict({"author": "Kutzelnigg"})
 
     assert doc["author_list"] == [{"given": "Werner", "family": "Kutzelnigg"}]
     assert isinstance(doc["year"], int) and doc["year"] == 2009
@@ -114,19 +109,27 @@ def test_add_auto_doctor_run(tmp_library: TemporaryLibrary) -> None:
 
 def test_add_set_cli(tmp_library: TemporaryLibrary) -> None:
     from papis.commands.add import cli
+
     cli_runner = PapisRunner()
 
     result = cli_runner.invoke(
         cli,
-        ["--set", "author", "Bertrand Russell",
-         "--set", "title", "Principia",
-         "--batch"])
+        [
+            "--set",
+            "author",
+            "Bertrand Russell",
+            "--set",
+            "title",
+            "Principia",
+            "--batch",
+        ],
+    )
     assert result.exit_code == 0
 
     from papis.database import get_database
 
     db = get_database()
-    doc, = db.query_dict({"author": "Bertrand Russell"})
+    (doc,) = db.query_dict({"author": "Bertrand Russell"})
     assert doc["title"] == "Principia"
     assert not doc.get_files()
 
@@ -134,22 +137,30 @@ def test_add_set_cli(tmp_library: TemporaryLibrary) -> None:
 @pytest.mark.xfail(sys.platform == "win32", reason="Developer mode not enabled")
 def test_add_link_cli(tmp_library: TemporaryLibrary) -> None:
     from papis.commands.add import cli
+
     cli_runner = PapisRunner()
 
     filename = tmp_library.create_random_file()
     result = cli_runner.invoke(
         cli,
-        ["--set", "author", "Plato",
-         "--set", "title", "Republic",
-         "--batch",
-         "--link",
-         filename])
+        [
+            "--set",
+            "author",
+            "Plato",
+            "--set",
+            "title",
+            "Republic",
+            "--batch",
+            "--link",
+            filename,
+        ],
+    )
     assert result.exit_code == 0
 
     from papis.database import get_database
 
     db = get_database()
-    doc, = db.query_dict({"author": "Plato"})
+    (doc,) = db.query_dict({"author": "Plato"})
 
     files = doc.get_files()
     assert len(files) == 1
@@ -158,24 +169,34 @@ def test_add_link_cli(tmp_library: TemporaryLibrary) -> None:
 
 def test_add_folder_name_cli(tmp_library: TemporaryLibrary) -> None:
     from papis.commands.add import cli
+
     cli_runner = PapisRunner()
 
     filename = tmp_library.create_random_file()
     _, ext = os.path.splitext(filename)
     result = cli_runner.invoke(
         cli,
-        ["--set", "author", "Aristotle",
-         "--set", "title", "The apology of Socrates",
-         "--batch",
-         "--folder-name", "test-the-apology",
-         "--file-name", f"test-the-apology{ext}",
-         filename])
+        [
+            "--set",
+            "author",
+            "Aristotle",
+            "--set",
+            "title",
+            "The apology of Socrates",
+            "--batch",
+            "--folder-name",
+            "test-the-apology",
+            "--file-name",
+            f"test-the-apology{ext}",
+            filename,
+        ],
+    )
     assert result.exit_code == 0
 
     from papis.database import get_database
 
     db = get_database()
-    doc, = db.query_dict({"author": "Aristotle"})
+    (doc,) = db.query_dict({"author": "Aristotle"})
 
     folder = doc.get_main_folder()
     assert folder is not None
@@ -186,9 +207,11 @@ def test_add_folder_name_cli(tmp_library: TemporaryLibrary) -> None:
     assert os.path.basename(files[0]) == f"test-the-apology{ext}"
 
 
-def test_add_from_folder_cli(tmp_library: TemporaryLibrary,
-                             monkeypatch: pytest.MonkeyPatch) -> None:
+def test_add_from_folder_cli(
+    tmp_library: TemporaryLibrary, monkeypatch: pytest.MonkeyPatch
+) -> None:
     from papis.commands.add import cli
+
     cli_runner = PapisRunner()
 
     doc = make_document("test-add-from-folder", tmp_library.tmpdir, nfiles=1)
@@ -199,33 +222,38 @@ def test_add_from_folder_cli(tmp_library: TemporaryLibrary,
     import papis.utils
 
     with monkeypatch.context() as m:
-        m.setattr(papis.utils, "update_doc_from_data_interactively",
-                  lambda doc, d, name: doc.update(d))
+        m.setattr(
+            papis.utils,
+            "update_doc_from_data_interactively",
+            lambda doc, d, name: doc.update(d),
+        )
         m.setattr(papis.utils, "open_file", lambda x: None)
         m.setattr(papis.tui.utils, "confirm", lambda *args: True)
 
-        result = cli_runner.invoke(
-            cli,
-            ["--from", "folder", folder])
+        result = cli_runner.invoke(cli, ["--from", "folder", folder])
         assert result.exit_code == 0
 
     from papis.database import get_database
+
     db = get_database()
 
     from papis.database.cache import PickleDatabase
+
     if not isinstance(db, PickleDatabase):
         return
 
     db.documents = None
-    doc, = db.query_dict({"author": "Plato"})
+    (doc,) = db.query_dict({"author": "Plato"})
 
     assert doc["title"] == "Republic"
     assert len(doc.get_files()) == 1
 
 
-def test_add_bibtex_cli(tmp_library: TemporaryLibrary,
-                        monkeypatch: pytest.MonkeyPatch) -> None:
+def test_add_bibtex_cli(
+    tmp_library: TemporaryLibrary, monkeypatch: pytest.MonkeyPatch
+) -> None:
     from papis.commands.add import cli
+
     cli_runner = PapisRunner()
 
     bibtex_string = (
@@ -250,61 +278,69 @@ def test_add_bibtex_cli(tmp_library: TemporaryLibrary,
     import papis.utils
 
     with monkeypatch.context() as m:
-        m.setattr(papis.utils, "update_doc_from_data_interactively",
-                  lambda doc, d, name: doc.update(d))
+        m.setattr(
+            papis.utils,
+            "update_doc_from_data_interactively",
+            lambda doc, d, name: doc.update(d),
+        )
         m.setattr(papis.utils, "open_file", lambda x: None)
         m.setattr(papis.tui.utils, "confirm", lambda *args: True)
 
         filename = tmp_library.create_random_file()
-        result = cli_runner.invoke(
-            cli,
-            ["--from", "bibtex", bibfile, filename])
+        result = cli_runner.invoke(cli, ["--from", "bibtex", bibfile, filename])
         assert result.exit_code == 0
 
     db = papis.database.get()
-    doc, = db.query_dict({"author": "einstein", "title": "Elektrodynamik bewegter"})
+    (doc,) = db.query_dict({"author": "einstein", "title": "Elektrodynamik bewegter"})
 
     assert doc["doi"] == "10.1002/andp.19053221004"
     assert len(doc.get_files()) == 1
 
 
-def test_add_yaml_cli(tmp_library: TemporaryLibrary,
-                      monkeypatch: pytest.MonkeyPatch) -> None:
+def test_add_yaml_cli(
+    tmp_library: TemporaryLibrary, monkeypatch: pytest.MonkeyPatch
+) -> None:
     from papis.commands.add import cli
     from papis.yaml import data_to_yaml
 
     cli_runner = PapisRunner()
 
     yamlfile = os.path.join(tmp_library.tmpdir, "test-add.yaml")
-    data_to_yaml(yamlfile, {
-        "author": "Tolkien",
-        "title": "The lord of the rings",
-        })
+    data_to_yaml(
+        yamlfile,
+        {
+            "author": "Tolkien",
+            "title": "The lord of the rings",
+        },
+    )
 
     import papis.tui.utils
     import papis.utils
 
     with monkeypatch.context() as m:
-        m.setattr(papis.utils, "update_doc_from_data_interactively",
-                  lambda doc, d, name: doc.update(d))
+        m.setattr(
+            papis.utils,
+            "update_doc_from_data_interactively",
+            lambda doc, d, name: doc.update(d),
+        )
         m.setattr(papis.utils, "open_file", lambda x: None)
         m.setattr(papis.tui.utils, "confirm", lambda *args: True)
 
         filename = tmp_library.create_random_file()
-        result = cli_runner.invoke(
-            cli,
-            ["--from", "yaml", yamlfile, filename])
+        result = cli_runner.invoke(cli, ["--from", "yaml", yamlfile, filename])
         assert result.exit_code == 0
 
     db = papis.database.get()
-    doc, = db.query_dict({"author": "Tolkien"})
+    (doc,) = db.query_dict({"author": "Tolkien"})
 
     assert len(doc.get_files()) == 1
 
 
-def test_add_lib_cli(tmp_library: TemporaryLibrary,
-                     monkeypatch: pytest.MonkeyPatch) -> None:
+def test_add_lib_cli(
+    tmp_library: TemporaryLibrary, monkeypatch: pytest.MonkeyPatch
+) -> None:
     from papis.commands.add import cli
+
     cli_runner = PapisRunner()
 
     doc = make_document("test-add-from-folder", tmp_library.tmpdir)
@@ -315,48 +351,61 @@ def test_add_lib_cli(tmp_library: TemporaryLibrary,
     import papis.utils
 
     with monkeypatch.context() as m:
-        m.setattr(papis.utils, "update_doc_from_data_interactively",
-                  lambda doc, d, name: doc.update(d))
+        m.setattr(
+            papis.utils,
+            "update_doc_from_data_interactively",
+            lambda doc, d, name: doc.update(d),
+        )
         m.setattr(papis.tui.utils, "text_area", lambda *args, **kwargs: None)
         m.setattr(papis.utils, "open_file", lambda x: None)
         m.setattr(papis.tui.utils, "confirm", lambda *args: True)
 
         result = cli_runner.invoke(
-            cli,
-            ["--from", "lib", folder, "--open", "--confirm"])
+            cli, ["--from", "lib", folder, "--open", "--confirm"]
+        )
         assert result.exit_code == 0
 
 
 def test_add_set_invalid_format_cli(tmp_library: TemporaryLibrary) -> None:
     from papis.commands.add import cli
+
     cli_runner = PapisRunner()
 
     import papis.config
 
-    papis.config.set("add-file-name",
-                     "{doc[author_list][0][family]} - {doc[year]} - {doc[title]}")
+    papis.config.set(
+        "add-file-name", "{doc[author_list][0][family]} - {doc[year]} - {doc[title]}"
+    )
 
     result = cli_runner.invoke(
         cli,
-        ["--set", "author", "Bertrand Russell",
-         "--set", "title", "Principia",
-         "--batch"])
+        [
+            "--set",
+            "author",
+            "Bertrand Russell",
+            "--set",
+            "title",
+            "Principia",
+            "--batch",
+        ],
+    )
     assert result.exit_code == 0
 
     import papis.database
 
     db = papis.database.get()
-    doc, = db.query_dict({"author": "Bertrand Russell"})
+    (doc,) = db.query_dict({"author": "Bertrand Russell"})
     assert doc["title"] == "Principia"
     assert not doc.get_files()
 
 
 @pytest.mark.skipif(
     not shutil.which("false"),
-    reason="Test requires 'false' executable to be in the PATH")
+    reason="Test requires 'false' executable to be in the PATH",
+)
 def test_add_edit_failure(
-        tmp_library: TemporaryLibrary,
-        monkeypatch: pytest.MonkeyPatch) -> None:
+    tmp_library: TemporaryLibrary, monkeypatch: pytest.MonkeyPatch
+) -> None:
     import tempfile
 
     import papis.config
@@ -375,11 +424,14 @@ def test_add_edit_failure(
     monkeypatch.setattr(tempfile, "mkdtemp", record_mkdtemp)
 
     from papis.testing import create_random_file
+
     filename = create_random_file(dir=tmp_library.tmpdir)
 
-    run([filename],
+    run(
+        [filename],
         data={"author": "Whitehead", "title": "Process and Reality"},
-        edit=True)
+        edit=True,
+    )
 
     import papis.database
 
@@ -393,22 +445,31 @@ def test_add_edit_failure(
 
 def test_add_nested_folder_name_cli(tmp_library: TemporaryLibrary) -> None:
     from papis.commands.add import cli
+
     cli_runner = PapisRunner()
 
     filename = tmp_library.create_random_file()
     result = cli_runner.invoke(
         cli,
-        ["--set", "author", "Euclid",
-         "--set", "title", "Elements",
-         "--batch",
-         "--folder-name", "math/ancient/elements",
-         filename])
+        [
+            "--set",
+            "author",
+            "Euclid",
+            "--set",
+            "title",
+            "Elements",
+            "--batch",
+            "--folder-name",
+            "math/ancient/elements",
+            filename,
+        ],
+    )
     assert result.exit_code == 0
 
     from papis.database import get_database
 
     db = get_database()
-    doc, = db.query_dict({"author": "Euclid"})
+    (doc,) = db.query_dict({"author": "Euclid"})
     folder = doc.get_main_folder()
     assert folder is not None
     assert os.path.exists(folder)
@@ -417,22 +478,31 @@ def test_add_nested_folder_name_cli(tmp_library: TemporaryLibrary) -> None:
 
 def test_add_subfolder_cli(tmp_library: TemporaryLibrary) -> None:
     from papis.commands.add import cli
+
     cli_runner = PapisRunner()
 
     filename = tmp_library.create_random_file()
     result = cli_runner.invoke(
         cli,
-        ["--set", "author", "Archimedes",
-         "--set", "title", "On the Sphere and Cylinder",
-         "--batch",
-         "--subfolder", "greek/math",
-         filename])
+        [
+            "--set",
+            "author",
+            "Archimedes",
+            "--set",
+            "title",
+            "On the Sphere and Cylinder",
+            "--batch",
+            "--subfolder",
+            "greek/math",
+            filename,
+        ],
+    )
     assert result.exit_code == 0
 
     from papis.database import get_database
 
     db = get_database()
-    doc, = db.query_dict({"author": "Archimedes"})
+    (doc,) = db.query_dict({"author": "Archimedes"})
     folder = doc.get_main_folder()
     assert folder is not None
     assert os.path.exists(folder)
@@ -444,10 +514,12 @@ def test_add_subfolder_outside_base(tmp_library: TemporaryLibrary) -> None:
 
     filename = tmp_library.create_random_file()
     with pytest.raises(ValueError, match="outside of directory"):
-        run([filename],
+        run(
+            [filename],
             data={"author": "Test", "title": "Escape"},
             subfolder="../../outside",
-            batch=True)
+            batch=True,
+        )
 
 
 def test_add_run_missing_library(tmp_config: TemporaryConfiguration) -> None:
@@ -456,10 +528,12 @@ def test_add_run_missing_library(tmp_config: TemporaryConfiguration) -> None:
 
     # Custom base path that does not exist
     with pytest.raises(NotADirectoryError, match="base path does not exist"):
-        run([],
+        run(
+            [],
             data={"author": "Test", "title": "No Base"},
             base_path=os.path.join(tmp_config.tmpdir, "nonexistent"),
-            batch=True)
+            batch=True,
+        )
 
     # Configured library path that does not exist
     lib_name = papis.config.get_lib_name()
@@ -470,14 +544,13 @@ def test_add_run_missing_library(tmp_config: TemporaryConfiguration) -> None:
     with pytest.raises(
         NotADirectoryError, match=r"library '.*' directory does not exist"
     ):
-        run([],
-            data={"author": "Test", "title": "No Lib"},
-            batch=True)
+        run([], data={"author": "Test", "title": "No Lib"}, batch=True)
 
 
 def test_add_cli_missing_library_batch(tmp_config: TemporaryConfiguration) -> None:
     import papis.config
     from papis.commands.add import cli
+
     cli_runner = PapisRunner()
 
     lib_name = papis.config.get_lib_name()
@@ -488,21 +561,20 @@ def test_add_cli_missing_library_batch(tmp_config: TemporaryConfiguration) -> No
     assert not os.path.exists(nonexistent_lib)
 
     result = cli_runner.invoke(
-        cli,
-        ["--set", "author", "Newton",
-         "--set", "title", "Principia",
-         "--batch"])
+        cli, ["--set", "author", "Newton", "--set", "title", "Principia", "--batch"]
+    )
     assert result.exit_code == 0
     assert os.path.exists(nonexistent_lib)
 
 
 def test_add_cli_missing_library_interactive(
-        tmp_config: TemporaryConfiguration,
-        monkeypatch: pytest.MonkeyPatch) -> None:
+    tmp_config: TemporaryConfiguration, monkeypatch: pytest.MonkeyPatch
+) -> None:
     import papis.config
     import papis.tui.utils
     import papis.utils
     from papis.commands.add import cli
+
     cli_runner = PapisRunner()
 
     lib_name = papis.config.get_lib_name()
@@ -514,12 +586,22 @@ def test_add_cli_missing_library_interactive(
 
     with monkeypatch.context() as m:
         m.setattr(papis.tui.utils, "confirm", lambda *args, **kwargs: True)
-        m.setattr(papis.utils, "update_doc_from_data_interactively",
-                  lambda doc, d, name: doc.update(d))
+        m.setattr(
+            papis.utils,
+            "update_doc_from_data_interactively",
+            lambda doc, d, name: doc.update(d),
+        )
         result = cli_runner.invoke(
             cli,
-            ["--set", "author", "Kepler",
-             "--set", "title", "Astronomia Nova"])  # spell: disable
+            [
+                "--set",
+                "author",
+                "Kepler",
+                "--set",
+                "title",
+                "Astronomia Nova",  # spell: disable
+            ],
+        )
         assert result.exit_code == 0
         assert os.path.exists(nonexistent_lib_yes)
 
@@ -531,8 +613,7 @@ def test_add_cli_missing_library_interactive(
     with monkeypatch.context() as m:
         m.setattr(papis.tui.utils, "confirm", lambda *args, **kwargs: False)
         result = cli_runner.invoke(
-            cli,
-            ["--set", "author", "Galileo",
-             "--set", "title", "Sidereus Nuncius"])
+            cli, ["--set", "author", "Galileo", "--set", "title", "Sidereus Nuncius"]
+        )
         assert result.exit_code == 1
         assert not os.path.exists(nonexistent_lib_no)

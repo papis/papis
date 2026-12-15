@@ -37,7 +37,7 @@ class IEEEDownloader(Downloader):
             "citations-format": "citation-and-abstract",
             "download-format": "download-bibtex",
             "x": "0",
-            "y": "0"
+            "y": "0",
         }
         return bibtex_url, data
 
@@ -56,6 +56,7 @@ class IEEEDownloader(Downloader):
         pdf_url = "{}{}{}".format(
             "https://ieeexplore.ieee.org/",
             "stampPDF/getPDF.jsp?tp=&isnumber=&arnumber=",
-            identifier)
+            identifier,
+        )
         self.logger.debug("Using document URL: '%s'.", pdf_url)
         return pdf_url

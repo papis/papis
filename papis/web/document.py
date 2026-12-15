@@ -18,43 +18,50 @@ def links(doc: Document, small: bool = True) -> None:
     with t.div(cls="btn-group", role="group"):
 
         def url_link(icon: str, title: str, href: str) -> None:
-            with t.a(href=href,
-                     cls="btn btn-outline-primary" + (" btn-sm"
-                                                      if small
-                                                      else ""),
-                     target="_blank"):
+            with t.a(
+                href=href,
+                cls="btn btn-outline-primary" + (" btn-sm" if small else ""),
+                target="_blank",
+            ):
                 wh.icon_span(icon, title)
 
         if "url" in doc:
             url_link("external-link", "url", doc["url"])
         if "doi" in doc:
             quoted_doi = urllib.parse.quote(doc["doi"], safe="")
-            url_link("check-circle", "doi",
-                     "https://doi.org/{}".format(doc["doi"]))
-            url_link("database", "ads",
-                     f"https://ui.adsabs.harvard.edu/abs/{quoted_doi}"
-                     )
+            url_link("check-circle", "doi", "https://doi.org/{}".format(doc["doi"]))
+            url_link(
+                "database", "ads", f"https://ui.adsabs.harvard.edu/abs/{quoted_doi}"
+            )
             if "files" not in doc:
-                url_link("lock-open", "unp",
-                         "https://unpaywall.org/{}".format(doc["doi"]))
+                url_link(
+                    "lock-open", "unp", "https://unpaywall.org/{}".format(doc["doi"])
+                )
         else:
             quoted_title = urllib.parse.quote(doc["title"])
-            url_link("crosshairs", "xref",
-                     f"https://search.crossref.org/?q={quoted_title}&from_ui=yes"
-                     )
-            url_link("database", "ads",
-                     f"https://ui.adsabs.harvard.edu/search/q=title:{quoted_title}"
-                     )
+            url_link(
+                "crosshairs",
+                "xref",
+                f"https://search.crossref.org/?q={quoted_title}&from_ui=yes",
+            )
+            url_link(
+                "database",
+                "ads",
+                f"https://ui.adsabs.harvard.edu/search/q=title:{quoted_title}",
+            )
 
         from papis.document import describe
-        url_link("globe", "ddg",
-                 "https://duckduckgo.com/?q={}"
-                 .format(urllib.parse.quote(describe(doc), safe="")))
+
+        url_link(
+            "globe",
+            "ddg",
+            "https://duckduckgo.com/?q={}".format(
+                urllib.parse.quote(describe(doc), safe="")
+            ),
+        )
 
 
-def _doc_files_icons(files: list[str],
-                     libname: str,
-                     libfolder: str) -> t.html_tag:
+def _doc_files_icons(files: list[str], libname: str, libfolder: str) -> t.html_tag:
     with t.div() as result:
         for f in files:
             with t.a():
@@ -68,14 +75,11 @@ def _doc_files_icons(files: list[str],
     return result
 
 
-def render(libname: str,
-           libfolder: str,
-           doc: Document) -> t.html_tag:
+def render(libname: str, libfolder: str, doc: Document) -> t.html_tag:
     doc_link = wp.doc_server_path(libname, doc)
 
     with t.tr() as result:
         with t.td():
-
             with t.div(cls="ms-2 me-auto"):
                 with t.div(cls="fw-bold"):
                     with t.a(href=doc_link):
@@ -89,9 +93,9 @@ def render(libname: str,
                     t.br()
 
                 if "files" in doc:
-                    _doc_files_icons(files=doc.get_files(),
-                                     libname=libname,
-                                     libfolder=libfolder)
+                    _doc_files_icons(
+                        files=doc.get_files(), libname=libname, libfolder=libfolder
+                    )
         with t.td():
             if "tags" in doc:
                 papis.web.tags.tags_list_div(doc["tags"], libname)

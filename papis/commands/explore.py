@@ -95,6 +95,7 @@ Command-line interface
     :prog: papis explore
     :nested: full
 """
+
 from __future__ import annotations
 
 import shlex
@@ -109,9 +110,9 @@ from papis.explorers import ExplorerLoaderGroup
 logger = papis.logging.get_logger(__name__)
 
 
-@click.group("explore",
-             cls=ExplorerLoaderGroup,
-             invoke_without_command=False, chain=True)
+@click.group(
+    "explore", cls=ExplorerLoaderGroup, invoke_without_command=False, chain=True
+)
 @click.help_option("--help", "-h")
 @click.pass_context
 def cli(ctx: click.Context) -> None:
@@ -129,7 +130,8 @@ def cli(ctx: click.Context) -> None:
     "--number",
     type=int,
     default=None,
-    help="Automatically pick the n-th document.")
+    help="Automatically pick the n-th document.",
+)
 def pick(ctx: click.Context, number: int | None) -> None:
     """
     Pick a document from the retrieved documents.
@@ -177,8 +179,8 @@ def add(ctx: click.Context) -> None:
 
 @cli.command("cmd")
 @papis.cli.bool_flag(
-    "--batch",
-    help="Skip documents containing errors rather than aborting.")
+    "--batch", help="Skip documents containing errors rather than aborting."
+)
 @click.pass_context
 @click.help_option("-h", "--help")
 @click.argument("command", type=papis.cli.FormatPatternParamType())
@@ -219,7 +221,9 @@ def cmd(ctx: click.Context, command: str, batch: bool) -> None:
 @click.pass_context
 @click.help_option("--help", "-h")
 @click.option(
-    "-f", "--format", "fmt",
+    "-f",
+    "--format",
+    "fmt",
     help="Export format for document metadata.",
     type=str,
     default="bibtex",
@@ -232,10 +236,7 @@ def cmd(ctx: click.Context, command: str, batch: bool) -> None:
     type=click.Path(),
     default=None,
 )
-def explorer(ctx: click.Context,
-             fmt: str,
-             list_exporters: bool,
-             out: str) -> None:
+def explorer(ctx: click.Context, fmt: str, list_exporters: bool, out: str) -> None:
     """
     Export retrieved documents into various formats.
 
@@ -250,11 +251,13 @@ def explorer(ctx: click.Context,
     """
     if list_exporters:
         from papis.commands.list import list_plugins
+
         for o in list_plugins(show_exporters=True, verbose=True):
             click.echo(o)
         return
 
     from papis.exporters import get_available_exporters
+
     known_exporters = get_available_exporters()
 
     if fmt not in known_exporters:
@@ -270,7 +273,8 @@ def explorer(ctx: click.Context,
     if out is not None:
         with open(out, "a+", encoding="utf-8") as fd:
             logger.info(
-                "Writing %d documents in '%s' format to '%s'.", len(docs), fmt, out)
+                "Writing %d documents in '%s' format to '%s'.", len(docs), fmt, out
+            )
             fd.write(outstring)
     else:
         click.echo(outstring)

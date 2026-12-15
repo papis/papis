@@ -21,7 +21,8 @@ def test_lingbuzz_match(tmp_config: TemporaryConfiguration) -> None:
     valid_urls = (
         "https://lingbuzz.net/000002",
         "https://ling.auf.net/lingbuzz/2",
-        *LB_URLS)
+        *LB_URLS,
+    )
 
     invalid_urls = (
         "https://lingbuzz.co.uk/000002",

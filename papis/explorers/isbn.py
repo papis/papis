@@ -11,9 +11,12 @@ logger = papis.logging.get_logger(__name__)
 
 @as_explorer("isbn")
 @click.option("--query", "-q", default=None)
-@click.option("--service", "-s",
-              default=ISBN_SERVICE_NAMES[0],
-              type=click.Choice(ISBN_SERVICE_NAMES))
+@click.option(
+    "--service",
+    "-s",
+    default=ISBN_SERVICE_NAMES[0],
+    type=click.Choice(ISBN_SERVICE_NAMES),
+)
 def cli(ctx: click.core.Context, query: str, service: str) -> None:
     """
     Look for documents online by ISBN.
@@ -35,6 +38,7 @@ def cli(ctx: click.core.Context, query: str, service: str) -> None:
     logger.info("Looking up ISBN documents...")
 
     from papis.document import from_data
+
     data = get_data(query=query, service=service)
     docs = [from_data(data=d) for d in data]
     ctx.obj["documents"] += docs

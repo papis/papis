@@ -48,6 +48,7 @@ Command-line interface
     :prog: papis cache
     :nested: full
 """
+
 from __future__ import annotations
 
 import os
@@ -61,10 +62,7 @@ from papis.commands import AliasedGroup
 logger = papis.logging.get_logger(__name__)
 
 
-@click.group("cache",
-             cls=AliasedGroup,
-             invoke_without_command=False,
-             chain=False)
+@click.group("cache", cls=AliasedGroup, invoke_without_command=False, chain=False)
 @click.help_option("--help", "-h")
 def cli() -> None:
     """
@@ -78,11 +76,13 @@ def cli() -> None:
 @papis.cli.doc_folder_option()
 @papis.cli.all_option()
 @papis.cli.sort_option()
-def update(query: str,
-           doc_folder: tuple[str, ...],
-           _all: bool,
-           sort_field: str | None,
-           sort_reverse: bool) -> None:
+def update(
+    query: str,
+    doc_folder: tuple[str, ...],
+    _all: bool,
+    sort_field: str | None,
+    sort_reverse: bool,
+) -> None:
     """
     Reload info.yaml files from disk and update the cache.
     """
@@ -90,10 +90,12 @@ def update(query: str,
 
     db = get_database()
     documents = papis.cli.handle_doc_folder_query_all_sort(
-        query, doc_folder, sort_field, sort_reverse, _all)
+        query, doc_folder, sort_field, sort_reverse, _all
+    )
 
     if not documents:
         from papis.strings import no_documents_retrieved_message
+
         logger.warning(no_documents_retrieved_message)
         return
 
@@ -142,6 +144,7 @@ def add(doc_folder: tuple[str, ...]) -> None:
     This is useful for adding single folders from a previous synchronization step.
     """
     from papis.database import get_database
+
     db = get_database()
 
     from papis.document import describe, from_folder
@@ -149,8 +152,9 @@ def add(doc_folder: tuple[str, ...]) -> None:
     for d in doc_folder:
         doc = from_folder(d)
         if not doc:
-            logger.error("The path '%s' did not contain a valid 'info.yaml' file.",
-                         doc_folder)
+            logger.error(
+                "The path '%s' did not contain a valid 'info.yaml' file.", doc_folder
+            )
             continue
 
         db.add(doc)
@@ -163,18 +167,21 @@ def add(doc_folder: tuple[str, ...]) -> None:
 @papis.cli.doc_folder_option()
 @papis.cli.all_option()
 @papis.cli.sort_option()
-def rm(query: str,
-       doc_folder: tuple[str, ...],
-       _all: bool,
-       sort_field: str | None,
-       sort_reverse: bool) -> None:
+def rm(
+    query: str,
+    doc_folder: tuple[str, ...],
+    _all: bool,
+    sort_field: str | None,
+    sort_reverse: bool,
+) -> None:
     """
     Delete documents from the cache.
     """
     from papis.database import get_database
 
     documents = papis.cli.handle_doc_folder_query_all_sort(
-        query, doc_folder, sort_field, sort_reverse, _all)
+        query, doc_folder, sort_field, sort_reverse, _all
+    )
 
     db = get_database()
     for doc in documents:
@@ -201,22 +208,27 @@ def pwd() -> None:
 @papis.cli.doc_folder_option()
 @papis.cli.all_option()
 @papis.cli.sort_option()
-def update_newer(query: str,
-                 doc_folder: tuple[str, ...],
-                 _all: bool,
-                 sort_field: str | None,
-                 sort_reverse: bool) -> None:
+def update_newer(
+    query: str,
+    doc_folder: tuple[str, ...],
+    _all: bool,
+    sort_field: str | None,
+    sort_reverse: bool,
+) -> None:
     """
     Update documents newer than the cache modification time.
     """
     from papis.database import get_database
+
     db = get_database()
 
     documents = papis.cli.handle_doc_folder_query_all_sort(
-        query, doc_folder, sort_field, sort_reverse, _all)
+        query, doc_folder, sort_field, sort_reverse, _all
+    )
 
     if not documents:
         from papis.strings import no_documents_retrieved_message
+
         logger.warning(no_documents_retrieved_message)
         return
 
