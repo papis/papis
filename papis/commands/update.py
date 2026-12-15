@@ -866,7 +866,7 @@ def run(
         try:
             git_add_and_commit(
                 folder,
-                info,
+                ".",
                 f"Update information for '{describe(document)}'",
             )
         except GitError as exc:

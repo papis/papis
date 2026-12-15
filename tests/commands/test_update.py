@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 from typing import TYPE_CHECKING
 
 import pytest
@@ -96,6 +97,39 @@ def test_update_set_general_cli(tmp_library: TemporaryLibrary) -> None:
 
     (doc,) = db.query_dict({"author": "Krishnamurti"})
     assert doc["ref"] == "NewerRef"
+
+
+@pytest.mark.skipif(
+    not shutil.which("git"),
+    reason="Test requires 'git' executable to be in the PATH")
+@pytest.mark.library_setup(use_git=True)
+def test_update_run_commits_renamed_files(tmp_library: TemporaryLibrary) -> None:
+    import subprocess
+
+    from papis.commands.update import run
+
+    db = papis.database.get()
+    doc, = db.query_dict({"author": "Krishnamurti"})
+    folder = doc.get_main_folder()
+    assert folder is not None
+
+    old_file = doc["files"][0]
+    new_file = f"updated-file{os.path.splitext(old_file)[1]}"
+    data = dict(doc)
+    data["files"] = [new_file]
+
+    run(doc, data, git=True)
+
+    assert not os.path.exists(os.path.join(folder, old_file))
+    assert os.path.exists(os.path.join(folder, new_file))
+    result = subprocess.run(
+        ["git", "status", "--porcelain"],
+        cwd=tmp_library.libdir,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert result.stdout == ""
 
 
 def test_update_set_clean_cli(tmp_library: TemporaryLibrary) -> None:
