@@ -6,7 +6,8 @@ Coding Style
 
 * Use syntax compatible with Python `3.10+`.
 * Use docstrings with [Sphinx](https://www.sphinx-doc.org/en/master/) in mind.
-* Follow the [PEP8 style guide](https://www.python.org/dev/peps/pep-0008/).
+* Follow the style enforced by `ruff`. Run `make ruff` to check formatting
+  and linting.
 * Try and run tests locally before submitting a new PR.
 
 Issues
