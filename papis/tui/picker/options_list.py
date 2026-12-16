@@ -27,30 +27,28 @@ logger = papis.logging.get_logger(__name__)
 Option = TypeVar("Option")
 
 
-def match_against_regex(
-        regex: re.Pattern[str],
-        pair: tuple[int, str]) -> int | None:
+def match_against_regex(regex: re.Pattern[str], pair: tuple[int, str]) -> int | None:
     """Return index if line matches regex
 
-        pair[0] is the index of the element
-        and pair[1] is the line to be matched
+    pair[0] is the index of the element
+    and pair[1] is the line to be matched
     """
     return pair[0] if regex.match(pair[1]) else None
 
 
 class OptionsList(ConditionalContainer, Generic[Option]):
-    """This is the main widget containing a list of items (options) to select from.
-    """
+    """This is the main widget containing a list of items (options) to select from."""
 
     def __init__(
-            self,
-            options: Sequence[Option],
-            default_index: int = 0,
-            header_filter: Callable[[Option], str] = str,
-            match_filter: Callable[[Option], str] = str,
-            custom_filter: FilterOrBool | None = None,
-            search_buffer: Buffer | None = None,
-            cpu_count: int | None = None) -> None:
+        self,
+        options: Sequence[Option],
+        default_index: int = 0,
+        header_filter: Callable[[Option], str] = str,
+        match_filter: Callable[[Option], str] = str,
+        custom_filter: FilterOrBool | None = None,
+        search_buffer: Buffer | None = None,
+        cpu_count: int | None = None,
+    ) -> None:
         if search_buffer is None:
             search_buffer = Buffer(multiline=False)
 
@@ -100,7 +98,7 @@ class OptionsList(ConditionalContainer, Generic[Option]):
             # left_margins=[NumberedMargin()],
             align=WindowAlign.LEFT,
             height=None,
-            get_line_prefix=self.get_line_prefix
+            get_line_prefix=self.get_line_prefix,
             # get_line_prefix=lambda line, b: [('bg:ansired', '  ')]
         )
 
@@ -112,19 +110,19 @@ class OptionsList(ConditionalContainer, Generic[Option]):
                 custom_filter
                 if custom_filter is not None
                 else has_focus(self.search_buffer)
-            )
+            ),
         )
 
-    def get_line_prefix(
-            self,
-            line: int,
-            text_width: int) -> AnyFormattedText:
+    def get_line_prefix(self, line: int, text_width: int) -> AnyFormattedText:
         if self.current_index is None:
             return None
 
         current_line = self.index_to_line(self.current_index)
-        if (0 <= line - current_line
-                < self.options_headers_linecount[self.current_index]):
+        if (
+            0
+            <= line - current_line
+            < self.options_headers_linecount[self.current_index]
+        ):
             return [("class:options_list.selected_margin", "|")]
         else:
             marked_lines: list[int] = []
@@ -149,8 +147,7 @@ class OptionsList(ConditionalContainer, Generic[Option]):
             self.marks.append(self.current_index)
 
     def get_options(self) -> list[Option]:
-        """Get the original options
-        """
+        """Get the original options"""
         return self._options
 
     def set_options(self, new_options: Sequence[Option]) -> None:
@@ -164,6 +161,7 @@ class OptionsList(ConditionalContainer, Generic[Option]):
             return None
 
         from contextlib import suppress
+
         with suppress(ValueError):
             index = self.indices.index(self.current_index)
             index -= 1
@@ -178,6 +176,7 @@ class OptionsList(ConditionalContainer, Generic[Option]):
             return None
 
         from contextlib import suppress
+
         with suppress(ValueError):
             index = self.indices.index(self.current_index)
             index += 1
@@ -239,17 +238,24 @@ class OptionsList(ConditionalContainer, Generic[Option]):
         self.last_query_text = self.query_text
 
         from papis.utils import parmap
+
         f = functools.partial(match_against_regex, regex)
         results = parmap(
             f,
-            [(i, matcher) for i, matcher in enumerate(self.options_matchers)
-             if i in search_indices])
+            [
+                (i, matcher)
+                for i, matcher in enumerate(self.options_matchers)
+                if i in search_indices
+            ],
+        )
 
         self.indices = [i for i in results if i is not None]
 
-        if (self.indices
-                and self.current_index is not None
-                and self.current_index not in self.indices):
+        if (
+            self.indices
+            and self.current_index is not None
+            and self.current_index not in self.indices
+        ):
             if self.current_index > max(self.indices):
                 self.current_index = max(self.indices)
             else:
@@ -271,10 +277,7 @@ class OptionsList(ConditionalContainer, Generic[Option]):
             return
         try:
             index = self.indices.index(self.current_index)
-            line = sum(
-                self.options_headers_linecount[i]
-                for i in self.indices[0:index]
-            )
+            line = sum(self.options_headers_linecount[i] for i in self.indices[0:index])
             self.cursor = Point(0, line)
         except Exception:
             self.cursor = Point(0, 0)
@@ -289,9 +292,8 @@ class OptionsList(ConditionalContainer, Generic[Option]):
         self.update_cursor()
         begin_t = time.time()
         internal_text: list[tuple[str, str]] = functools.reduce(
-            operator.add,
-            [self.options_headers[i] for i in self.indices],
-            [])
+            operator.add, [self.options_headers[i] for i in self.indices], []
+        )
         logger.debug("Created items in %.1f ms.", 1000 * (time.time() - begin_t))
         return internal_text
 
@@ -314,8 +316,7 @@ class OptionsList(ConditionalContainer, Generic[Option]):
         def _get_linecount(_o: Option) -> int:
             return len(self.header_filter(_o).split("\n"))
 
-        self.options_headers_linecount = list(map(_get_linecount,
-                                                  self.get_options()))
+        self.options_headers_linecount = list(map(_get_linecount, self.get_options()))
         self.max_entry_height = max(self.options_headers_linecount)
         logger.debug("Processing headers.")
 
@@ -326,8 +327,7 @@ class OptionsList(ConditionalContainer, Generic[Option]):
             try:
                 htmlobject = HTML(prestring).formatted_text
             except Exception as exc:
-                logger.error(
-                    "Error processing HTML for '%s'.", prestring, exc_info=exc)
+                logger.error("Error processing HTML for '%s'.", prestring, exc_info=exc)
                 htmlobject = FormattedText([("fg:ansired", prestring)])
 
             self.options_headers.append(htmlobject)
@@ -335,8 +335,7 @@ class OptionsList(ConditionalContainer, Generic[Option]):
         logger.debug("Got %d headers.", len(self.options_headers))
         logger.debug("Processing matchers.")
 
-        self.options_matchers = list(
-            map(self.match_filter, self.get_options()))
+        self.options_matchers = list(map(self.match_filter, self.get_options()))
         self.indices = list(range(len(self.get_options())))
 
         logger.debug("Got %d matchers.", len(self.options_matchers))

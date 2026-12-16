@@ -1,6 +1,7 @@
 """
 This module controls the notes for every Papis document.
 """
+
 from __future__ import annotations
 
 import os
@@ -31,14 +32,17 @@ def notes_path(doc: Document) -> str:
     """
     if not has_notes(doc):
         from papis.format import format
+
         notes_name = format(
-            papis.config.getformatpattern("notes-name"), doc,
-            default="notes.tex")
+            papis.config.getformatpattern("notes-name"), doc, default="notes.tex"
+        )
 
         from papis.paths import normalize_path_part
+
         doc["notes"] = normalize_path_part(notes_name)
 
         from papis.api import save_doc
+
         save_doc(doc)
 
     return os.path.join(doc.get_main_folder() or "", doc["notes"])
@@ -67,8 +71,11 @@ def notes_path_ensured(doc: Document) -> str:
                 try:
                     template = format(fd.read(), doc)
                 except FormatFailedError as exc:
-                    logger.error("Failed to format notes template at '%s'.",
-                                 templatepath, exc_info=exc)
+                    logger.error(
+                        "Failed to format notes template at '%s'.",
+                        templatepath,
+                        exc_info=exc,
+                    )
 
         with open(notespath, "w+", encoding="utf-8") as fd:
             fd.write(template)

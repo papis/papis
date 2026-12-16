@@ -10,10 +10,11 @@ class WorldScientificDownloader(Downloader):
 
     def __init__(self, url: str) -> None:
         super().__init__(
-            url, "worldscientific",
+            url,
+            "worldscientific",
             expected_document_extension="pdf",
             cookies={"gdpr": "true"},
-            )
+        )
 
     @classmethod
     def match(cls, url: str) -> Downloader | None:
@@ -45,7 +46,8 @@ class WorldScientificDownloader(Downloader):
     def get_bibtex_url(self) -> str | None:
         url = (
             "https://www.worldscientific.com/action/downloadCitation"
-            f"?format=bibtex&cookieSet=1&doi={self.get_doi()}")
+            f"?format=bibtex&cookieSet=1&doi={self.get_doi()}"
+        )
         self.logger.debug("Using BibTeX URL: '%s'.", url)
 
         return url

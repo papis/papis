@@ -73,9 +73,9 @@ class FullHelpCommand(click.Command):
     default limit of 45 characters does not work well for many non-trivial commands.
     """
 
-    def format_help_text(self,
-                         ctx: click.Context,
-                         formatter: click.HelpFormatter) -> None:
+    def format_help_text(
+        self, ctx: click.Context, formatter: click.HelpFormatter
+    ) -> None:
         if self.help:
             self.help = normalize_help(self.help)
 
@@ -110,9 +110,7 @@ class AliasedGroup(click.Group):
 
     command_class = FullHelpCommand
 
-    def get_command(self,
-                    ctx: click.Context,
-                    cmd_name: str) -> click.Command | None:
+    def get_command(self, ctx: click.Context, cmd_name: str) -> click.Command | None:
         """
         :returns: given a context and a command name, this returns a
             :class:`click.Command` object if it exists or returns *None*.
@@ -122,6 +120,7 @@ class AliasedGroup(click.Group):
             return rv
 
         import difflib
+
         matches = difflib.get_close_matches(cmd_name, self.list_commands(ctx), n=2)
 
         if not matches:
@@ -150,8 +149,9 @@ class CommandPluginLoaderGroup(click.Group):
     @cached_property
     def command_plugins(self) -> dict[str, CommandPlugin]:
         """A mapping of command names to available command plugins."""
-        return get_commands(COMMAND_NAMESPACE_NAME,
-                            extern_matcher=EXTERNAL_COMMAND_REGEX)
+        return get_commands(
+            COMMAND_NAMESPACE_NAME, extern_matcher=EXTERNAL_COMMAND_REGEX
+        )
 
     @cached_property
     def command_plugin_names(self) -> list[str]:
@@ -169,10 +169,7 @@ class CommandPluginLoaderGroup(click.Group):
         # FIXME: this should check and yell if any existing commands are overwritten
         return sorted({*super().list_commands(ctx), *self.command_plugin_names})
 
-    def get_command(
-            self,
-            ctx: click.Context,
-            cmd_name: str) -> click.Command | None:
+    def get_command(self, ctx: click.Context, cmd_name: str) -> click.Command | None:
         """Get the command to be run.
 
         >>> group = CommandPluginLoaderGroup()
@@ -192,9 +189,12 @@ class CommandPluginLoaderGroup(click.Group):
             plugin = self.command_plugins[cmd_name]
         except KeyError:
             import difflib
+
             matches = [
-                str(m) for m in difflib.get_close_matches(
-                    cmd_name, self.command_plugin_names, n=2)
+                str(m)
+                for m in difflib.get_close_matches(
+                    cmd_name, self.command_plugin_names, n=2
+                )
             ]
 
             click.echo(f"Command '{cmd_name}' is unknown!")
@@ -203,8 +203,9 @@ class CommandPluginLoaderGroup(click.Group):
                 click.echo(f"I suppose you meant: '{matches[0]}'")
                 plugin = self.command_plugins[matches[0]]
             elif matches:
-                click.echo("Did you mean '{matches}'?"
-                           .format(matches="' or '".join(matches)))
+                click.echo(
+                    "Did you mean '{matches}'?".format(matches="' or '".join(matches))
+                )
                 return None
             else:
                 return None
@@ -256,13 +257,16 @@ def load_command(cmd: CommandPlugin) -> click.Command | None:
         try:
             plugin = cmd.entrypoint.load()
         except Exception as exc:
-            debug("Failed to load plugin '%s' from '%s' (%s).",
-                  cmd.command_name, cmd.entrypoint.value, exc)
+            debug(
+                "Failed to load plugin '%s' from '%s' (%s).",
+                cmd.command_name,
+                cmd.entrypoint.value,
+                exc,
+            )
             return None
 
         if not isinstance(plugin, click.Command):
-            debug("Plugin is not a 'click.Command': '%s',",
-                  cmd.entrypoint.value)
+            debug("Plugin is not a 'click.Command': '%s',", cmd.entrypoint.value)
             return None
 
         if plugin.help:
@@ -283,7 +287,8 @@ def load_command(cmd: CommandPlugin) -> click.Command | None:
 
 
 def get_external_scripts(
-        matcher: re.Pattern[str] | None = None) -> dict[str, CommandPlugin]:
+    matcher: re.Pattern[str] | None = None,
+) -> dict[str, CommandPlugin]:
     """Get a mapping of all external scripts that should be registered with Papis.
 
     An external script is an executable that can be found in the
@@ -315,10 +320,14 @@ def get_external_scripts(
                 debug(
                     "WARN: External script '%s' with name '%s' already "
                     "found at '%s'. Overwriting the previous script!",
-                    script, name, scripts[name].path)
+                    script,
+                    name,
+                    scripts[name].path,
+                )
 
-            scripts[name] = (
-                CommandPlugin(command_name=name, path=script, entrypoint=None))
+            scripts[name] = CommandPlugin(
+                command_name=name, path=script, entrypoint=None
+            )
 
     return scripts
 
@@ -333,18 +342,16 @@ def get_command_plugins(namespace: str) -> dict[str, CommandPlugin]:
 
     scripts = {}
     for ep in get_entrypoints(namespace):
-        scripts[ep.name] = CommandPlugin(
-            command_name=ep.name,
-            path=None,
-            entrypoint=ep)
+        scripts[ep.name] = CommandPlugin(command_name=ep.name, path=None, entrypoint=ep)
 
     return scripts
 
 
 def get_commands(
-        namespace: str, *,
-        extern_matcher: re.Pattern[str] | Literal[False] | None = None,
-    ) -> dict[str, CommandPlugin]:
+    namespace: str,
+    *,
+    extern_matcher: re.Pattern[str] | Literal[False] | None = None,
+) -> dict[str, CommandPlugin]:
     """Get a mapping of all commands that should be registered with Papis.
 
     This includes the results from :func:`get_external_scripts` and
@@ -372,7 +379,8 @@ def get_commands(
                 debug(
                     "WARN: External script '%s' also available as command entry point "
                     "from '%s'. Skipping external script!",
-                    script.path, cmd.entrypoint.value
+                    script.path,
+                    cmd.entrypoint.value,
                 )
 
                 continue

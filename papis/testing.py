@@ -22,10 +22,12 @@ if PAPIS_UPDATE_RESOURCES not in {"none", "remote", "local", "both"}:
     raise ValueError("unsupported value of 'PAPIS_UPDATE_RESOURCES'")
 
 
-def create_random_file(filetype: str | None = None,
-                       prefix: str | None = None,
-                       suffix: str | None = None,
-                       dir: str | None = None) -> str:
+def create_random_file(
+    filetype: str | None = None,
+    prefix: str | None = None,
+    suffix: str | None = None,
+    dir: str | None = None,
+) -> str:
     """Create a random file with the correct magic signature.
 
     This function creates random empty files that can be used for testing. It
@@ -43,6 +45,7 @@ def create_random_file(filetype: str | None = None,
         filetype = random.choice(["pdf", "epub", "djvu"])
 
     import uuid
+
     text = uuid.uuid4().hex
 
     # NOTE: these are chosen to match using 'filetype.guess' and are not valid
@@ -56,18 +59,59 @@ def create_random_file(filetype: str | None = None,
         buf = bytes(
             [0x50, 0x4B, 0x3, 0x4]
             + [0x00 for i in range(26)]
-            + [0x6D, 0x69, 0x6D, 0x65, 0x74, 0x79, 0x70, 0x65, 0x61, 0x70,
-                0x70, 0x6C, 0x69, 0x63, 0x61, 0x74, 0x69, 0x6F, 0x6E, 0x2F,
-                0x65, 0x70, 0x75, 0x62, 0x2B, 0x7A, 0x69, 0x70]
+            + [
+                0x6D,
+                0x69,
+                0x6D,
+                0x65,
+                0x74,
+                0x79,
+                0x70,
+                0x65,
+                0x61,
+                0x70,
+                0x70,
+                0x6C,
+                0x69,
+                0x63,
+                0x61,
+                0x74,
+                0x69,
+                0x6F,
+                0x6E,
+                0x2F,
+                0x65,
+                0x70,
+                0x75,
+                0x62,
+                0x2B,
+                0x7A,
+                0x69,
+                0x70,
+            ]
             + [0x00 for i in range(1)]
-            )
+        )
         suffix = ".epub" if suffix is None else suffix
     elif filetype == "djvu":
         # FIXME: add some randomness to generated file
         buf = bytes([
-            0x41, 0x54, 0x26, 0x54, 0x46, 0x4F, 0x52, 0x4D,
-            0x00, 0x00, 0x00, 0x00,
-            0x44, 0x4A, 0x56, 0x4D])
+            0x41,
+            0x54,
+            0x26,
+            0x54,
+            0x46,
+            0x4F,
+            0x52,
+            0x4D,
+            0x00,
+            0x00,
+            0x00,
+            0x00,
+            0x44,
+            0x4A,
+            0x56,
+            0x4D,
+        ])
         suffix = ".djvu" if suffix is None else suffix
     elif filetype == "text":
         buf = f"papis-test-file-contents-{text}".encode()
@@ -75,8 +119,8 @@ def create_random_file(filetype: str | None = None,
         raise ValueError(f"Unknown file type: '{filetype}'")
 
     with tempfile.NamedTemporaryFile(
-            dir=dir, suffix=suffix, prefix=prefix,
-            delete=False) as fd:
+        dir=dir, suffix=suffix, prefix=prefix, delete=False
+    ) as fd:
         fd.write(buf)
 
     return fd.name
@@ -95,13 +139,15 @@ PAPIS_TEST_DOCUMENTS: tuple[dict[str, Any], ...] = (
         "year": 2009,
         "tags": ["tag1", 1234],
         "_test_files": 1,
-    }, {
+    },
+    {
         "author": "K. Popper",
         "doi": "10.1021/ct5004252",
         "title": "The open society",
         "volume": "I",
         "_test_files": 0,
-    }, {
+    },
+    {
         "type": "article",
         "author": "Turing, A. M.",
         "doi": "10.1112/plms/s2-42.1.230",
@@ -109,7 +155,7 @@ PAPIS_TEST_DOCUMENTS: tuple[dict[str, Any], ...] = (
         "journal": "Proceedings of the London Mathematical Society",
         "note": "First turing machine paper foundation of cs",
         "pages": "230--265",
-        "title": "On Computable Numbers with an Application to the Entscheidungsproblem",           # ruff:ignore[line-too-long]
+        "title": "On Computable Numbers with an Application to the Entscheidungsproblem",  # ruff:ignore[line-too-long]
         "url": "https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1112%2Fplms%2Fs2-42.1.230",
         "volume": "s2-42",
         "year": 1937,
@@ -119,28 +165,30 @@ PAPIS_TEST_DOCUMENTS: tuple[dict[str, Any], ...] = (
         "author": "test_author",
         "title": "Test Document 1 (wRkdff)",
         "year": 2019,
-        "_test_files": 1
+        "_test_files": 1,
     },
     {
         "author": "test_author",
         "title": "Test Document 2 (ZD9QRz)",
         "year": 2019,
-        "_test_files": 1
+        "_test_files": 1,
     },
     {
         "address": "Scranton, PA, USA",
         "author": "Scott, Michael",
         "author_list": [{"family": "Scott", "given": "Michael"}],
         "booktitle": "Humor in the Workplace",
-        "editor_list": [{"family": "Halpert", "given": "Jim"},
-                        {"family": "Beesly", "given": "Pam"}],
+        "editor_list": [
+            {"family": "Halpert", "given": "Jim"},
+            {"family": "Beesly", "given": "Pam"},
+        ],
         "pages": "56-71",
         "publisher": "Scranton Publishing",
         "ref": "scott2008that",
         "title": "That is What She Said. The Art of Office Banter",
         "type": "incollection",
         "year": "2008",
-        "_test_files": 1
+        "_test_files": 1,
     },
     {
         "address": "Scranton, PA, USA",
@@ -153,7 +201,7 @@ PAPIS_TEST_DOCUMENTS: tuple[dict[str, Any], ...] = (
         "title": "Beet Identity. Unraveling the Mysteries of Schrute Farms Secret Crop",
         "type": "incollection",
         "year": "2020",
-        "_test_files": 1
+        "_test_files": 1,
     },
 )
 
@@ -178,7 +226,7 @@ def populate_library(libdir: str, filetype: str | None = None) -> None:
             doc_data["files"] = [
                 os.path.basename(create_random_file(filetype, dir=folder_path))
                 for _ in range(num_test_files)
-                ]
+            ]
 
         # create document
         doc = Document(folder_path, doc_data)
@@ -204,6 +252,7 @@ def generate_random_bibtex_entry(bibtype: str | None = None) -> str:
         raise ValueError(f"unknown BibTeX entry type: '{bibtype}'")
 
     from papis.document import get_document_field_types
+
     field_types = get_document_field_types()
 
     import string
@@ -219,8 +268,10 @@ def generate_random_bibtex_entry(bibtype: str | None = None) -> str:
 
         if cls is str:
             if key == "author":
-                return " and ".join(f"{generate_word()} {generate_word()}"
-                                    for _ in range(random.randint(1, 5)))
+                return " and ".join(
+                    f"{generate_word()} {generate_word()}"
+                    for _ in range(random.randint(1, 5))
+                )
             else:
                 return " ".join(generate_word() for _ in range(random.randint(1, 15)))
         elif cls is int:
@@ -253,13 +304,14 @@ def generate_random_bibtex_entry(bibtype: str | None = None) -> str:
         data[key] = generate_value(key)
 
     from papis.document import from_data
+
     doc = from_data(data)
 
     from papis.exporters.bibtex import to_bibtex
-    return to_bibtex(doc,
-                     bibtex_unicode=True,
-                     bibtex_journal_key="journal",
-                     bibtex_export_file=False)
+
+    return to_bibtex(
+        doc, bibtex_unicode=True, bibtex_journal_key="journal", bibtex_export_file=False
+    )
 
 
 class TemporaryConfiguration:
@@ -286,10 +338,12 @@ class TemporaryConfiguration:
     #: Name of the default library
     libname: ClassVar[str] = "test"
 
-    def __init__(self,
-                 prefix: str = "papis-test-",
-                 settings: dict[str, Any] | None = None,
-                 overwrite: bool = False) -> None:
+    def __init__(
+        self,
+        prefix: str = "papis-test-",
+        settings: dict[str, Any] | None = None,
+        overwrite: bool = False,
+    ) -> None:
         #: A set of settings to be added to the configuration on creation
         self.settings: dict[str, Any] | None = settings
         #: If *True*, any configuration settings are overwritten by *settings*.
@@ -317,14 +371,16 @@ class TemporaryConfiguration:
         assert self._tmpdir
         return self._tmpdir.name
 
-    def create_random_file(self,
-                           filetype: str | None = None,
-                           prefix: str | None = None,
-                           suffix: str | None = None) -> str:
+    def create_random_file(
+        self,
+        filetype: str | None = None,
+        prefix: str | None = None,
+        suffix: str | None = None,
+    ) -> str:
         """Create a random file in the :attr:`tmpdir` using `create_random_file`."""
         return create_random_file(
-            filetype, suffix=suffix, prefix=prefix,
-            dir=self.tmpdir)
+            filetype, suffix=suffix, prefix=prefix, dir=self.tmpdir
+        )
 
     def __enter__(self) -> TemporaryConfiguration:
         if self._tmpdir is not None:
@@ -360,8 +416,8 @@ class TemporaryConfiguration:
             "settings": {
                 "default-library": self.libname,
                 "database-backend": database_backend,
-                "default-query-string": default_query_string
-            }
+                "default-query-string": default_query_string,
+            },
         }
 
         if self.settings is not None:
@@ -380,6 +436,7 @@ class TemporaryConfiguration:
 
         # write settings
         import configparser
+
         with open(self.configfile, "w", encoding="utf-8") as fd:
             config = configparser.ConfigParser()
             config.read_dict(settings)
@@ -387,9 +444,11 @@ class TemporaryConfiguration:
 
         # monkeypatch globals
         import papis.format
+
         self._monkeypatch.setattr(papis.format, "FORMATTER_CACHE", {})
 
         import papis.database
+
         self._monkeypatch.setattr(papis.database, "DATABASES", {})
         # FIXME: may need to also add the following:
         #   * reset papis.bibtex globals
@@ -403,21 +462,26 @@ class TemporaryConfiguration:
         assert papis.config.get_config_file() == self.configfile
 
         from papis.config import _get_deprecated_config_folder
+
         assert _get_deprecated_config_folder() == self.configdir
 
         return self
 
-    def __exit__(self,
-                 exc_type: type[BaseException] | None,
-                 exc_val: BaseException | None,
-                 exc_tb: TracebackType | None) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         # NOTE: ensure that all databases are closed and files removed
         from papis.database import DATABASES
+
         for db in DATABASES.values():
             db.clear()
 
         # NOTE: remove any handlers and reset the logger level
         import logging
+
         papis_logger = logging.getLogger("papis")
         for handler in papis_logger.handlers[:]:
             papis_logger.removeHandler(handler)
@@ -445,11 +509,13 @@ class TemporaryLibrary(TemporaryConfiguration):
     specifically require handling documents in a library.
     """
 
-    def __init__(self,
-                 settings: dict[str, Any] | None = None,
-                 use_git: bool = False,
-                 populate: bool = True,
-                 filetype: str | None = None) -> None:
+    def __init__(
+        self,
+        settings: dict[str, Any] | None = None,
+        use_git: bool = False,
+        populate: bool = True,
+        filetype: str | None = None,
+    ) -> None:
         super().__init__(settings=settings)
 
         #: If *True*, a git repository is created in the library directory.
@@ -466,9 +532,11 @@ class TemporaryLibrary(TemporaryConfiguration):
 
         # initialize library
         from papis.library import Library
+
         lib = Library(self.libname, self.libdir)
 
         import papis.config
+
         papis.config.set("default-library", self.libname)
         papis.config.set_lib(lib)
 
@@ -481,10 +549,8 @@ class TemporaryLibrary(TemporaryConfiguration):
 
             # make sure to initialize a git repository for the library
             run(["git", "init", "-b", "main"], cwd=self.libdir)
-            run(["git", "config", "user.name", "papis"],
-                cwd=self.libdir)
-            run(["git", "config", "user.email", "papis@example.com"],
-                cwd=self.libdir)
+            run(["git", "config", "user.name", "papis"], cwd=self.libdir)
+            run(["git", "config", "user.email", "papis@example.com"], cwd=self.libdir)
 
             if self.populate:
                 run(["git", "add", "."], cwd=self.libdir)
@@ -506,10 +572,12 @@ class PapisRunner(click.testing.CliRunner):
 
     # NOTE: this is meant to work on multiple versions of click, so don't be
     # inclined to improve the signature to better match upstream for now.
-    def invoke(self,  # ty: ignore[incompatible-method-override]
-               cli: click.Command,
-               args: str | Sequence[str] | None = None,
-               **kwargs: Any) -> click.testing.Result:
+    def invoke(  # ty: ignore[incompatible-method-override]
+        self,
+        cli: click.Command,
+        args: str | Sequence[str] | None = None,
+        **kwargs: Any,
+    ) -> click.testing.Result:
         """A simple wrapper around the :meth:`click.testing.CliRunner.invoke`
         method that does not catch exceptions by default.
         """
@@ -562,12 +630,14 @@ class ResourceCache:
         self.session = get_session()
 
     def get_remote_resource(
-            self, filename: str, url: str,
-            force: bool = False,
-            params: dict[str, str] | None = None,
-            headers: dict[str, str] | None = None,
-            cookies: dict[str, str] | None = None,
-            ) -> bytes:
+        self,
+        filename: str,
+        url: str,
+        force: bool = False,
+        params: dict[str, str] | None = None,
+        headers: dict[str, str] | None = None,
+        cookies: dict[str, str] | None = None,
+    ) -> bytes:
         """Retrieve a remote resource from the resource cache.
 
         If *force* is *True*, the *filename* does not exist or
@@ -590,7 +660,8 @@ class ResourceCache:
                 headers = {}
 
             response = self.session.get(
-                url, params=params, headers=headers, cookies=cookies)
+                url, params=params, headers=headers, cookies=cookies
+            )
 
             with open(filename, "w", encoding="utf-8") as f:
                 f.write(response.content.decode())
@@ -598,9 +669,7 @@ class ResourceCache:
         with open(filename, encoding="utf-8") as f:
             return f.read().encode()
 
-    def get_local_resource(
-            self, filename: str, data: Any,
-            force: bool = False) -> Any:
+    def get_local_resource(self, filename: str, data: Any, force: bool = False) -> Any:
         """Retrieve a local resource from the resource cache.
 
         If *force* is *True*, the *filename* does not exist or
@@ -625,17 +694,19 @@ class ResourceCache:
             with open(filename, "w", encoding="utf-8") as f:
                 if ext == ".json":
                     json.dump(
-                        data, f,
+                        data,
+                        f,
                         indent=2,
                         sort_keys=True,
                         ensure_ascii=False,
-                        )
+                    )
                 elif ext in {".yml", ".yaml"}:
                     yaml.dump(
-                        data, f,
+                        data,
+                        f,
                         indent=2,
                         sort_keys=True,
-                        )
+                    )
                 else:
                     raise ValueError(f"Unknown file extension: '{ext}'")
 
@@ -644,6 +715,7 @@ class ResourceCache:
                 return json.load(f)
             elif ext in {".yml", ".yaml"}:
                 from papis.yaml import yaml_to_data
+
                 return yaml_to_data(filename)
             else:
                 raise ValueError(f"Unknown file extension: '{ext}'")
@@ -660,9 +732,9 @@ def _doctest_tmp_config(request: SubRequest) -> Iterator[None]:
     doctest_plugin = request.config.pluginmanager.getplugin("doctest")
 
     # NOTE: this should only run for papis doctests
-    if (
-            isinstance(request.node, doctest_plugin.DoctestItem)
-            and request.config.getoption("--papis-tmp-doctests")):
+    if isinstance(
+        request.node, doctest_plugin.DoctestItem
+    ) and request.config.getoption("--papis-tmp-doctests"):
         with TemporaryConfiguration():
             yield
     else:
@@ -741,12 +813,21 @@ def resource_cache(request: SubRequest) -> ResourceCache:
 
 
 def pytest_addoption(parser: Parser) -> None:
-    parser.addoption("--papis-enable-logging", action="store_true",
-                     help="Enable logging while running tests")
-    parser.addoption("--papis-tmp-doctests", action="store_true",
-                     help="Use a temporary configuration file for doctests")
-    parser.addoption("--papis-tmp-xdg-home", action="store_true",
-                     help="Set XDG_CONFIG_HOME to a temporary directory")
+    parser.addoption(
+        "--papis-enable-logging",
+        action="store_true",
+        help="Enable logging while running tests",
+    )
+    parser.addoption(
+        "--papis-tmp-doctests",
+        action="store_true",
+        help="Use a temporary configuration file for doctests",
+    )
+    parser.addoption(
+        "--papis-tmp-xdg-home",
+        action="store_true",
+        help="Set XDG_CONFIG_HOME to a temporary directory",
+    )
 
 
 def pytest_configure(config: Config) -> None:
@@ -758,14 +839,18 @@ def pytest_configure(config: Config) -> None:
 
     if config.getoption("--papis-enable-logging"):
         import papis.logging
+
         papis.logging.setup()
 
     config.addinivalue_line(
         "markers",
-        "config_setup(**kwargs): pass kwargs to TemporaryConfiguration initialization")
+        "config_setup(**kwargs): pass kwargs to TemporaryConfiguration initialization",
+    )
     config.addinivalue_line(
         "markers",
-        "library_setup(**kwargs): pass kwargs to TemporaryLibrary initialization")
+        "library_setup(**kwargs): pass kwargs to TemporaryLibrary initialization",
+    )
     config.addinivalue_line(
         "markers",
-        "resource_setup(**kwargs): pass kwargs to ResourceCache initialization")
+        "resource_setup(**kwargs): pass kwargs to ResourceCache initialization",
+    )

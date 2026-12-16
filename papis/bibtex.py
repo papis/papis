@@ -5,6 +5,7 @@ the `manual`_).
 .. _manual: https://ctan.org/pkg/biblatex?lang=en
 .. _biblatex_software: https://ctan.org/pkg/biblatex-software?lang=en
 """
+
 from __future__ import annotations
 
 import os
@@ -31,16 +32,29 @@ logger = papis.logging.get_logger(__name__)
 #: Regular BibLaTeX types (`Section 2.1.1 <manual_>`_).
 bibtex_standard_types = frozenset([
     "article",
-    "book", "mvbook", "inbook", "bookinbook", "suppbook", "booklet",
-    "collection", "mvcollection", "incollection", "suppcollection",
+    "book",
+    "mvbook",
+    "inbook",
+    "bookinbook",
+    "suppbook",
+    "booklet",
+    "collection",
+    "mvcollection",
+    "incollection",
+    "suppcollection",
     "dataset",
     "manual",
     "misc",
     "online",
     "patent",
-    "periodical", "suppperiodical",
-    "proceedings", "mvproceedings", "inproceedings",
-    "reference", "mvreference", "inreference",
+    "periodical",
+    "suppperiodical",
+    "proceedings",
+    "mvproceedings",
+    "inproceedings",
+    "reference",
+    "mvreference",
+    "inreference",
     "report",
     # "set",
     "software",
@@ -95,29 +109,108 @@ bibtex_types = (
     | frozenset(bibtex_type_aliases)
     | bibtex_non_standard_types
     | biblatex_software_types
-    | frozenset(papis.config.getlist("extra-bibtex-types")))
+    | frozenset(papis.config.getlist("extra-bibtex-types"))
+)
 
 
 #: BibLaTeX data fields (`Section 2.2.2 <manual_>`_).
 bibtex_standard_keys = frozenset([
-    "abstract", "addendum", "afterword", "annotation", "annotator", "author",
-    "authortype", "bookauthor", "bookpagination", "booksubtitle", "booktitle",
-    "booktitleaddon", "chapter", "commentator", "date", "doi", "edition",
-    "editor", "editora", "editorb", "editorc", "editortype", "editoratype",
-    "editorbtype", "editorctype", "eid", "entrysubtype", "eprint", "eprintclass",
-    "eprinttype", "eventdate", "eventtitle", "eventtitleaddon", "file",
-    "foreword", "holder", "howpublished", "indextitle", "institution",
-    "introduction", "isan", "isbn", "ismn", "isrn", "issn", "issue",
-    "issuesubtitle", "issuetitle", "issuetitleaddon", "iswc", "journalsubtitle",
-    "journaltitle", "journaltitleaddon", "label", "language", "library",
-    "location", "mainsubtitle", "maintitle", "maintitleaddon", "month",
-    "nameaddon", "note", "number", "organization", "origdate", "origlanguage",
-    "origlocation", "origpublisher", "origtitle", "pages", "pagetotal",
-    "pagination", "part", "publisher", "pubstate", "reprinttitle",
-    "series", "shortauthor", "shorteditor", "shorthand", "shorthandintro",
-    "shortjournal", "shortseries", "shorttitle", "subtitle", "title",
-    "titleaddon", "translator", "url", "urldate", "venue", "version",
-    "volume", "volumes", "year",
+    "abstract",
+    "addendum",
+    "afterword",
+    "annotation",
+    "annotator",
+    "author",
+    "authortype",
+    "bookauthor",
+    "bookpagination",
+    "booksubtitle",
+    "booktitle",
+    "booktitleaddon",
+    "chapter",
+    "commentator",
+    "date",
+    "doi",
+    "edition",
+    "editor",
+    "editora",
+    "editorb",
+    "editorc",
+    "editortype",
+    "editoratype",
+    "editorbtype",
+    "editorctype",
+    "eid",
+    "entrysubtype",
+    "eprint",
+    "eprintclass",
+    "eprinttype",
+    "eventdate",
+    "eventtitle",
+    "eventtitleaddon",
+    "file",
+    "foreword",
+    "holder",
+    "howpublished",
+    "indextitle",
+    "institution",
+    "introduction",
+    "isan",
+    "isbn",
+    "ismn",
+    "isrn",
+    "issn",
+    "issue",
+    "issuesubtitle",
+    "issuetitle",
+    "issuetitleaddon",
+    "iswc",
+    "journalsubtitle",
+    "journaltitle",
+    "journaltitleaddon",
+    "label",
+    "language",
+    "library",
+    "location",
+    "mainsubtitle",
+    "maintitle",
+    "maintitleaddon",
+    "month",
+    "nameaddon",
+    "note",
+    "number",
+    "organization",
+    "origdate",
+    "origlanguage",
+    "origlocation",
+    "origpublisher",
+    "origtitle",
+    "pages",
+    "pagetotal",
+    "pagination",
+    "part",
+    "publisher",
+    "pubstate",
+    "reprinttitle",
+    "series",
+    "shortauthor",
+    "shorteditor",
+    "shorthand",
+    "shorthandintro",
+    "shortjournal",
+    "shortseries",
+    "shorttitle",
+    "subtitle",
+    "title",
+    "titleaddon",
+    "translator",
+    "url",
+    "urldate",
+    "venue",
+    "version",
+    "volume",
+    "volumes",
+    "year",
     # fields that we ignore
     # type,
 ])
@@ -136,10 +229,28 @@ bibtex_key_aliases = {
 
 #: Special BibLaTeX fields (`Section 2.2.3 <manual_>`_).
 bibtex_special_keys = frozenset([
-    "crossref", "entryset", "execute", "gender", "langid", "langidopts",
-    "ids", "indexsorttitle", "keywords", "options", "presort", "related",
-    "relatedoptions", "relatedtype", "relatedstring", "sortkey", "sortname",
-    "sortshorthand", "sorttitle", "sortyear", "xdata", "xref",
+    "crossref",
+    "entryset",
+    "execute",
+    "gender",
+    "langid",
+    "langidopts",
+    "ids",
+    "indexsorttitle",
+    "keywords",
+    "options",
+    "presort",
+    "related",
+    "relatedoptions",
+    "relatedtype",
+    "relatedstring",
+    "sortkey",
+    "sortname",
+    "sortshorthand",
+    "sorttitle",
+    "sortyear",
+    "xdata",
+    "xref",
     # custom fields (Section 2.3.4)
     # name[a-c]
     # name[a-c]type
@@ -151,11 +262,35 @@ bibtex_special_keys = frozenset([
 #: BibLaTeX software keys (`Section 3 <biblatex_software_>`_). Most of these
 #: keys are already standard BibLaTeX keys from :data:`bibtex_standard_keys`.
 biblatex_software_keys = frozenset([
-    "abstract", "author", "date", "editor", "file", "doi", "eprint", "eprinttype",
-    "eprintclass", "hal_id", "hal_version", "license", "month", "note",
-    "institution", "introducedin", "organization", "publisher", "related",
-    "relatedtype", "relatedstring", "repository", "swhid", "subtitle",
-    "title", "url", "urldate", "version", "year",
+    "abstract",
+    "author",
+    "date",
+    "editor",
+    "file",
+    "doi",
+    "eprint",
+    "eprinttype",
+    "eprintclass",
+    "hal_id",
+    "hal_version",
+    "license",
+    "month",
+    "note",
+    "institution",
+    "introducedin",
+    "organization",
+    "publisher",
+    "related",
+    "relatedtype",
+    "relatedstring",
+    "repository",
+    "swhid",
+    "subtitle",
+    "title",
+    "url",
+    "urldate",
+    "version",
+    "year",
 ])
 
 #: A set of known BibLaTeX fields (as described in Section 2.2 of the `manual`_).
@@ -166,7 +301,8 @@ bibtex_keys = (
     | frozenset(bibtex_key_aliases)
     | bibtex_special_keys
     | biblatex_software_keys
-    | frozenset(papis.config.getlist("extra-bibtex-keys")))
+    | frozenset(papis.config.getlist("extra-bibtex-keys"))
+)
 
 #: A mapping of supported BibLaTeX entry types (see :data:`bibtex_types`) to
 #: BibLaTeX fields (see :data:`bibtex_keys`). Each value is a tuple of disjoint
@@ -176,17 +312,30 @@ bibtex_type_required_keys = {
     None: (),
     # regular types (Section 2.1.1)
     "article": (
-        {"author"}, {"title"}, {"journaltitle", "eprinttype"}, {"year", "date"}),
+        {"author"},
+        {"title"},
+        {"journaltitle", "eprinttype"},
+        {"year", "date"},
+    ),
     "book": ({"author"}, {"title"}, {"year", "date"}),
     "inbook": ({"author"}, {"title"}, {"booktitle"}, {"year", "date"}),
     "booklet": ({"author", "editor"}, {"title"}, {"year", "date"}),
     "collection": ({"editor"}, {"title"}, {"year", "date"}),
     "incollection": (
-        {"author"}, {"title"}, {"editor"}, {"booktitle"}, {"year", "date"}),
+        {"author"},
+        {"title"},
+        {"editor"},
+        {"booktitle"},
+        {"year", "date"},
+    ),
     "manual": ({"author", "editor"}, {"title"}, {"year", "date"}),
     "misc": ({"author", "editor"}, {"title"}, {"year", "date"}),
     "online": (
-        {"author", "editor"}, {"title"}, {"year", "date"}, {"doi", "eprint", "url"}),
+        {"author", "editor"},
+        {"title"},
+        {"year", "date"},
+        {"doi", "eprint", "url"},
+    ),
     "patent": ({"author"}, {"title"}, {"number"}, {"year", "date"}),
     "periodical": ({"editor"}, {"title"}, {"year", "date"}),
     "proceedings": ({"title"}, {"year", "date"}),
@@ -196,16 +345,19 @@ bibtex_type_required_keys = {
     # "set": (),
     "thesis": ({"author"}, {"title"}, {"type"}, {"institution"}, {"year", "date"}),
     "unpublished": ({"author"}, {"title"}, {"year", "date"}),
-
     # field aliases (Section 2.1.2)
     # NOTE: use the `bibtex_type_aliases` dict to replace before looking here
     # non-standard type (Section 2.1.3)
     # NOTE: these have no required keys
-
     # biblatex-software (Section 2)
     "software": ({"author", "editor"}, {"title"}, {"url"}, {"year"}),
     "softwareversion": (
-        {"author", "editor"}, {"title"}, {"url"}, {"version"}, {"year"}),
+        {"author", "editor"},
+        {"title"},
+        {"url"},
+        {"version"},
+        {"year"},
+    ),
     "softwaremodule": ({"author"}, {"subtitle"}, {"url"}, {"year"}),
     "codefragment": ({"url"},),
 }
@@ -283,14 +435,13 @@ bibtex_key_converter: dict[str, str] = {
     "conferenceName": "eventtitle",
     "place": "location",
     "publicationTitle": "journal",
-    "proceedingsTitle": "booktitle"
+    "proceedingsTitle": "booktitle",
 }
 
 #: A set of BibLaTeX fields to ignore when exporting from the Papis database.
 #: These can be extended with :confval:`bibtex-ignore-keys`.
-bibtex_ignore_keys = (
-    frozenset(["file"])
-    | frozenset(papis.config.getlist("bibtex-ignore-keys"))
+bibtex_ignore_keys = frozenset(["file"]) | frozenset(
+    papis.config.getlist("bibtex-ignore-keys")
 )
 
 #: A regex for acceptable characters to use in a reference string. These are
@@ -306,6 +457,7 @@ bibtex_verbatim_fields = frozenset({"doi", "eprint", "file", "pdf", "url", "urlr
 def _bibtexparser_version() -> str:
     try:
         from bibtexparser.latexenc import latex_to_unicode  # ty: ignore[import-not-found] # ruff: ignore[unused-import]
+
         return "v1"
     except ImportError:
         return "v2"
@@ -348,14 +500,26 @@ def _get_bibtexparser_key_conversion_v1() -> list[KeyConversionPair]:
         KeyConversionPair("ID", [{"key": "ref", "action": None}]),
         KeyConversionPair("ENTRYTYPE", [{"key": "type", "action": None}]),
         KeyConversionPair("link", [{"key": "url", "action": None}]),
-        KeyConversionPair("title", [{
-            "key": "title",
-            "action": lambda x: latex_to_unicode(x.replace("\n", " ")),
-            }]),
-        KeyConversionPair("author", [{
-            "key": "author_list",
-            "action": lambda author: split_authors_name([author], separator="and")
-            }]),
+        KeyConversionPair(
+            "title",
+            [
+                {
+                    "key": "title",
+                    "action": lambda x: latex_to_unicode(x.replace("\n", " ")),
+                }
+            ],
+        ),
+        KeyConversionPair(
+            "author",
+            [
+                {
+                    "key": "author_list",
+                    "action": lambda author: split_authors_name(
+                        [author], separator="and"
+                    ),
+                }
+            ],
+        ),
     ]
 
 
@@ -367,7 +531,8 @@ def _bibtex_to_dict_v1(bibtex: str) -> list[DocumentLike]:
             common_strings=True,
             ignore_nonstandard_types=False,
             homogenize_fields=False,
-            interpolate_strings=True)
+            interpolate_strings=True,
+        )
 
         if os.path.exists(bibtex):
             with open(bibtex, encoding="utf-8") as fd:
@@ -381,8 +546,10 @@ def _bibtex_to_dict_v1(bibtex: str) -> list[DocumentLike]:
     from papis.document import keyconversion_to_data
 
     key_conversion = _get_bibtexparser_key_conversion_v1()
-    return [keyconversion_to_data(key_conversion, entry, keep_unknown_keys=True)
-            for entry in entries]
+    return [
+        keyconversion_to_data(key_conversion, entry, keep_unknown_keys=True)
+        for entry in entries
+    ]
 
 
 @cache
@@ -395,21 +562,32 @@ def _get_bibtexparser_key_conversion_v2() -> list[KeyConversionPair]:
             {
                 "given": _strip_braces(" ".join([*author.first])),
                 "family": _strip_braces(
-                    " ".join([*author.von, *author.last, *author.jr])),
+                    " ".join([*author.von, *author.last, *author.jr])
+                ),
             }
             for author in authors.value
         ]
 
     return [
         KeyConversionPair("link", [{"key": "url"}]),  # ty: ignore[invalid-argument-type,missing-typed-dict-key]
-        KeyConversionPair("author", [{
-            "key": "author_list",
-            "action": bibtexparser_author_list,
-        }]),
-        KeyConversionPair("editor", [{
-            "key": "editor_list",
-            "action": bibtexparser_author_list,
-        }]),
+        KeyConversionPair(
+            "author",
+            [
+                {
+                    "key": "author_list",
+                    "action": bibtexparser_author_list,
+                }
+            ],
+        ),
+        KeyConversionPair(
+            "editor",
+            [
+                {
+                    "key": "editor_list",
+                    "action": bibtexparser_author_list,
+                }
+            ],
+        ),
     ]
 
 
@@ -433,7 +611,8 @@ def _get_latex_decoder(*, keep_braced_groups: bool = False) -> LatexNodes2Text:
     # need to set explicitly.
     latex_context = get_default_latex_context_db()
     latex_context.add_context_category(
-        "papis-defaults", prepend=True,
+        "papis-defaults",
+        prepend=True,
         macros=[MacroTextSpec("url", simplify_repl="%s")],
         specials=[SpecialsTextSpec("&", "&")],
     )
@@ -461,7 +640,8 @@ def _bibtex_to_dict_v2(bibtex: str) -> list[DocumentLike]:
                 # (https://github.com/sciunto-org/python-bibtexparser/issues/635), so we
                 # hide them
                 entry.fields = [
-                    field for field in fields
+                    field
+                    for field in fields
                     if field.key.lower() not in bibtex_verbatim_fields
                 ]
                 return super().transform_entry(entry, library)
@@ -497,9 +677,12 @@ def _bibtex_to_dict_v2(bibtex: str) -> list[DocumentLike]:
 
     result = []
     for entry in library.entries:
-        data = keyconversion_to_data(key_conversion, entry.fields_dict,
-                                     keep_unknown_keys=True,
-                                     default_action=bibtexparser_field_value)
+        data = keyconversion_to_data(
+            key_conversion,
+            entry.fields_dict,
+            keep_unknown_keys=True,
+            default_action=bibtexparser_field_value,
+        )
         data["ref"] = entry.key
         data["type"] = entry.entry_type
         result.append(data)
@@ -580,8 +763,7 @@ def bibtex_to_dict(bibtex: str | bytes) -> list[DocumentLike]:
         return _bibtex_to_dict_v1(bibtex)
 
 
-def ref_cleanup(ref: str,
-                ref_word_separator: str | None = None) -> str:
+def ref_cleanup(ref: str, ref_word_separator: str | None = None) -> str:
     """Function to cleanup reference strings so that they are accepted by BibLaTeX.
 
     This uses the :data:`ref_allowed_characters` to remove any disallowed characters
@@ -595,11 +777,13 @@ def ref_cleanup(ref: str,
     if ref_word_separator is None:
         ref_word_separator = papis.config.getstring("ref-word-separator")
 
-    ref = slugify.slugify(ref,
-                          lowercase=False,
-                          word_boundary=False,
-                          separator=ref_word_separator,
-                          regex_pattern=ref_allowed_characters)
+    ref = slugify.slugify(
+        ref,
+        lowercase=False,
+        word_boundary=False,
+        separator=ref_word_separator,
+        regex_pattern=ref_allowed_characters,
+    )
 
     # FIXME: we generally allow escaping these characters using `\:`, but slugify
     # seems to kindly replace the `\` by a `_` and leave the `:` alone in this case.
@@ -607,10 +791,13 @@ def ref_cleanup(ref: str,
     return str(ref).strip().replace("_:", ":").replace("__", "_").replace("_.", ".")
 
 
-def create_reference(doc: DocumentLike, *,
-                     ref_format: AnyString | None = None,
-                     ref_word_separator: str | None = None,
-                     force: bool = False) -> str:
+def create_reference(
+    doc: DocumentLike,
+    *,
+    ref_format: AnyString | None = None,
+    ref_word_separator: str | None = None,
+    force: bool = False,
+) -> str:
     """Try to create a reference for the document *doc*.
 
     If the document *doc* does not have a ``"ref"`` key, this function attempts
@@ -651,16 +838,14 @@ def create_reference(doc: DocumentLike, *,
 
     if not ref:
         # Just try to get something out of the data
-        ref = "{:.30}".format(
-              " ".join(string.capwords(str(d)) for d in doc.values()))
+        ref = "{:.30}".format(" ".join(string.capwords(str(d)) for d in doc.values()))
         ref = string.capwords(ref).replace(" ", "").strip()
 
     logger.debug("Generated ref '%s'.", ref)
     return ref_cleanup(ref, ref_word_separator=ref_word_separator)
 
 
-def author_list_to_author(doc: Document,
-                          author_list: list[dict[str, Any]]) -> str:
+def author_list_to_author(doc: Document, author_list: list[dict[str, Any]]) -> str:
     """Construct the BibTeX author field from the document's *author_list*.
 
     This function is similar to :func:`papis.document.author_list_to_author`,
@@ -680,8 +865,10 @@ def author_list_to_author(doc: Document,
 
     for author in author_list:
         if not isinstance(author, dict):
-            logger.error("Incorrect 'author_list' type (author is not a 'dict'): %s",
-                         describe(doc))
+            logger.error(
+                "Incorrect 'author_list' type (author is not a 'dict'): %s",
+                describe(doc),
+            )
             continue
 
         family = author.get("family")
@@ -705,4 +892,5 @@ def author_list_to_author(doc: Document,
 )
 def to_bibtex(document: Document, *, indent: int = 2) -> str:
     import papis.exporters.bibtex
+
     return papis.exporters.bibtex.to_bibtex(document, indent=indent)

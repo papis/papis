@@ -8,14 +8,16 @@ class ACMDownloader(Downloader):
 
     def __init__(self, url: str) -> None:
         super().__init__(
-            url, "acm",
+            url,
+            "acm",
             expected_document_extension="pdf",
             cookies={"gdpr": "true"},
-            )
+        )
 
     @classmethod
     def match(cls, url: str) -> Downloader | None:
         import re
+
         if re.match(r".*acm.org.*", url):
             return ACMDownloader(url)
         else:

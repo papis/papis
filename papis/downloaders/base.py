@@ -23,75 +23,90 @@ meta_equivalences: list[MetaEquivalence] = [
     {"tag": "title", "key": "title", "attrs": {}},
     # facebook
     {"tag": "meta", "key": "type", "attrs": {"property": "og:type"}},
-    {"tag": "meta",
-        "key": "abstract", "attrs": {"property": "og:description"}},
+    {"tag": "meta", "key": "abstract", "attrs": {"property": "og:description"}},
     {"tag": "meta", "key": "title", "attrs": {"property": "og:title"}},
     {"tag": "meta", "key": "url", "attrs": {"property": "og:url"}},
     # citation style
     # https://scholar.google.com/intl/en/scholar/inclusion.html#indexing
     {"tag": "meta", "key": "doi", "attrs": {"name": "citation_doi"}},
-    {"tag": "meta",
-        "key": "firstpage", "attrs": {"name": "citation_firstpage"}},
+    {"tag": "meta", "key": "firstpage", "attrs": {"name": "citation_firstpage"}},
     {"tag": "meta", "key": "lastpage", "attrs": {"name": "citation_lastpage"}},
-    {"tag": "meta",
-        "key": "url", "attrs": {"name": "citation_fulltext_html_url"}},
+    {"tag": "meta", "key": "url", "attrs": {"name": "citation_fulltext_html_url"}},
     {"tag": "meta", "key": "pdf_url", "attrs": {"name": "citation_pdf_url"}},
     {"tag": "meta", "key": "issn", "attrs": {"name": "citation_issn"}},
     {"tag": "meta", "key": "issue", "attrs": {"name": "citation_issue"}},
     {"tag": "meta", "key": "abstract", "attrs": {"name": "citation_abstract"}},
-    {"tag": "meta",
-        "key": "journal_abbrev", "attrs": {"name": "citation_journal_abbrev"}},
-    {"tag": "meta",
-        "key": "journal", "attrs": {"name": "citation_journal_title"}},
+    {
+        "tag": "meta",
+        "key": "journal_abbrev",
+        "attrs": {"name": "citation_journal_abbrev"},
+    },
+    {"tag": "meta", "key": "journal", "attrs": {"name": "citation_journal_title"}},
     {"tag": "meta", "key": "language", "attrs": {"name": "citation_language"}},
-    {"tag": "meta",
-        "key": "online_date", "attrs": {"name": "citation_online_date"}},
-    {"tag": "meta",
+    {"tag": "meta", "key": "online_date", "attrs": {"name": "citation_online_date"}},
+    {
+        "tag": "meta",
         "key": "publication_date",
-        "attrs": {"name": "citation_publication_date"}},
-    {"tag": "meta",
-        "key": "publisher", "attrs": {"name": "citation_publisher"}},
+        "attrs": {"name": "citation_publication_date"},
+    },
+    {"tag": "meta", "key": "publisher", "attrs": {"name": "citation_publisher"}},
     {"tag": "meta", "key": "title", "attrs": {"name": "citation_title"}},
     {"tag": "meta", "key": "volume", "attrs": {"name": "citation_volume"}},
     # dc.{id} style
-    {"tag": "meta",
+    {
+        "tag": "meta",
         "key": "publisher",
-        "attrs": {"name": re.compile(r"dc.publisher", re.I)}},
-    {"tag": "meta",
+        "attrs": {"name": re.compile(r"dc.publisher", re.I)},
+    },
+    {
+        "tag": "meta",
         "key": "publisher",
-        "attrs": {"name": re.compile(r".*st.publisher.*", re.I)}},
-    {"tag": "meta",
-        "key": "date", "attrs": {"name": re.compile(r"dc.date", re.I)}},
-    {"tag": "meta",
-        "key": "language", "attrs": {"name": re.compile(r"dc.language", re.I)}},
-    {"tag": "meta",
+        "attrs": {"name": re.compile(r".*st.publisher.*", re.I)},
+    },
+    {"tag": "meta", "key": "date", "attrs": {"name": re.compile(r"dc.date", re.I)}},
+    {
+        "tag": "meta",
+        "key": "language",
+        "attrs": {"name": re.compile(r"dc.language", re.I)},
+    },
+    {
+        "tag": "meta",
         "key": "issue",
-        "attrs": {"name": re.compile(r"dc.citation.issue", re.I)}},
-    {"tag": "meta",
-            "key": "volume",
-            "attrs": {"name": re.compile(r"dc.citation.volume", re.I)}},
-    {"tag": "meta",
-            "key": "keywords",
-            "attrs": {"name": re.compile(r"dc.subject", re.I)}},
-    {"tag": "meta",
-            "key": "title", "attrs": {"name": re.compile(r"dc.title", re.I)}},
-    {"tag": "meta",
-            "key": "type", "attrs": {"name": re.compile(r"dc.type", re.I)}},
-    {"tag": "meta",
-            "key": "abstract",
-            "attrs": {"name": re.compile(r"dc.description", re.I)}},
-    {"tag": "meta",
-            "key": "abstract",
-            "attrs": {"name": re.compile(r"dc.description.abstract", re.I)}},
-    {"tag": "meta",
-            "key": "journal_abbrev",
-            "attrs": {"name": re.compile(r"dc.relation.ispartof", re.I)}},
-    {"tag": "meta",
-            "key": "year", "attrs": {"name": re.compile(r"dc.issued", re.I)}},
-    {"tag": "meta",
-            "key": "doi",
-            "attrs": {"name": re.compile(r"dc.identifier", re.I),
-                      "scheme": "doi"}},
+        "attrs": {"name": re.compile(r"dc.citation.issue", re.I)},
+    },
+    {
+        "tag": "meta",
+        "key": "volume",
+        "attrs": {"name": re.compile(r"dc.citation.volume", re.I)},
+    },
+    {
+        "tag": "meta",
+        "key": "keywords",
+        "attrs": {"name": re.compile(r"dc.subject", re.I)},
+    },
+    {"tag": "meta", "key": "title", "attrs": {"name": re.compile(r"dc.title", re.I)}},
+    {"tag": "meta", "key": "type", "attrs": {"name": re.compile(r"dc.type", re.I)}},
+    {
+        "tag": "meta",
+        "key": "abstract",
+        "attrs": {"name": re.compile(r"dc.description", re.I)},
+    },
+    {
+        "tag": "meta",
+        "key": "abstract",
+        "attrs": {"name": re.compile(r"dc.description.abstract", re.I)},
+    },
+    {
+        "tag": "meta",
+        "key": "journal_abbrev",
+        "attrs": {"name": re.compile(r"dc.relation.ispartof", re.I)},
+    },
+    {"tag": "meta", "key": "year", "attrs": {"name": re.compile(r"dc.issued", re.I)}},
+    {
+        "tag": "meta",
+        "key": "doi",
+        "attrs": {"name": re.compile(r"dc.identifier", re.I), "scheme": "doi"},
+    },
 ]
 
 
@@ -135,15 +150,14 @@ def parse_meta_authors(soup: BeautifulSoup) -> list[dict[str, Any]]:
     authors = soup.find_all(name="meta", attrs={"name": "citation_author"})
     if not authors:
         authors = soup.find_all(
-            name="meta", attrs={"name": re.compile(r"dc.creator", re.I)})
+            name="meta", attrs={"name": re.compile(r"dc.creator", re.I)}
+        )
 
     if not authors:
         return []
 
     # find affiliation tags
-    affs = soup.find_all(
-        name="meta",
-        attrs={"name": "citation_author_institution"})
+    affs = soup.find_all(name="meta", attrs={"name": "citation_author_institution"})
 
     if affs and len(authors) == len(affs):
         authors_and_affs: Iterator[tuple[Any, Any]] = zip(authors, affs, strict=True)
@@ -162,6 +176,6 @@ def parse_meta_authors(soup: BeautifulSoup) -> list[dict[str, Any]]:
             "given": fullname["given"],
             "family": fullname["family"],
             "affiliation": affiliation,
-            })
+        })
 
     return author_list

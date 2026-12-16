@@ -36,12 +36,15 @@ def _download_style(name: str) -> None:
     from papis.utils import get_session
 
     with get_session() as session:
-        response = session.get(ZOTERO_CSL_STYLE_URL.format(name),
-                               allow_redirects=True)
+        response = session.get(ZOTERO_CSL_STYLE_URL.format(name), allow_redirects=True)
 
     if not response.ok:
-        logger.error("Could not download style '%s'. (HTTPS status: %s %d)",
-                     name, response.reason, response.status_code)
+        logger.error(
+            "Could not download style '%s'. (HTTPS status: %s %d)",
+            name,
+            response.reason,
+            response.status_code,
+        )
         return
 
     if not os.path.exists(styles_folder):
@@ -116,7 +119,7 @@ def to_csl(doc: Document) -> Reference:
             # NOTE: this just tries to remove any double dashes from the pages
             csl_value = "-".join([
                 p for page in value.split("-") if (p := page.strip())
-                ])
+            ])
         elif key == "author":
             # FIXME: CSL supports the full 'first + von + last + jr' split naming
             csl_value = [
@@ -163,9 +166,11 @@ def normalize_style_path(name: str) -> str:
     return ""
 
 
-def export_documents(documents: list[Document],
-                     style_name: str | None = None,
-                     formatter_name: str | None = None) -> list[str]:
+def export_documents(
+    documents: list[Document],
+    style_name: str | None = None,
+    formatter_name: str | None = None,
+) -> list[str]:
     if style_name is None:
         style_name = papis.config.getstring("csl-style")
 
@@ -177,9 +182,12 @@ def export_documents(documents: list[Document],
         style_name = normalize_style_path(style_name)
 
     if not os.path.exists(style_name):
-        logger.error("Cannot find style '%s'. You can download or create this "
-                     "style yourself and place it in '%s'.",
-                     os.path.basename(style_name), get_styles_folder())
+        logger.error(
+            "Cannot find style '%s'. You can download or create this "
+            "style yourself and place it in '%s'.",
+            os.path.basename(style_name),
+            get_styles_folder(),
+        )
         return []
 
     from citeproc.source import BibliographySource
@@ -198,17 +206,20 @@ def export_documents(documents: list[Document],
 
     fmt = getattr(formatter, formatter_name, None)
     if fmt is None:
-        logger.error("Formatter '%s' is not supported for CSL export. "
-                     "Check your 'csl-formatter' setting in the configuration file.",
-                     formatter_name)
+        logger.error(
+            "Formatter '%s' is not supported for CSL export. "
+            "Check your 'csl-formatter' setting in the configuration file.",
+            formatter_name,
+        )
         return []
 
     style = CitationStylesStyle(style_name, validate=False)
     bib = CitationStylesBibliography(style, source, fmt)
 
     def warn(item: CitationItem) -> None:
-        logger.warning("Reference with key '%s' not found in the bibliography",
-                       item.key)
+        logger.warning(
+            "Reference with key '%s' not found in the bibliography", item.key
+        )
 
     citations = [Citation([CitationItem(doc["ref"])]) for doc in documents]
     for citation in citations:
@@ -221,8 +232,11 @@ def export_documents(documents: list[Document],
         items = bib.bibliography()
     except AttributeError as exc:
         # NOTE: citeproc-py doesn't support all known styles, so the export can fail
-        logger.error("Failed to export citations to CSL style '%s'.",
-                     os.path.basename(style_name), exc_info=exc)
+        logger.error(
+            "Failed to export citations to CSL style '%s'.",
+            os.path.basename(style_name),
+            exc_info=exc,
+        )
         return []
 
     return [str(item).replace("..", ".") for item in items]
@@ -241,7 +255,7 @@ def exporter(documents: list[Document]) -> str:
     style_name = papis.config.getstring("csl-style")
 
     return "\n\n".join(
-        export_documents(documents,
-                         style_name=style_name,
-                         formatter_name=formatter_name)
+        export_documents(
+            documents, style_name=style_name, formatter_name=formatter_name
+        )
     ).strip()

@@ -14,6 +14,7 @@ PAPIS_DB_BACKENDS = ["papis", "sqlite"]
 
 try:
     import whoosh  # ruff:ignore[unused-import]
+
     PAPIS_DB_BACKENDS.append("whoosh")
 except ImportError:
     pass
@@ -80,13 +81,15 @@ def test_database_add(tmp_library: TemporaryLibrary) -> None:
     ndocs = len(docs)
 
     from papis.document import from_data
+
     doc = from_data({
         "author": "A. Litt and C. Eliasmith and F. W. Kroon and S. Weinstein",
         "title": "Is the Brain a Quantum Computer?",
         "journal": "Cognitive Science",
-        })
+    })
 
     import tempfile
+
     with tempfile.TemporaryDirectory(dir=tmp_library.tmpdir) as tmp:
         doc.set_folder(tmp)
         doc.save()

@@ -50,6 +50,7 @@ Command-line interface
 .. click:: papis.commands.run:cli
     :prog: papis run
 """
+
 from __future__ import annotations
 
 import shlex
@@ -73,19 +74,22 @@ def run(folder: str, command: list[str] | None = None) -> None:
     try:
         run_command(command, cwd=folder, wait=True)
     except subprocess.CalledProcessError as exc:
-        logger.error("Command '%s' exited with code %d.",
-                     shlex.join(exc.cmd), exc.returncode)
+        logger.error(
+            "Command '%s' exited with code %d.", shlex.join(exc.cmd), exc.returncode
+        )
         raise SystemExit(exc.returncode) from exc
 
 
 @click.command("run", context_settings={"ignore_unknown_options": True})
 @click.help_option("--help", "-h")
 @click.option(
-    "--pick", "-p",
+    "--pick",
+    "-p",
     help="Give a query to pick a document to run the command in its folder.",
     metavar="<QUERY>",
     type=str,
-    default="")
+    default="",
+)
 @papis.cli.sort_option()
 @papis.cli.doc_folder_option()
 @papis.cli.all_option()
@@ -94,21 +98,26 @@ def run(folder: str, command: list[str] | None = None) -> None:
     default=None,
     type=str,
     metavar="<PREFIX>",
-    help="Prefix shell commands by a prefix command.")
+    help="Prefix shell commands by a prefix command.",
+)
 @click.argument("run_command", metavar="<COMMANDS>", nargs=-1)
-def cli(run_command: list[str],
-        pick: str,
-        sort_field: str,
-        sort_reverse: bool,
-        prefix: str | None,
-        doc_folder: tuple[str, ...],
-        _all: bool) -> None:
+def cli(
+    run_command: list[str],
+    pick: str,
+    sort_field: str,
+    sort_reverse: bool,
+    prefix: str | None,
+    doc_folder: tuple[str, ...],
+    _all: bool,
+) -> None:
     """Run an arbitrary shell command in the library or command folder."""
 
     from papis.database import get_database
+
     db = get_database()
 
     from papis.document import from_folder, sort
+
     documents = []
 
     if doc_folder:
@@ -121,6 +130,7 @@ def cli(run_command: list[str],
 
     if not _all and pick:
         from papis.pick import pick_doc
+
         documents = pick_doc(documents)
 
     if _all and not pick:

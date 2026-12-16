@@ -19,6 +19,7 @@ def test_simple_command() -> None:
 
 def test_command_line_prompt() -> None:
     from papis.tui.picker.widgets import Command, CommandLinePrompt
+
     cmds = [Command("test", lambda c: 1 + 1)]
     prompt = CommandLinePrompt(commands=cmds)
 
@@ -26,8 +27,7 @@ def test_command_line_prompt() -> None:
     prompt.trigger()
 
     prompt.text = "est"
-    with pytest.raises(Exception,
-                       match=r"No command found for 'est'"):
+    with pytest.raises(Exception, match=r"No command found for 'est'"):
         prompt.trigger()
 
     prompt.text = ""
@@ -39,6 +39,5 @@ def test_command_line_prompt() -> None:
     assert prompt.text == ""
 
     prompt.text = "test"
-    with pytest.raises(Exception,
-                       match="More than one command matches the input"):
+    with pytest.raises(Exception, match="More than one command matches the input"):
         prompt.trigger()

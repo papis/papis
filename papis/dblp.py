@@ -42,6 +42,7 @@ DBLP_TYPE_TO_BIBTEX = {
 
 def _dblp_journal(name: str) -> str | None:
     import json
+
     result = json.loads(search(query=f"{name}$", api="venue"))
 
     hits = result["result"]["hits"].get("hit")
@@ -54,6 +55,7 @@ def _dblp_journal(name: str) -> str | None:
 
 def _dblp_authors(entries: dict[str, Any]) -> list[dict[str, Any]]:
     from papis.document import split_author_name
+
     return [split_author_name(author["text"]) for author in entries["author"]]
 
 
@@ -70,22 +72,28 @@ def _get_dblp_key_conversion() -> list[KeyConversionPair]:
         KeyConversionPair("doi", [{"key": "doi", "action": None}]),
         KeyConversionPair("url", [{"key": "url", "action": None}]),
         KeyConversionPair("type", [{"key": "type", "action": DBLP_TYPE_TO_BIBTEX.get}]),
-        KeyConversionPair("venue", [
-            {"key": "journal", "action": _dblp_journal},
-        ]),
-        KeyConversionPair("authors", [
-            {"key": "author_list", "action": _dblp_authors},
-        ]),
+        KeyConversionPair(
+            "venue",
+            [
+                {"key": "journal", "action": _dblp_journal},
+            ],
+        ),
+        KeyConversionPair(
+            "authors",
+            [
+                {"key": "author_list", "action": _dblp_authors},
+            ],
+        ),
     ]
 
 
 def search(
-        query: str = "",
-        output_format: str = "json",
-        max_results: int = 30,
-        max_completions: int = 10,
-        api: str = "publ",
-        ) -> str:
+    query: str = "",
+    output_format: str = "json",
+    max_results: int = 30,
+    max_completions: int = 10,
+    api: str = "publ",
+) -> str:
     """Query one of the DBLP APIs.
 
     :param query: a DBLP compatible query string (see the
@@ -104,17 +112,18 @@ def search(
     if not (0 < max_results <= DBLP_MAX_RESULTS):
         raise ValueError(
             f"Cannot request more than {DBLP_MAX_RESULTS} results (got {max_results})"
-            )
+        )
 
     if not (0 < max_completions <= DBLP_MAX_COMPLETIONS):
         raise ValueError(
             f"Cannot request more than {DBLP_MAX_COMPLETIONS} completions "
-            f"(got {max_completions})")
+            f"(got {max_completions})"
+        )
 
     if output_format not in DBLP_FORMATS:
         raise ValueError(
             f"Unsupported format: '{output_format}' (expected {DBLP_FORMATS})"
-            )
+        )
 
     url = DBLP_API_ENDPOINTS.get(api.lower())
     if url is None:
@@ -131,22 +140,26 @@ def search(
                 "h": str(max_results),
                 "f": "0",
                 "c": str(max_completions),
-            })
+            },
+        )
 
     return response.content.decode()
 
 
 def get_data(query: str = "", max_results: int = 30) -> list[dict[str, Any]]:
     import json
+
     response = json.loads(
         search(query=query, output_format="json", max_results=max_results)
-        )
+    )
     result = response.get("result")
     hits = result["hits"].get("hit")
 
     if hits is None:
-        logger.error("Could not retrieve results from DBLP. Error: '%s'.",
-                     result["status"]["text"])
+        logger.error(
+            "Could not retrieve results from DBLP. Error: '%s'.",
+            result["status"]["text"],
+        )
         return []
 
     from papis.document import keyconversion_to_data

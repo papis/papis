@@ -41,11 +41,19 @@ def run(name: str, *args: Any, **kwargs: Any) -> None:
         try:
             callback(*args, **kwargs)
         except TypeError as exc:
-            logger.error("Callback '%s' for hook '%s' got unexpected arguments.",
-                         callback.__name__, hook_name, exc_info=exc)
+            logger.error(
+                "Callback '%s' for hook '%s' got unexpected arguments.",
+                callback.__name__,
+                hook_name,
+                exc_info=exc,
+            )
         except Exception as exc:
-            logger.error("Callback '%s' for hook '%s' failed.",
-                         callback.__name__, hook_name, exc_info=exc)
+            logger.error(
+                "Callback '%s' for hook '%s' failed.",
+                callback.__name__,
+                hook_name,
+                exc_info=exc,
+            )
 
 
 def add(name: str, fun: Callable[..., None]) -> None:

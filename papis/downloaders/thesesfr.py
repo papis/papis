@@ -19,8 +19,9 @@ class TheseFrDownloader(Downloader):
         # ID format ("nnt" in french). Not specified in the docs, but it's
         # the pattern that all the published theses until now follow.
         # https://documentation.abes.fr/aidetheses/thesesfr/index.html
-        if re.match(r"(?:https?://(:?www\.)?theses\.fr/)?(\d{4}[A-Z]{3,5}\d{3,5})",
-                    url):
+        if re.match(
+            r"(?:https?://(:?www\.)?theses\.fr/)?(\d{4}[A-Z]{3,5}\d{3,5})", url
+        ):
             return TheseFrDownloader(url)
         else:
             return None

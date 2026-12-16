@@ -60,6 +60,7 @@ Command-line interface
 .. click:: papis.commands.browse:cli
     :prog: papis browse
 """
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -99,8 +100,7 @@ def run(document: Document, browse: bool = True) -> str | None:
         if "doi" == key:
             url = "https://doi.org/{}".format(document["doi"])
         elif "ads" == key:
-            url = ("https://ui.adsabs.harvard.edu/abs/%22{}%22"
-                   .format(document["doi"]))
+            url = "https://ui.adsabs.harvard.edu/abs/%22{}%22".format(document["doi"])
         elif "isbn" == key:
             url = "https://isbnsearch.org/isbn/{}".format(document["isbn"])
         elif key != "search-engine":
@@ -110,15 +110,19 @@ def run(document: Document, browse: bool = True) -> str | None:
 
     if not url or key == "search-engine":
         import urllib.parse
+
         params = {
             "q": papis.format.format(
                 papis.config.getformatpattern("browse-query-format"),
                 document,
-                default="{} {}".format(document["author"], document["title"]))
+                default="{} {}".format(document["author"], document["title"]),
+            )
         }
-        url = (papis.config.getstring("search-engine")
-               + "/?"
-               + urllib.parse.urlencode(params))
+        url = (
+            papis.config.getstring("search-engine")
+            + "/?"
+            + urllib.parse.urlencode(params)
+        )
 
     if browse:
         from papis.utils import general_open
@@ -135,29 +139,36 @@ def run(document: Document, browse: bool = True) -> str | None:
 @click.help_option("--help", "-h")
 @papis.cli.query_argument()
 @papis.cli.sort_option()
-@click.option("-k", "--key", default="",
-              help="Use this key as the URL to open in the browser "
-                   "(e.g. doi, url, doc_url).")
+@click.option(
+    "-k",
+    "--key",
+    default="",
+    help="Use this key as the URL to open in the browser (e.g. doi, url, doc_url).",
+)
 @papis.cli.bool_flag(
-    "-n", "--print", "_print",
-    help="Just print out the URL, do not open it in a browser.")
+    "-n",
+    "--print",
+    "_print",
+    help="Just print out the URL, do not open it in a browser.",
+)
 @papis.cli.all_option()
 @papis.cli.doc_folder_option()
-def cli(query: str,
-        key: str,
-        _all: bool,
-        _print: bool,
-        doc_folder: tuple[str, ...],
-        sort_field: str | None,
-        sort_reverse: bool) -> None:
+def cli(
+    query: str,
+    key: str,
+    _all: bool,
+    _print: bool,
+    doc_folder: tuple[str, ...],
+    sort_field: str | None,
+    sort_reverse: bool,
+) -> None:
     """Open a document URL in a browser."""
-    documents = papis.cli.handle_doc_folder_query_all_sort(query,
-                                                           doc_folder,
-                                                           sort_field,
-                                                           sort_reverse,
-                                                           _all)
+    documents = papis.cli.handle_doc_folder_query_all_sort(
+        query, doc_folder, sort_field, sort_reverse, _all
+    )
     if not documents:
         from papis.strings import no_documents_retrieved_message
+
         logger.warning(no_documents_retrieved_message)
         return
 

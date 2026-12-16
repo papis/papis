@@ -32,6 +32,7 @@ Command Options
     A list of key values to be checked by default by the command
     ``check``. E.g: ``check-keys = ["author", "doi"]``.
 """
+
 from __future__ import annotations
 
 import os
@@ -82,9 +83,10 @@ def check_files(document: Document) -> bool:
     return True
 
 
-def run(keys: Sequence[str],
-        documents: Sequence[Document],
-        ) -> Sequence[dict[str, Any]]:
+def run(
+    keys: Sequence[str],
+    documents: Sequence[Document],
+) -> Sequence[dict[str, Any]]:
     result = []
     for document in documents:
         for key in keys:
@@ -103,10 +105,12 @@ def run(keys: Sequence[str],
 @click.help_option("--help", "-h")
 @papis.cli.query_argument()
 @click.option(
-    "--key", "-k", "keys",
+    "--key",
+    "-k",
+    "keys",
     help="Space separated fields to check against",
     multiple=True,
-    default=lambda: papis.config.getlist("keys", section="check")
+    default=lambda: papis.config.getlist("keys", section="check"),
 )
 def cli(query: str, keys: list[str]) -> None:
     """Check document from a given library"""

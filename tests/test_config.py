@@ -34,9 +34,11 @@ def test_get_config_paths(tmp_config: TemporaryConfiguration) -> None:
     assert papis.config.get_scripts_folder() == scriptsdir
 
 
-def test_get_config_home(tmp_config: TemporaryConfiguration,
-                         monkeypatch: pytest.MonkeyPatch) -> None:
+def test_get_config_home(
+    tmp_config: TemporaryConfiguration, monkeypatch: pytest.MonkeyPatch
+) -> None:
     import papis.config
+
     assert re.match(r".+papis", papis.config.get_config_home()) is not None
 
 
@@ -53,6 +55,7 @@ def test_config_interpolation() -> None:
 
 def test_set(tmp_config: TemporaryConfiguration) -> None:
     import papis.config
+
     papis.config.set("nonexistenkey", "rofi")
     assert papis.config.get("nonexistenkey") == "rofi"
 
@@ -62,6 +65,7 @@ def test_set(tmp_config: TemporaryConfiguration) -> None:
 
 def test_get(tmp_config: TemporaryConfiguration) -> None:
     import papis.config
+
     section = papis.config.get_general_settings_name()
     libname = papis.config.get_lib_name()
 
@@ -94,6 +98,7 @@ def test_get(tmp_config: TemporaryConfiguration) -> None:
     assert papis.config.getboolean("test_getbool", section=section) is False
 
     import papis.exceptions
+
     with pytest.raises(papis.exceptions.DefaultSettingValueMissing):
         papis.config.get("_unknown_key")
 
@@ -108,8 +113,7 @@ def test_get_types(tmp_config: TemporaryConfiguration) -> None:
     assert val_int == 1
 
     papis.config.set("int_config", "x")
-    with pytest.raises(ValueError,
-                       match="Key 'int_config' should be an integer"):
+    with pytest.raises(ValueError, match="Key 'int_config' should be an integer"):
         _ = papis.config.getint("int_config")
 
     # getfloat
@@ -120,8 +124,7 @@ def test_get_types(tmp_config: TemporaryConfiguration) -> None:
     assert val_float == 3.1415  # ruff:ignore[float-equality-comparison]
 
     papis.config.set("float_config", "not1")
-    with pytest.raises(ValueError,
-                       match="Key 'float_config' should be a float"):
+    with pytest.raises(ValueError, match="Key 'float_config' should be a float"):
         _ = papis.config.getfloat("float_config")
 
     # getboolean
@@ -131,13 +134,13 @@ def test_get_types(tmp_config: TemporaryConfiguration) -> None:
     assert val_bool
 
     papis.config.set("boolean_config", "not1")
-    with pytest.raises(ValueError,
-                       match="Key 'boolean_config' should be a boolean"):
+    with pytest.raises(ValueError, match="Key 'boolean_config' should be a boolean"):
         _ = papis.config.getboolean("boolean_config")
 
 
-def test_get_configuration(tmp_config: TemporaryConfiguration,
-                           monkeypatch: pytest.MonkeyPatch) -> None:
+def test_get_configuration(
+    tmp_config: TemporaryConfiguration, monkeypatch: pytest.MonkeyPatch
+) -> None:
     import papis.config
 
     general_name = papis.config.get_general_settings_name()
@@ -186,9 +189,7 @@ def test_set_lib_non_existing(tmp_config: TemporaryConfiguration) -> None:
     import papis.config
 
     lib = "non-existing-library"
-    with pytest.raises(
-            Exception,
-            match=f"Library '{lib}' does not seem to exist"):
+    with pytest.raises(Exception, match=f"Library '{lib}' does not seem to exist"):
         papis.config.set_lib_from_name(lib)
 
 
@@ -206,9 +207,9 @@ def test_set_lib_from_real_lib(tmp_config: TemporaryConfiguration) -> None:
     import papis.config
 
     libname = "test-set-lib"
-    papis.config.set("dir",
-                     papis.config.escape_interp(tmp_config.libdir),
-                     section=libname)
+    papis.config.set(
+        "dir", papis.config.escape_interp(tmp_config.libdir), section=libname
+    )
 
     assert tmp_config.libdir is not None
     assert os.path.exists(tmp_config.libdir)
@@ -218,15 +219,16 @@ def test_set_lib_from_real_lib(tmp_config: TemporaryConfiguration) -> None:
 
 
 def test_get_lib_from_name_matches_existing_lib(
-        tmp_config: TemporaryConfiguration) -> None:
+    tmp_config: TemporaryConfiguration,
+) -> None:
     import papis.config
 
     assert tmp_config.libdir is not None
 
     libname = "mylib"
-    papis.config.set("dir",
-                     papis.config.escape_interp(tmp_config.libdir),
-                     section=libname)
+    papis.config.set(
+        "dir", papis.config.escape_interp(tmp_config.libdir), section=libname
+    )
 
     lib = papis.config.get_lib_from_name(tmp_config.libdir)
     assert lib.name == libname
@@ -242,6 +244,7 @@ def test_reset_configuration(tmp_config: TemporaryConfiguration) -> None:
     assert isinstance(config, papis.config.Configuration)
 
     import papis.exceptions
+
     with pytest.raises(papis.exceptions.DefaultSettingValueMissing):
         papis.config.get("test_reset_configuration")
 
@@ -260,9 +263,8 @@ def test_get_default_settings(tmp_config: TemporaryConfiguration) -> None:
 
 def test_register_default_settings(tmp_config: TemporaryConfiguration) -> None:
     import papis.config
-    papis.config.register_default_settings(
-        {"scihub": {"command": "open"}}
-    )
+
+    papis.config.register_default_settings({"scihub": {"command": "open"}})
     assert papis.config.get("command", section="scihub") == "open"
 
     papis.config.set("scihub-command", "edit")
@@ -274,9 +276,7 @@ def test_register_default_settings(tmp_config: TemporaryConfiguration) -> None:
     assert papis.config.get("hubhub") == 42
     assert papis.config.get("info-name") is not None
     assert not papis.config.get("default-library") == "mag"
-    assert (
-        papis.config.get_default_settings()["settings"]["default-library"]
-        == "mag")
+    assert papis.config.get_default_settings()["settings"]["default-library"] == "mag"
 
 
 def test_get_list(tmp_config: TemporaryConfiguration) -> None:
@@ -303,14 +303,14 @@ def test_get_list(tmp_config: TemporaryConfiguration) -> None:
 
     from papis.exceptions import UnexpectedSettingTypeError
 
-    with pytest.raises(UnexpectedSettingTypeError,
-                       match="must be a valid Python object"):
+    with pytest.raises(
+        UnexpectedSettingTypeError, match="must be a valid Python object"
+    ):
         papis.config.getlist("super-key-list")
 
     papis.config.set("super-key-list", "2")
     assert papis.config.get("super-key-list") == "2"
     assert papis.config.getint("super-key-list") == 2
 
-    with pytest.raises(UnexpectedSettingTypeError,
-                       match="must be a valid Python list"):
+    with pytest.raises(UnexpectedSettingTypeError, match="must be a valid Python list"):
         papis.config.getlist("super-key-list")

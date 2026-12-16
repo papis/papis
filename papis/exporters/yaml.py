@@ -18,6 +18,7 @@ def exporter(documents: list[Document]) -> str:
     string = yaml.dump_all(
         [to_dict(document) for document in documents],
         allow_unicode=True,
-        explicit_start=True)
+        explicit_start=True,
+    )
 
     return str(string)

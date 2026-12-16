@@ -33,7 +33,7 @@ class ColoramaFormatter(logging.Formatter):
         #: used with ``logger.info(..., exc_info=ext)``.
         self.full_tb: bool = full_tb
 
-    def formatException(self, ei: tuple[Any, ...]) -> str:    # ruff:ignore[non-lowercase-function-name]
+    def formatException(self, ei: tuple[Any, ...]) -> str:  # ruff:ignore[non-lowercase-function-name]
         """Format and return the specified exception information as a string.
 
         If :attr:`full_tb` is *True*, then the full traceback is shown. Otherwise,
@@ -56,7 +56,8 @@ class ColoramaFormatter(logging.Formatter):
 
             return (
                 f"(Caught exception '{ei[0].__name__}: {msg}'. "
-                "Use `--log DEBUG` to see traceback)")
+                "Use `--log DEBUG` to see traceback)"
+            )
 
     def format(self, record: logging.LogRecord) -> str:
         """Format the specified record as text.
@@ -76,7 +77,8 @@ class ColoramaFormatter(logging.Formatter):
             record.levelname = (
                 f"{LEVEL_TO_COLOR[record.levelname]}"
                 f"{record.levelname}"
-                f"{c.Style.RESET_ALL}")
+                f"{c.Style.RESET_ALL}"
+            )
 
         if record.name.startswith("papis."):
             record.name = record.name[6:]
@@ -96,7 +98,7 @@ def _disable_color(color: str = "auto") -> bool:
         or (color == "auto" and not sys.stdout.isatty())
         # NOTE: https://no-color.org/
         or (color == "auto" and "NO_COLOR" in os.environ)
-        )
+    )
 
 
 @contextmanager
@@ -113,10 +115,12 @@ def quiet(name: str, level: int = logging.WARNING) -> Generator[None]:
         logger.setLevel(previous_level)
 
 
-def setup(level: int | str | None = None,
-          color: str | None = None,
-          logfile: str | None = None,
-          verbose: bool | None = None) -> None:
+def setup(
+    level: int | str | None = None,
+    color: str | None = None,
+    logfile: str | None = None,
+    verbose: bool | None = None,
+) -> None:
     """Set up formatting and handlers for the root level Papis logger.
 
     :param level: default logging level (see :mod:`logging`). By default, this
@@ -188,10 +192,12 @@ def setup(level: int | str | None = None,
     logger.addHandler(handler)
 
 
-def reset(level: int | str | None = None,
-          color: str | None = None,
-          logfile: str | None = None,
-          verbose: bool | None = None) -> None:
+def reset(
+    level: int | str | None = None,
+    color: str | None = None,
+    logfile: str | None = None,
+    verbose: bool | None = None,
+) -> None:
     """Reset the root level Papis logger.
 
     This function removes all the custom handlers and resets the logger

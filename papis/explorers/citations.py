@@ -15,16 +15,15 @@ logger = papis.logging.get_logger(__name__)
 @as_explorer("citations")
 @papis.cli.query_argument()
 @papis.cli.doc_folder_option()
-@papis.cli.bool_flag(
-    "-b",
-    "--cited-by",
-    help="Explore the cited-by citations.")
+@papis.cli.bool_flag("-b", "--cited-by", help="Explore the cited-by citations.")
 @papis.cli.all_option()
-def cli(ctx: click.Context,
-        query: str,
-        doc_folder: tuple[str, ...],
-        cited_by: bool,
-        _all: bool) -> None:
+def cli(
+    ctx: click.Context,
+    query: str,
+    doc_folder: tuple[str, ...],
+    cited_by: bool,
+    _all: bool,
+) -> None:
     """
     Query the citations for a paper.
 

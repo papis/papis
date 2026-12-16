@@ -13,16 +13,18 @@ if TYPE_CHECKING:
 
 IOPSCIENCE_URLS = (
     "https://iopscience.iop.org/article/10.1088/0026-1394/12/4/002",
-    "https://iopscience.iop.org/article/10.1088/1748-605X/ab007b"
-    )
+    "https://iopscience.iop.org/article/10.1088/1748-605X/ab007b",
+)
 
 
 @pytest.mark.skip(reason="iopscience.iop.org blocked by radware captcha")
 @pytest.mark.parametrize("url", IOPSCIENCE_URLS)
-def test_iop_science_fetch(tmp_config: TemporaryConfiguration,
-                           resource_cache: ResourceCache,
-                           monkeypatch: pytest.MonkeyPatch,
-                           url: str) -> None:
+def test_iop_science_fetch(
+    tmp_config: TemporaryConfiguration,
+    resource_cache: ResourceCache,
+    monkeypatch: pytest.MonkeyPatch,
+    url: str,
+) -> None:
     cls = get_downloader_by_name("iopscience")
     assert cls is IOPscienceDownloader
 
@@ -33,8 +35,9 @@ def test_iop_science_fetch(tmp_config: TemporaryConfiguration,
     infile = f"IOPScience_{uid}.html"
     outfile = f"IOPScience_{uid}_Out.json"
 
-    monkeypatch.setattr(down, "_get_body",
-                        lambda: resource_cache.get_remote_resource(infile, url))
+    monkeypatch.setattr(
+        down, "_get_body", lambda: resource_cache.get_remote_resource(infile, url)
+    )
     monkeypatch.setattr(down, "download_document", lambda: None)
 
     down.fetch()

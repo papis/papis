@@ -21,6 +21,7 @@ a document. However, for this script the following formats are supported:
   e.g. ``"tag name 1, tag name 2, tag name 3"``.
 * a space-separated string of tags, e.g. ``"tag-name-1 tag-name-2 tag-name-3"``.
 """
+
 from __future__ import annotations
 
 import re
@@ -46,7 +47,8 @@ TAG_SPACE_REGEX = re.compile(r"\W+")
     help="Ask to confirm before adding to the collection",
     flag_value=True,
     is_flag=True,
-    default=lambda: papis.config.getboolean("add-confirm"))
+    default=lambda: papis.config.getboolean("add-confirm"),
+)
 def main(query: str, confirm: bool) -> None:
     """
     Search tags of the library and open a document
@@ -75,8 +77,11 @@ def main(query: str, confirm: bool) -> None:
         elif isinstance(tags, list):
             pass
         else:
-            logger.error("'tags' key has unknown type '%s': '%s'",
-                         type(tags).__name__, describe(doc))
+            logger.error(
+                "'tags' key has unknown type '%s': '%s'",
+                type(tags).__name__,
+                describe(doc),
+            )
             continue
 
         tag_list |= set(tags)
@@ -91,10 +96,11 @@ def main(query: str, confirm: bool) -> None:
     sorted_tags = sorted(tag_list)
     picked_tags = pick(sorted_tags)
     if len(picked_tags) == 1:
-        picked_tag, = picked_tags
+        (picked_tag,) = picked_tags
     else:
-        logger.error("Picked multiple tags (selecting first one): '%s'",
-                     "', '".join(picked_tags))
+        logger.error(
+            "Picked multiple tags (selecting first one): '%s'", "', '".join(picked_tags)
+        )
         picked_tag = picked_tags[0]
 
     logger.info("Picked tag '%s'", picked_tag)
@@ -102,15 +108,14 @@ def main(query: str, confirm: bool) -> None:
     docs = list(pick_doc(docs))
 
     from papis.tui.utils import confirm as confirm_dialog
+
     for doc in docs:
         folder = doc.get_main_folder()
         if folder is None:
             continue
 
         if confirm:
-            if not confirm_dialog(
-                    f"Open folder for '{describe(doc)}'?"
-                    ):
+            if not confirm_dialog(f"Open folder for '{describe(doc)}'?"):
                 continue
 
         open_dir(folder, wait=False)

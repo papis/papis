@@ -32,6 +32,7 @@ and the documents are added to the database. When adding documents, only the
 keys in the schema are stored. This means that, e.g., if ``publisher`` is not in
 the schema you will not be able to search for the publisher through a query.
 """
+
 from __future__ import annotations
 
 import os
@@ -66,7 +67,7 @@ class WhooshDatabase(Database):
         self.cache_dir = os.path.join(get_cache_home(), "database", "whoosh")
         self.index_dir = os.path.expanduser(
             os.path.join(self.cache_dir, get_cache_file_name(self.lib.path))
-            )
+        )
 
         self.initialize()
 
@@ -88,9 +89,8 @@ class WhooshDatabase(Database):
 
             # NOTE: the database should be rebuilt if new fields have been added
             # or if the field types have been changed in any way by the user
-            rebuild_db = (
-                set(user_fields) != set(db_fields.names())
-                or any(user_fields[name] != db_fields[name] for name in user_fields)
+            rebuild_db = set(user_fields) != set(db_fields.names()) or any(
+                user_fields[name] != db_fields[name] for name in user_fields
             )
             if not rebuild_db:
                 logger.debug("Initialized index found for library.")
@@ -106,12 +106,14 @@ class WhooshDatabase(Database):
 
     def clear(self) -> None:
         import shutil
+
         if self._index_exists():
             logger.warning("Clearing the database at '%s'...", self.get_cache_path())
             shutil.rmtree(self.index_dir)
 
     def add(self, document: Document) -> None:
         from papis.document import describe
+
         logger.debug("Adding document: '%s'.", describe(document))
 
         schema_keys = self._get_schema_init_fields().keys()
@@ -127,12 +129,14 @@ class WhooshDatabase(Database):
 
     def delete(self, document: Document) -> None:
         from papis.document import describe
+
         logger.debug("Deleting document: '%s'.", describe(document))
 
         index = self._get_index()
         writer = index.writer()
 
         from papis.id import ID_KEY_NAME
+
         writer.delete_by_term(ID_KEY_NAME, document[ID_KEY_NAME])
         writer.commit()
 
@@ -178,17 +182,18 @@ class WhooshDatabase(Database):
             os.makedirs(self.index_dir)
 
         from whoosh.index import create_in
+
         create_in(self.index_dir, self._create_schema())
 
     def _index_exists(self) -> bool:
         """Check if index already exists in :attr:`index_dir`."""
         from whoosh.index import exists_in
+
         return bool(exists_in(self.index_dir))
 
-    def _add_document_with_writer(self,
-                                  document: Document,
-                                  writer: IndexWriter,
-                                  schema_keys: KeysView[str]) -> None:
+    def _add_document_with_writer(
+        self, document: Document, writer: IndexWriter, schema_keys: KeysView[str]
+    ) -> None:
         """Helper function that adds a document document (without committing).
 
         This function does only two things: creates a suitable dictionary to be
@@ -200,9 +205,11 @@ class WhooshDatabase(Database):
         self.maybe_compute_id(document)
 
         from papis.document import describe
+
         folder = document.get_main_folder()
         if not folder:
             from papis.exceptions import DocumentFolderNotFound
+
             raise DocumentFolderNotFound(describe(document))
 
         doc_schema = {
@@ -234,14 +241,15 @@ class WhooshDatabase(Database):
         writer.commit()
 
     def _get_index(self) -> FileIndex:
-        """Gets the index for the current library
-        """
+        """Gets the index for the current library"""
         from whoosh.index import open_dir
+
         return open_dir(self.index_dir)
 
     def _create_schema(self) -> Schema:
         """Creates and returns Whoosh schema to be applied to the library"""
         from whoosh.fields import Schema
+
         logger.debug("Creating schema.")
 
         fields = self._get_schema_init_fields()
@@ -265,9 +273,10 @@ class WhooshDatabase(Database):
 
         # add default fields that should always be in the database
         from papis.id import ID_KEY_NAME
+
         fields = {
             ID_KEY_NAME: ID(stored=True, unique=True),
-            WHOOSH_FOLDER_FIELD: TEXT(stored=True)
+            WHOOSH_FOLDER_FIELD: TEXT(stored=True),
         }
         # add user provided fields
         fields.update(user_prototype)

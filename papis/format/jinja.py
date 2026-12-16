@@ -59,7 +59,9 @@ class Jinja2Formatter(Formatter):
             logger.error(
                 "The 'jinja2' formatter requires the 'jinja2' library. "
                 "To use this functionality install it using e.g. "
-                "'pip install jinja2'.", exc_info=exc)
+                "'pip install jinja2'.",
+                exc_info=exc,
+            )
             raise exc
 
     @classmethod
@@ -91,12 +93,14 @@ class Jinja2Formatter(Formatter):
 
         return Jinja2Formatter.get_environment().from_string(fmt)
 
-    def format(self,
-               fmt: str,
-               doc: DocumentLike,
-               doc_key: str = "",
-               additional: dict[str, Any] | None = None,
-               default: str | None = None) -> str:
+    def format(
+        self,
+        fmt: str,
+        doc: DocumentLike,
+        doc_key: str = "",
+        additional: dict[str, Any] | None = None,
+        default: str | None = None,
+    ) -> str:
         if additional is None:
             additional = {}
 
@@ -109,12 +113,15 @@ class Jinja2Formatter(Formatter):
         doc_name = doc_key or self.default_doc_name
 
         try:
-            return str(self.get_template(fmt).render(
-                **{doc_name: doc}, **additional))
+            return str(self.get_template(fmt).render(**{doc_name: doc}, **additional))
         except Exception as exc:
             if default is not None:
-                logger.warning("Could not format pattern '%s' for document '%s'",
-                               fmt, describe(doc), exc_info=exc)
+                logger.warning(
+                    "Could not format pattern '%s' for document '%s'",
+                    fmt,
+                    describe(doc),
+                    exc_info=exc,
+                )
                 return default
             else:
                 raise FormatFailedError(fmt) from exc

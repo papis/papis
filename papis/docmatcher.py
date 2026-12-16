@@ -25,12 +25,13 @@ logger = papis.logging.get_logger(__name__)
 
 
 class MatcherCallable(Protocol):
-    def __call__(self,
-                 document: Document,
-                 search: re.Pattern[str],
-                 match_format: AnyString | None = None,
-                 doc_key: str | None = None,
-                 ) -> Any:
+    def __call__(
+        self,
+        document: Document,
+        search: re.Pattern[str],
+        match_format: AnyString | None = None,
+        doc_key: str | None = None,
+    ) -> Any:
         pass
 
 
@@ -57,10 +58,11 @@ class DocumentMatcher:
 
 
 def make_document_matcher(
-        search: str, *,
-        matcher: MatcherCallable | None = None,
-        match_format: AnyString | None = None,
-    ) -> Callable[[Document], bool]:
+    search: str,
+    *,
+    matcher: MatcherCallable | None = None,
+    match_format: AnyString | None = None,
+) -> Callable[[Document], bool]:
     """Create a callable that can be used to match documents against the given
     *search* query.
 
@@ -81,8 +83,12 @@ def make_document_matcher(
         to :confval:`match-format`.
     """
     if matcher is not None:
-        warn("Passing 'matcher' to 'make_document_matcher' is deprecated and "
-             "will be removed in Papis 0.17.", DeprecationWarning, stacklevel=2)
+        warn(
+            "Passing 'matcher' to 'make_document_matcher' is deprecated and "
+            "will be removed in Papis 0.17.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
 
     if match_format is None:
         match_format = papis.config.getformatpattern("match-format")
@@ -118,7 +124,8 @@ def get_regex_from_search(search: str) -> re.Pattern[str]:
     try:
         return re.compile(
             ".*{}.*".format(".*".join(f"(?:{expr})" for expr in search.split())),
-            re.IGNORECASE)
+            re.IGNORECASE,
+        )
     except re.error:
         return re.compile(re.escape(search), re.IGNORECASE)
 

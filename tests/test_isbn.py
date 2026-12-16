@@ -13,8 +13,8 @@ if TYPE_CHECKING:
 
 def load_json(filename: str, data_getter: Callable[[], Any] | None = None) -> Any:
     import json
-    path = os.path.join(
-        os.path.dirname(__file__), "resources", "isbn", filename)
+
+    path = os.path.join(os.path.dirname(__file__), "resources", "isbn", filename)
 
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
@@ -69,11 +69,10 @@ def test_isbn_to_papis(tmp_config: TemporaryConfiguration, basename: str) -> Non
 
     data = load_json(
         f"{basename}.json",
-        data_getter=lambda: get_unmodified_isbn_data("9781930217089"))
+        data_getter=lambda: get_unmodified_isbn_data("9781930217089"),
+    )
 
     to_papis_data = data_to_papis(data)
-    result = load_json(
-        f"{basename}_out.json",
-        data_getter=lambda: to_papis_data)
+    result = load_json(f"{basename}_out.json", data_getter=lambda: to_papis_data)
 
     assert to_papis_data == result

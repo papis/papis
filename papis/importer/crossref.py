@@ -34,6 +34,8 @@ class CrossrefImporter(Importer):
 
         self.logger.warning(
             "Crossref query '%s' returned %d results. Picking the first one!",
-            self.uri, len(results))
+            self.uri,
+            len(results),
+        )
 
         self.ctx.data = results[0]

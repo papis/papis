@@ -42,14 +42,17 @@ class Formatter:
     @cached_property
     def default_doc_name(self) -> str:
         from papis.config import getstring
+
         return getstring("format-doc-name")
 
-    def format(self,
-               fmt: str,
-               doc: DocumentLike,
-               doc_key: str = "",
-               additional: dict[str, Any] | None = None,
-               default: str | None = None) -> str:
+    def format(
+        self,
+        fmt: str,
+        doc: DocumentLike,
+        doc_key: str = "",
+        additional: dict[str, Any] | None = None,
+        default: str | None = None,
+    ) -> str:
         """
         :param fmt: a format pattern understood by the formatter.
         :param doc: an object convertible to a document.
@@ -69,6 +72,7 @@ class Formatter:
 def get_available_formatters() -> list[str]:
     """Get a list of all the available formatter plugins."""
     from papis.plugin import get_plugin_names
+
     return get_plugin_names(FORMATTER_NAMESPACE_NAME)
 
 
@@ -104,6 +108,7 @@ def get_cached_formatter(name: str | None = None) -> Formatter:
 
     if name is None:
         from papis.config import getstring
+
         name = getstring("formatter")
 
     f: Formatter | None = FORMATTER_CACHE.get(name)
@@ -114,11 +119,13 @@ def get_cached_formatter(name: str | None = None) -> Formatter:
     return f
 
 
-def format(fmt: AnyString,
-           doc: DocumentLike,
-           doc_key: str = "",
-           additional: dict[str, Any] | None = None,
-           default: str | None = None) -> str:
+def format(
+    fmt: AnyString,
+    doc: DocumentLike,
+    doc_key: str = "",
+    additional: dict[str, Any] | None = None,
+    default: str | None = None,
+) -> str:
     """Format a string using the selected formatter.
 
     This is the user-facing function that should be called when formatting a
@@ -128,12 +135,13 @@ def format(fmt: AnyString,
     """
     if isinstance(fmt, str):
         from papis.strings import FormatPattern
+
         fmt = FormatPattern(None, fmt)
 
     formatter = get_cached_formatter(fmt.formatter)
-    return formatter.format(fmt.pattern, doc, doc_key=doc_key,
-                            additional=additional,
-                            default=default)
+    return formatter.format(
+        fmt.pattern, doc, doc_key=doc_key, additional=additional, default=default
+    )
 
 
 def __getattr__(name: str) -> Any:
@@ -142,9 +150,11 @@ def __getattr__(name: str) -> Any:
 
     if name == "PythonFormatter":
         from papis.format.python import PythonFormatter
+
         return PythonFormatter
     elif name == "Jinja2Formatter":
         from papis.format.jinja import Jinja2Formatter
+
         return Jinja2Formatter
     else:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

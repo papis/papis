@@ -49,9 +49,11 @@ class Database(ABC):
     def __init__(self, library: Library | None = None) -> None:
         if library is None:
             from papis.config import get_lib
+
             library = get_lib()
 
         from papis.library import Library
+
         if not isinstance(library, Library):
             raise TypeError(f"Provided library has unsupported type: {type(library)}")
 
@@ -173,4 +175,5 @@ class Database(ABC):
     @staticmethod
     def get_id_key() -> str:
         from papis.id import ID_KEY_NAME
+
         return ID_KEY_NAME

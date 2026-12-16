@@ -22,9 +22,12 @@ def _get_citeseerx_key_conversions() -> list[KeyConversionPair]:
         KeyConversionPair("urls", [EmptyKeyConversion]),
         KeyConversionPair("year", [EmptyKeyConversion]),
         KeyConversionPair("publisher", [EmptyKeyConversion]),
-        KeyConversionPair("authors", [
-            {"key": "author_list", "action": split_authors_name},
-        ])
+        KeyConversionPair(
+            "authors",
+            [
+                {"key": "author_list", "action": split_authors_name},
+            ],
+        ),
     ]
 
 
@@ -38,30 +41,32 @@ class CiteSeerXDownloader(Downloader):
     # than not, so it may not be worth it to keep around until it stabilizes
     DOCUMENT_URL: ClassVar[str] = (
         "https://citeseerx.ist.psu.edu/document?repid=rep1&type=pdf&doi={pid}"
-        )
+    )
 
     def __init__(self, url: str) -> None:
         super().__init__(
-            url, "citeseerx",
+            url,
+            "citeseerx",
             expected_document_extension="pdf",
             priority=10,
-            )
+        )
 
         self.pid = os.path.basename(url)
 
     @classmethod
-    def match(cls,
-              url: str) -> Downloader | None:
-        return (CiteSeerXDownloader(url)
-                if re.match(r".*citeseerx\.ist\.psu\.edu.*", url)  # spell: disable
-                else None)
+    def match(cls, url: str) -> Downloader | None:
+        return (
+            CiteSeerXDownloader(url)
+            if re.match(r".*citeseerx\.ist\.psu\.edu.*", url)  # spell: disable
+            else None
+        )
 
     def _get_raw_data(self) -> bytes:
         response = self.session.get(
             self.API_URL,
             params={"paper_id": self.pid},
             headers={"token": "undefined", "referer": self.uri},
-            )
+        )
 
         if not response.ok:
             self.logger.error("Could not obtain CiteSeerX data: '%s'.", response.reason)
@@ -70,12 +75,15 @@ class CiteSeerXDownloader(Downloader):
 
     def get_data(self) -> dict[str, Any]:
         import json
+
         data = json.loads(self._get_raw_data().decode())
 
         if "paper" in data:
             from papis.document import keyconversion_to_data
+
             return keyconversion_to_data(
-                _get_citeseerx_key_conversions(), data["paper"])
+                _get_citeseerx_key_conversions(), data["paper"]
+            )
         else:
             return {}
 

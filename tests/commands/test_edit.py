@@ -24,9 +24,7 @@ def get_mock_script(name: str) -> str:
     return escape_interp(f"{sys.executable} {script} {name}")
 
 
-@pytest.mark.library_setup(settings={
-    "editor": get_mock_script("sed")
-    })
+@pytest.mark.library_setup(settings={"editor": get_mock_script("sed")})
 def test_edit_run(tmp_library: TemporaryLibrary) -> None:
     import papis.config
     from papis.commands.edit import run
@@ -41,51 +39,46 @@ def test_edit_run(tmp_library: TemporaryLibrary) -> None:
     db.clear()
     db.initialize()
 
-    doc, = db.query_dict({"title": "test_edit"})
+    (doc,) = db.query_dict({"title": "test_edit"})
     assert "test_edit" in doc["title"]
 
 
-@pytest.mark.library_setup(settings={
-    "editor": get_mock_script("echo")
-    })
+@pytest.mark.library_setup(settings={"editor": get_mock_script("echo")})
 def test_edit_cli(tmp_library: TemporaryLibrary) -> None:
     from papis.commands.edit import cli
+
     cli_runner = PapisRunner()
 
     # check run
-    result = cli_runner.invoke(
-        cli,
-        ["krishnamurti"])
+    result = cli_runner.invoke(cli, ["krishnamurti"])
     assert result.exit_code == 0
 
     # check run with non-existent document
-    result = cli_runner.invoke(
-        cli,
-        ["this document does not exist"])
+    result = cli_runner.invoke(cli, ["this document does not exist"])
     assert result.exit_code == 0
 
     # check --all
     ls = get_mock_script("ls")
-    result = cli_runner.invoke(
-        cli,
-        ["--all", "--editor", ls, "krishnamurti"])
+    result = cli_runner.invoke(cli, ["--all", "--editor", ls, "krishnamurti"])
     assert result.exit_code == 0
-    assert (papis.config.escape_interp(papis.config.getstring("editor"))
-            == get_mock_script("ls"))
+    assert papis.config.escape_interp(
+        papis.config.getstring("editor")
+    ) == get_mock_script("ls")
 
     # check --notes
     notes_name = papis.config.getformatpattern("notes-name")
     assert notes_name
 
     result = cli_runner.invoke(
-        cli,
-        ["--all", "--editor", get_mock_script("echo"), "--notes", "krishnamurti"])
+        cli, ["--all", "--editor", get_mock_script("echo"), "--notes", "krishnamurti"]
+    )
     assert result.exit_code == 0
-    assert (papis.config.escape_interp(papis.config.getstring("editor"))
-            == get_mock_script("echo"))
+    assert papis.config.escape_interp(
+        papis.config.getstring("editor")
+    ) == get_mock_script("echo")
 
     db = papis.database.get()
-    doc, = db.query_dict({"author": "Krishnamurti"})
+    (doc,) = db.query_dict({"author": "Krishnamurti"})
     folder = doc.get_main_folder()
     assert folder is not None
 
@@ -95,7 +88,8 @@ def test_edit_cli(tmp_library: TemporaryLibrary) -> None:
 
 @pytest.mark.skipif(
     not shutil.which("false"),
-    reason="Test requires 'false' executable to be in the PATH")
+    reason="Test requires 'false' executable to be in the PATH",
+)
 @pytest.mark.library_setup(settings={"editor": "false"})
 def test_edit_run_failure(tmp_library: TemporaryLibrary) -> None:
     from papis.commands.edit import run
@@ -110,5 +104,5 @@ def test_edit_run_failure(tmp_library: TemporaryLibrary) -> None:
     db.clear()
     db.initialize()
 
-    doc, = db.query_dict({"title": old_title})
+    (doc,) = db.query_dict({"title": old_title})
     assert doc["title"] == old_title

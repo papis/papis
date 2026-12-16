@@ -220,16 +220,20 @@ def meta(isbn: str | None, service: str) -> dict[str, Any] | None:
         return None
 
 
-def get_data(query: str = "",
-             isbn_like: str = "", service: str | None = None) -> list[dict[str, Any]]:
+def get_data(
+    query: str = "", isbn_like: str = "", service: str | None = None
+) -> list[dict[str, Any]]:
     logger.debug("Trying to retrieve ISBN from query: '%s'.", query)
 
     if service is None:
         service = papis.config.getstring("isbn-service")
 
     if service not in ISBN_SERVICE_NAMES:
-        logger.error("ISBN service '%s' is not known. Available services: '%s'.",
-                     service, "', '".join(ISBN_SERVICE_NAMES))
+        logger.error(
+            "ISBN service '%s' is not known. Available services: '%s'.",
+            service,
+            "', '".join(ISBN_SERVICE_NAMES),
+        )
         return []
 
     if isbn_like:
@@ -264,18 +268,20 @@ def data_to_papis(data: dict[str, Any]) -> dict[str, Any]:
     )
 
     key_conversion = [
-        KeyConversionPair("authors", [{
-            "key": "author_list",
-            "action": split_authors_name
-        }]),
-        KeyConversionPair("isbn-13", [
-            {"key": "isbn", "action": None},
-            {"key": "isbn-13", "action": None},
-        ]),
-        KeyConversionPair("language", [
-            {"key": "language", "action": lambda x: x if x else "en"}
-        ])
-        ]
+        KeyConversionPair(
+            "authors", [{"key": "author_list", "action": split_authors_name}]
+        ),
+        KeyConversionPair(
+            "isbn-13",
+            [
+                {"key": "isbn", "action": None},
+                {"key": "isbn-13", "action": None},
+            ],
+        ),
+        KeyConversionPair(
+            "language", [{"key": "language", "action": lambda x: x if x else "en"}]
+        ),
+    ]
 
     data = {k.lower(): data[k] for k in data}
     result = keyconversion_to_data(key_conversion, data, keep_unknown_keys=True)

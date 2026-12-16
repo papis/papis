@@ -33,11 +33,10 @@ class Command:
     .. attribute:: app
     .. attribute:: names
     """
+
     def __init__(
-            self,
-            name: str,
-            run: Callable[[Command], Any],
-            aliases: list[str] | None = None) -> None:
+        self, name: str, run: Callable[[Command], Any], aliases: list[str] | None = None
+    ) -> None:
         if aliases is None:
             aliases = []
 
@@ -60,6 +59,7 @@ class CommandLinePrompt(ConditionalContainer):
 
     It's supposed to be instantiated only once.
     """
+
     def __init__(self, commands: list[Command] | None = None) -> None:
         if commands is None:
             commands = []
@@ -69,24 +69,17 @@ class CommandLinePrompt(ConditionalContainer):
         self.commands = commands
         names: list[str] = list(chain.from_iterable(c.names for c in commands))
         wc = WordCompleter(names)
-        self.buf = Buffer(
-            completer=wc, complete_while_typing=True
-        )
+        self.buf = Buffer(completer=wc, complete_while_typing=True)
         self.buf.text = ""
         self.window = Window(
-            content=BufferControl(
-                buffer=self.buf,
-                input_processors=[BeforeInput(":")]
-            ),
-            height=1
+            content=BufferControl(buffer=self.buf, input_processors=[BeforeInput(":")]),
+            height=1,
         )
-        super().__init__(
-            content=self.window,
-            filter=has_focus(self.window)
-        )
+        super().__init__(content=self.window, filter=has_focus(self.window))
 
     def trigger(self) -> None:
         import shlex
+
         input_cmd = shlex.split(self.buf.text)
         if not input_cmd:
             return
@@ -95,8 +88,10 @@ class CommandLinePrompt(ConditionalContainer):
 
         if len(cmds) > 1:
             raise ValueError(
-                "More than one command matches the input: ['{}']"
-                .format("', '".join(cmd.name for cmd in cmds)))
+                "More than one command matches the input: ['{}']".format(
+                    "', '".join(cmd.name for cmd in cmds)
+                )
+            )
         elif not cmds:
             raise ValueError(f"No command found for '{name}'")
 

@@ -18,25 +18,46 @@ def _get_hayagriva_key_conversions() -> list[KeyConversionPair]:
 
     return [
         KeyConversionPair("title", [EmptyKeyConversion]),
-        KeyConversionPair("author", [{
-            "key": "author",
-            # NOTE: this is mostly the case in tests, but might as well include it
-            "action": lambda a: to_hayagriva_authors(split_authors_name([a]))
-        }]),
-        KeyConversionPair("author_list", [{
-            "key": "author",
-            "action": lambda a: to_hayagriva_authors(a)  # ruff:ignore[unnecessary-lambda]
-        }]),
+        KeyConversionPair(
+            "author",
+            [
+                {
+                    "key": "author",
+                    # NOTE: this is mostly the case in tests, but might as well
+                    # include it
+                    "action": lambda a: to_hayagriva_authors(split_authors_name([a])),
+                }
+            ],
+        ),
+        KeyConversionPair(
+            "author_list",
+            [
+                {
+                    "key": "author",
+                    "action": lambda a: to_hayagriva_authors(a),  # ruff:ignore[unnecessary-lambda]
+                }
+            ],
+        ),
         KeyConversionPair("year", [{"key": "date", "action": None}]),
         KeyConversionPair("date", [{"key": "date", "action": None}]),
-        KeyConversionPair("editor", [{
-            "key": "editor",
-            "action": lambda a: to_hayagriva_authors(split_authors_name([a]))
-        }]),
-        KeyConversionPair("editor_list", [{
-            "key": "editor",
-            "action": lambda a: to_hayagriva_authors(a)  # ruff:ignore[unnecessary-lambda]
-        }]),
+        KeyConversionPair(
+            "editor",
+            [
+                {
+                    "key": "editor",
+                    "action": lambda a: to_hayagriva_authors(split_authors_name([a])),
+                }
+            ],
+        ),
+        KeyConversionPair(
+            "editor_list",
+            [
+                {
+                    "key": "editor",
+                    "action": lambda a: to_hayagriva_authors(a),  # ruff:ignore[unnecessary-lambda]
+                }
+            ],
+        ),
         KeyConversionPair("publisher", [EmptyKeyConversion]),
         KeyConversionPair("location", [EmptyKeyConversion]),
         KeyConversionPair("venue", [{"key": "location", "action": None}]),
@@ -117,8 +138,8 @@ def to_hayagriva(doc: Document) -> dict[str, Any]:
 
             if conv_value:
                 if ptype and (
-                        key in parent_known_keys
-                        or foreign_key in parent_known_keys):
+                    key in parent_known_keys or foreign_key in parent_known_keys
+                ):
                     parent[key] = conv_value
                 else:
                     data[key] = conv_value
@@ -147,9 +168,14 @@ def exporter(documents: list[Document]) -> str:
                 unique_ref = f"{ref}{next(suffix)}"
 
             from papis.document import describe
-            logger.warning("Document with reference '%s' already exists (duplicate). "
-                           "Create a new ref names '%s' for this document: %s",
-                           ref, unique_ref, describe(doc))
+
+            logger.warning(
+                "Document with reference '%s' already exists (duplicate). "
+                "Create a new ref names '%s' for this document: %s",
+                ref,
+                unique_ref,
+                describe(doc),
+            )
             ref = unique_ref
 
         results[ref] = to_hayagriva(doc)

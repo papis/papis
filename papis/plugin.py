@@ -17,16 +17,19 @@ class PluginNotFoundError(PluginError):
 
     def __init__(self, namespace: str, name: str) -> None:
         names = "', '".join(get_plugin_names(namespace))
-        super().__init__(f"plugin '{name}' from namespace '{namespace}' was not "
-                         f"found (known plugins are '{names}')")
+        super().__init__(
+            f"plugin '{name}' from namespace '{namespace}' was not "
+            f"found (known plugins are '{names}')"
+        )
 
 
 class InvalidPluginTypeError(PluginError):
     """An error raised when the plugin is not the expected type."""
 
     def __init__(self, namespace: str, name: str) -> None:
-        super().__init__(f"plugin '{name}' from namespace '{namespace}' has an "
-                         f"unexpected type")
+        super().__init__(
+            f"plugin '{name}' from namespace '{namespace}' has an unexpected type"
+        )
 
 
 def get_entrypoints(namespace: str) -> list[EntryPoint]:
@@ -64,8 +67,12 @@ def get_plugins(namespace: str) -> dict[str, Any]:
         try:
             plugin = ep.load()
         except Exception as exc:
-            logger.error("Failed to load plugin '%s' from namespace '%s'.",
-                         ep.name, namespace, exc_info=exc)
+            logger.error(
+                "Failed to load plugin '%s' from namespace '%s'.",
+                ep.name,
+                namespace,
+                exc_info=exc,
+            )
             continue
 
         result[ep.name] = plugin
@@ -82,6 +89,10 @@ def get_plugin_by_name(namespace: str, name: str) -> Any:
     try:
         return ep.load()
     except Exception as exc:
-        logger.error("Failed to load plugin '%s' from namespace '%s'.",
-                     ep.name, namespace, exc_info=exc)
+        logger.error(
+            "Failed to load plugin '%s' from namespace '%s'.",
+            ep.name,
+            namespace,
+            exc_info=exc,
+        )
         return None

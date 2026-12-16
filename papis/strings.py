@@ -62,8 +62,7 @@ AnyString: TypeAlias = str | FormatPattern
 
 
 def process_format_pattern_pair(
-    key: str,
-    pattern: AnyString
+    key: str, pattern: AnyString
 ) -> tuple[str, FormatPattern]:
     """
     :param key: a document key in the format ``key[.formatter]``.
@@ -98,5 +97,6 @@ def as_datetime(value: str) -> datetime:
 
 no_documents_retrieved_message = "No documents retrieved"
 no_folder_attached_to_document = (
-    "Document has no folder attached (call 'Document.set_folder' first)")
+    "Document has no folder attached (call 'Document.set_folder' first)"
+)
 time_format = "%Y-%m-%d-%H:%M:%S"

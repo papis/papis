@@ -30,6 +30,7 @@ def test_export_run(tmp_library: TemporaryLibrary) -> None:
     assert exported_json
 
     import json
+
     data = json.loads(exported_json)
     assert isinstance(data, list)
     assert data == docs
@@ -39,33 +40,34 @@ def test_export_run(tmp_library: TemporaryLibrary) -> None:
     assert exported_yaml
 
     with tempfile.NamedTemporaryFile(
-            "w+", delete=False, dir=tmp_library.tmpdir, encoding="utf-8"
-            ) as fd:
+        "w+", delete=False, dir=tmp_library.tmpdir, encoding="utf-8"
+    ) as fd:
         fd.write(exported_yaml)
         path = fd.name
 
     from papis.yaml import yaml_to_list
+
     data = yaml_to_list(path, raise_exception=True)
     assert data == docs
 
 
 def test_export_json_cli(tmp_library: TemporaryLibrary) -> None:
     from papis.commands.export import cli
+
     cli_runner = PapisRunner()
 
     result = cli_runner.invoke(
-        cli,
-        ["--format", "json", "_this_document_does_not_exist_"])
+        cli, ["--format", "json", "_this_document_does_not_exist_"]
+    )
 
     assert result.exit_code == 0
     assert not result.output
 
-    result = cli_runner.invoke(
-        cli,
-        ["--format", "json", "krishnamurti"])
+    result = cli_runner.invoke(cli, ["--format", "json", "krishnamurti"])
     assert result.exit_code == 0
 
     import json
+
     data = json.loads(result.output)
 
     assert len(data) == 1
@@ -74,8 +76,8 @@ def test_export_json_cli(tmp_library: TemporaryLibrary) -> None:
 
     outfile = os.path.join(tmp_library.tmpdir, "test.json")
     result = cli_runner.invoke(
-        cli,
-        ["--format", "json", "--out", outfile, "krishnamurti"])
+        cli, ["--format", "json", "--out", outfile, "krishnamurti"]
+    )
 
     assert result.exit_code == 0
     assert os.path.exists(outfile)
@@ -89,14 +91,14 @@ def test_export_json_cli(tmp_library: TemporaryLibrary) -> None:
 
 def test_export_yaml_cli(tmp_library: TemporaryLibrary) -> None:
     from papis.commands.export import cli
+
     cli_runner = PapisRunner()
 
-    result = cli_runner.invoke(
-        cli,
-        ["--format", "yaml", "krishnamurti"])
+    result = cli_runner.invoke(cli, ["--format", "yaml", "krishnamurti"])
     assert result.exit_code == 0
 
     import yaml
+
     data = yaml.safe_load(result.output)
 
     assert "Krishnamurti" in data["author"]
@@ -104,8 +106,8 @@ def test_export_yaml_cli(tmp_library: TemporaryLibrary) -> None:
 
     outfile = os.path.join(tmp_library.tmpdir, "test.yaml")
     result = cli_runner.invoke(
-        cli,
-        ["--format", "yaml", "--out", outfile, "krishnamurti"])
+        cli, ["--format", "yaml", "--out", outfile, "krishnamurti"]
+    )
 
     assert result.exit_code == 0
     assert os.path.exists(outfile)
@@ -132,8 +134,8 @@ def test_export_bibtex_append(tmp_library: TemporaryLibrary) -> None:
     outfile = os.path.join(tmp_library.tmpdir, "test.bib")
 
     result = cli_runner.invoke(
-        cli,
-        ["--append", "--format", "bibtex", "--out", outfile, "krishnamurti"])
+        cli, ["--append", "--format", "bibtex", "--out", outfile, "krishnamurti"]
+    )
 
     assert result.exit_code == 0
     assert os.path.exists(outfile)
@@ -145,8 +147,8 @@ def test_export_bibtex_append(tmp_library: TemporaryLibrary) -> None:
     assert len(single_data) == 1
 
     result = cli_runner.invoke(
-        cli,
-        ["--append", "--format", "bibtex", "--out", outfile, "popper"])
+        cli, ["--append", "--format", "bibtex", "--out", outfile, "popper"]
+    )
 
     assert result.exit_code == 0
     assert os.path.exists(outfile)
@@ -165,12 +167,11 @@ def test_export_bibtex_append(tmp_library: TemporaryLibrary) -> None:
 
 def test_export_folder_cli(tmp_library: TemporaryLibrary) -> None:
     from papis.commands.export import cli
+
     cli_runner = PapisRunner()
 
     outdir = os.path.join(tmp_library.libdir, "test_export_subfolder")
-    result = cli_runner.invoke(
-        cli,
-        ["--folder", "--out", outdir, "krishnamurti"])
+    result = cli_runner.invoke(cli, ["--folder", "--out", outdir, "krishnamurti"])
 
     assert result.exit_code == 0
     assert os.path.exists(outdir)
@@ -185,18 +186,18 @@ def test_export_folder_cli(tmp_library: TemporaryLibrary) -> None:
 
 def test_export_folder_all_cli(tmp_library: TemporaryLibrary) -> None:
     from papis.commands.export import cli
+
     cli_runner = PapisRunner()
 
     outdir = os.path.join(tmp_library.libdir, "test_export_folder")
-    result = cli_runner.invoke(
-        cli,
-        ["--all", "--folder", "--out", outdir])
+    result = cli_runner.invoke(cli, ["--all", "--folder", "--out", outdir])
 
     assert result.exit_code == 0
     assert os.path.exists(outdir)
     assert os.path.isdir(outdir)
 
     import glob
+
     dirs = glob.glob(os.path.join(outdir, "*"))
     assert len(dirs) == 8
 
@@ -213,11 +214,12 @@ def test_export_yaml_append(tmp_library: TemporaryLibrary) -> None:
 
     for query in ("krishnamurti", "popper"):
         result = cli_runner.invoke(
-            cli,
-            ["--append", "--format", "yaml", "--out", outfile, query])
+            cli, ["--append", "--format", "yaml", "--out", outfile, query]
+        )
         assert result.exit_code == 0
 
     from papis.yaml import yaml_to_list
+
     data = yaml_to_list(outfile, raise_exception=True)
 
     assert len(data) == 2

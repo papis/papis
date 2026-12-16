@@ -9,19 +9,16 @@ logger = papis.logging.get_logger(__name__)
 
 
 @as_explorer("dblp")
+@click.option("--query", "-q", help="General query.", default="")
 @click.option(
-    "--query", "-q",
-    help="General query.",
-    default="")
-@click.option(
-    "--max", "-m", "max_results",
+    "--max",
+    "-m",
+    "max_results",
     help="Maximum number of results.",
     type=click.IntRange(1),
-    default=30)
-def cli(
-        ctx: click.Context,
-        query: str,
-        max_results: int) -> None:
+    default=30,
+)
+def cli(ctx: click.Context, query: str, max_results: int) -> None:
     """
     Look for documents on `dblp.org <https://dblp.org/>`__.
 

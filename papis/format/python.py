@@ -37,7 +37,8 @@ class _PythonStringFormatter(StringFormatter):
                 return " ".join(value.split(" ")[istart:iend])
             else:
                 raise ValueError(
-                    f"Unknown format code 'S' for type '{type(value).__name__}'")
+                    f"Unknown format code 'S' for type '{type(value).__name__}'"
+                )
 
         return super().format_field(value, format_spec)
 
@@ -52,6 +53,7 @@ class _PythonStringFormatter(StringFormatter):
             return str(value).capitalize()
         if conversion == "y":
             from papis.paths import normalize_path_part
+
             return normalize_path_part(str(value))
 
         return super().convert_field(value, conversion)
@@ -101,12 +103,14 @@ class PythonFormatter(Formatter):
     name: ClassVar[str] = "python"
     psf = _PythonStringFormatter()
 
-    def format(self,
-               fmt: str,
-               doc: DocumentLike,
-               doc_key: str = "",
-               additional: dict[str, Any] | None = None,
-               default: str | None = None) -> str:
+    def format(
+        self,
+        fmt: str,
+        doc: DocumentLike,
+        doc_key: str = "",
+        additional: dict[str, Any] | None = None,
+        default: str | None = None,
+    ) -> str:
         if additional is None:
             additional = {}
 
@@ -122,8 +126,12 @@ class PythonFormatter(Formatter):
             return self.psf.format(fmt, **{doc_name: doc}, **additional)
         except Exception as exc:
             if default is not None:
-                logger.warning("Could not format pattern '%s' for document '%s'",
-                               fmt, describe(doc), exc_info=exc)
+                logger.warning(
+                    "Could not format pattern '%s' for document '%s'",
+                    fmt,
+                    describe(doc),
+                    exc_info=exc,
+                )
                 return default
             else:
                 raise FormatFailedError(fmt) from exc

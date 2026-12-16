@@ -22,6 +22,7 @@ class ExplorerLoaderGroup(CommandPluginLoaderGroup):
 
 def as_explorer(name: str) -> DecoratorCallable:
     """Adds standard options to an explorer command."""
+
     def wrapper(f: DecoratorCallable) -> Any:
         f = click.help_option("-h", "--help")(f)
         f = click.pass_context(f)

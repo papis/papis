@@ -8,14 +8,16 @@ class FrontiersDownloader(Downloader):
 
     def __init__(self, url: str) -> None:
         super().__init__(
-            url, name="frontiersin",
+            url,
+            name="frontiersin",
             expected_document_extension="pdf",
             cookies={"gdpr": "true"},
-            )
+        )
 
     @classmethod
     def match(cls, url: str) -> Downloader | None:
         import re
+
         if re.match(r".*frontiersin.org.*", url):
             return FrontiersDownloader(url)
         else:

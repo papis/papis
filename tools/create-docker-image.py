@@ -49,14 +49,16 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "-p", "--python-version", help="Python version",
+        "-p",
+        "--python-version",
+        help="Python version",
         choices=[f"{major}.{minor}" for major, minor in zip(repeat(3), range(10, 16))],
-        default="3.10")
+        default="3.10",
+    )
     parser.add_argument("dockerfile", type=pathlib.Path, default="Dockerfile")
     parser.add_argument(
-        "--norun",
-        help="Do not run the command, just print",
-        action="store_true")
+        "--norun", help="Do not run the command, just print", action="store_true"
+    )
     args = parser.parse_args()
 
     raise SystemExit(main(args.dockerfile, args.python_version, norun=args.norun))

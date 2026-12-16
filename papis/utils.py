@@ -10,6 +10,7 @@ try:
     # NOTE: multiprocessing is not available on some platforms (e.g. Android)
     import multiprocessing.synchronize  # ruff:ignore[unused-import]
     from multiprocessing import Pool
+
     HAS_MULTIPROCESSING = True
 except ImportError:
     HAS_MULTIPROCESSING = False
@@ -46,6 +47,7 @@ def get_session() -> requests.Session:
     :class:`requests.Session` at every call site.
     """
     import requests
+
     session = requests.Session()
     session.headers.update({
         "User-Agent": papis.config.getstring("user-agent"),
@@ -65,9 +67,7 @@ def has_multiprocessing() -> bool:
     return HAS_MULTIPROCESSING
 
 
-def parmap(f: Callable[[A], B],
-           xs: Iterable[A],
-           np: int | None = None) -> list[B]:
+def parmap(f: Callable[[A], B], xs: Iterable[A], np: int | None = None) -> list[B]:
     """Apply the function *f* to all elements of *xs*.
 
     When available, this function uses the :mod:`multiprocessing` module to
@@ -121,12 +121,14 @@ def run(
 ) -> None: ...
 
 
-def run(cmd: Sequence[str],
-        wait: bool = True,
-        env: dict[str, Any] | None = None,
-        cwd: str | None = None,
-        *,
-        capture_output: bool = False) -> subprocess.CompletedProcess[str] | None:
+def run(
+    cmd: Sequence[str],
+    wait: bool = True,
+    env: dict[str, Any] | None = None,
+    cwd: str | None = None,
+    *,
+    capture_output: bool = False,
+) -> subprocess.CompletedProcess[str] | None:
     """Run a given command with :mod:`subprocess`.
 
     This is a simple wrapper around :class:`subprocess.Popen` with custom
@@ -157,22 +159,29 @@ def run(cmd: Sequence[str],
     # NOTE: detached processes do not fail properly when the command does not
     # exist, so we check for it manually here
     import shutil
+
     if not shutil.which(cmd[0]):
         raise FileNotFoundError(f"Command not found: '{cmd[0]}'")
 
     if wait:
         logger.debug("Waiting for process to finish.")
-        return subprocess.run(cmd, shell=False, cwd=cwd, env=env,
-                              check=True, capture_output=capture_output,
-                              text=True)
+        return subprocess.run(
+            cmd,
+            shell=False,
+            cwd=cwd,
+            env=env,
+            check=True,
+            capture_output=capture_output,
+            text=True,
+        )
     else:
         # NOTE: detach process so that the terminal can be closed without also
         # closing the 'opentool' itself with the open document
         platform_kwargs: dict[str, Any] = {}
         if sys.platform == "win32":
             platform_kwargs["creationflags"] = (
-                subprocess.DETACHED_PROCESS
-                | subprocess.CREATE_NEW_PROCESS_GROUP)
+                subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
+            )
         else:
             # NOTE: 'close_fds' is not supported on windows with stdout/stderr
             # https://docs.python.org/3/library/subprocess.html#subprocess.Popen
@@ -180,21 +189,22 @@ def run(cmd: Sequence[str],
             cmd.insert(0, "nohup")
 
         logger.debug("Not waiting for process to finish.")
-        subprocess.Popen(cmd,
-                         shell=False,
-                         cwd=cwd,
-                         env=env,
-                         stdin=None,
-                         stdout=subprocess.DEVNULL,
-                         stderr=subprocess.DEVNULL,
-                         **platform_kwargs)
+        subprocess.Popen(
+            cmd,
+            shell=False,
+            cwd=cwd,
+            env=env,
+            stdin=None,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            **platform_kwargs,
+        )
         return None
 
 
-def general_open(file_name: str,
-                 key: str,
-                 default_opener: str | None = None,
-                 wait: bool = True) -> None:
+def general_open(
+    file_name: str, key: str, default_opener: str | None = None, wait: bool = True
+) -> None:
     """Open a file with a configured open tool (executable).
 
     :param file_name: a file path to open.
@@ -216,6 +226,7 @@ def general_open(file_name: str,
     except DefaultSettingValueMissing:
         if default_opener is None:
             from papis.defaults import get_default_opener
+
             default_opener = get_default_opener()
 
         opener = default_opener
@@ -227,9 +238,9 @@ def general_open(file_name: str,
     cmd = [*shlex.split(str(opener), posix=not is_windows), file_name]
 
     import shutil
+
     if shutil.which(cmd[0]) is None:
-        raise FileNotFoundError(
-            f"Command not found for '{key}': '{opener}'")
+        raise FileNotFoundError(f"Command not found for '{key}': '{opener}'")
 
     run(cmd, wait=wait)
 
@@ -246,8 +257,7 @@ def open_file(file_path: str, wait: bool = True) -> None:
     try:
         general_open(file_name=file_path, key="opentool", wait=wait)
     except subprocess.CalledProcessError as exc:
-        logger.warning("Opener for 'opentool' exited with code %d.",
-                       exc.returncode)
+        logger.warning("Opener for 'opentool' exited with code %d.", exc.returncode)
 
 
 def get_folders(folder: str) -> list[str]:
@@ -280,6 +290,7 @@ def get_folders(folder: str) -> list[str]:
 )
 def create_identifier(input_list: str | None = None, skip: int = 0) -> Iterator[str]:
     from papis.paths import unique_suffixes
+
     yield from unique_suffixes(input_list, skip=skip)
 
 
@@ -292,14 +303,16 @@ def clean_document_name(doc_path: str, is_path: bool = True) -> str:
         doc_path = os.path.basename(doc_path)
 
     from papis.paths import normalize_path_part
+
     return normalize_path_part(doc_path)
 
 
-def locate_document_in_lib(document: Document,
-                           library: str | None = None,
-                           *,
-                           unique_document_keys: list[str] | None = None,
-                           ) -> Document:
+def locate_document_in_lib(
+    document: Document,
+    library: str | None = None,
+    *,
+    unique_document_keys: list[str] | None = None,
+) -> Document:
     """Locate a document in a library.
 
     This function falls back to :confval:`unique-document-keys` to determine if the
@@ -316,6 +329,7 @@ def locate_document_in_lib(document: Document,
         unique_document_keys = papis.config.getlist("unique-document-keys")
 
     from papis.database import get
+
     db = get(library_name=library)
 
     for key in unique_document_keys:
@@ -328,13 +342,13 @@ def locate_document_in_lib(document: Document,
             return docs[0]
 
     from papis.document import describe
+
     raise IndexError(f"Document not found in library: '{describe(document)}'")
 
 
 def locate_document(
-        document: Document,
-        documents: Iterable[Document]
-        ) -> Document | None:
+    document: Document, documents: Iterable[Document]
+) -> Document | None:
     """Locate a *document* in a list of *documents*.
 
     This function uses the :confval:`unique-document-keys`
@@ -380,9 +394,8 @@ def folders_to_documents(folders: Iterable[str]) -> list[Document]:
 
 
 def update_doc_from_data_interactively(
-        document: DocumentLike,
-        data: dict[str, Any],
-        data_name: str) -> None:
+    document: DocumentLike, data: dict[str, Any], data_name: str
+) -> None:
     """Shows a TUI to update the *document* interactively with fields from *data*.
 
     :param document: a document (or a mapping convertible to a document) which
@@ -391,6 +404,7 @@ def update_doc_from_data_interactively(
     :param data_name: an identifier for the *data* to show in the TUI.
     """
     import copy
+
     docdata = copy.copy(document)
 
     from papis.document import describe
@@ -400,10 +414,7 @@ def update_doc_from_data_interactively(
     docdata.pop("files", None)
     docdata.pop("tags", None)
 
-    diff = diffdict(docdata,
-                    data,
-                    namea=describe(document),
-                    nameb=data_name)
+    diff = diffdict(docdata, data, namea=describe(document), nameb=data_name)
     document.update(diff)
 
 
@@ -433,10 +444,8 @@ def get_cache_home() -> str:
     "'papis.importer.fetch_importers' instead."
 )
 def get_matching_importer_or_downloader(
-        uri: str,
-        download_files: bool | None = None,
-        only_data: bool | None = None
-        ) -> list[Importer]:
+    uri: str, download_files: bool | None = None, only_data: bool | None = None
+) -> list[Importer]:
     # FIXME: this is here for backwards compatibility and should be removed
     # before we release the next version
     if only_data is not None and download_files is not None:
@@ -460,10 +469,10 @@ def get_matching_importer_or_downloader(
     "'papis.importer.fetch_importers' instead."
 )
 def get_matching_importer_by_name(
-        name_and_uris: Collection[tuple[str, str]],
-        download_files: bool | None = None,
-        only_data: bool | None = None,
-        ) -> list[Importer]:
+    name_and_uris: Collection[tuple[str, str]],
+    download_files: bool | None = None,
+    only_data: bool | None = None,
+) -> list[Importer]:
     # FIXME: this is here for backwards compatibility and should be removed
     # before we release the next version
     if only_data is not None and download_files is not None:
@@ -486,11 +495,11 @@ def get_matching_importer_by_name(
     "Papis v0.16. Use 'papis.importer.collect_from_importers' instead."
 )
 def collect_importer_data(
-        importers: Collection[Importer],
-        batch: bool = True,
-        use_files: bool | None = None,
-        only_data: bool | None = None,
-        ) -> Context:
+    importers: Collection[Importer],
+    batch: bool = True,
+    use_files: bool | None = None,
+    only_data: bool | None = None,
+) -> Context:
     # FIXME: this is here for backwards compatibility and should be removed
     # before we release the next version
     if only_data is not None and use_files is not None:
@@ -503,6 +512,7 @@ def collect_importer_data(
         use_files = False
 
     from papis.importer import collect_from_importers
+
     return collect_from_importers(importers, batch=batch, use_files=use_files)
 
 
@@ -512,6 +522,7 @@ def collect_importer_data(
 )
 def is_relative_to(path: str, other: str) -> bool:
     import papis.paths
+
     return papis.paths.is_relative_to(path, other)
 
 
@@ -521,4 +532,5 @@ def is_relative_to(path: str, other: str) -> bool:
 )
 def symlink(source: str, destination: str) -> None:
     import papis.paths
+
     return papis.paths.symlink(source, destination)

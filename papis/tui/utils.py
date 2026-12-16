@@ -59,28 +59,28 @@ PAPIS_PYGMENTS_DEFAULT_STYLE = {
 }
 
 
-def confirm(prompt_string: str,
-            yes: bool = True,
-            bottom_toolbar: str | None = None) -> bool:
+def confirm(
+    prompt_string: str, yes: bool = True, bottom_toolbar: str | None = None
+) -> bool:
     """Confirm with user input
 
     :param prompt_string: Question or text that the user gets.
     :param yes: If yes should be the default.
     :returns: True if go ahead, False if stop
     """
-    result = prompt(prompt_string,
-                    bottom_toolbar=bottom_toolbar,
-                    default="Y/n" if yes else "y/N",
-                    validator_function=lambda x: x in "YyNn",
-                    dirty_message='Please, write either "y" or "n" to confirm')
+    result = prompt(
+        prompt_string,
+        bottom_toolbar=bottom_toolbar,
+        default="Y/n" if yes else "y/N",
+        validator_function=lambda x: x in "YyNn",
+        dirty_message='Please, write either "y" or "n" to confirm',
+    )
     if yes:
         return result not in "Nn"
     return result in "Yy"
 
 
-def text_area(text: str,
-              title: str = "",
-              lexer_name: str = "") -> None:
+def text_area(text: str, title: str = "", lexer_name: str = "") -> None:
     """
     Small implementation of a pager for small pieces of text.
 
@@ -130,12 +130,13 @@ def yes_no_dialog(title: str, text: str) -> Any:
 
 
 def prompt(
-        prompt_string: str,
-        default: str = "",
-        bottom_toolbar: str | None = None,
-        multiline: bool = False,
-        validator_function: Callable[[str], bool] | None = None,
-        dirty_message: str = "") -> str:
+    prompt_string: str,
+    default: str = "",
+    bottom_toolbar: str | None = None,
+    multiline: bool = False,
+    validator_function: Callable[[str], bool] | None = None,
+    dirty_message: str = "",
+) -> str:
     """Prompt user for input
 
     :param prompt_string: Question or text that the user gets.
@@ -146,9 +147,7 @@ def prompt(
         from prompt_toolkit.validation import Validator
 
         validator = Validator.from_callable(
-            validator_function,
-            error_message=dirty_message,
-            move_cursor_to_end=True
+            validator_function, error_message=dirty_message, move_cursor_to_end=True
         )
     else:
         validator = None
@@ -163,11 +162,13 @@ def prompt(
 
     from prompt_toolkit import prompt as prompt_toolkit_prompt
 
-    result = prompt_toolkit_prompt(fragments,
-                                   validator=validator,
-                                   multiline=multiline,
-                                   bottom_toolbar=bottom_toolbar,
-                                   validate_while_typing=True)
+    result = prompt_toolkit_prompt(
+        fragments,
+        validator=validator,
+        multiline=multiline,
+        bottom_toolbar=bottom_toolbar,
+        validate_while_typing=True,
+    )
 
     return result or default
 
@@ -203,17 +204,22 @@ def get_range(range_str: str) -> list[int]:
 
     range_regex = re.compile(r"(\d+)-?(\d+)?")
     try:
-        return list(chain.from_iterable(
-            range(int(p[0]), int(p[1] if p[1] else p[0]) + 1)
-            for p in range_regex.findall(range_str)))
+        return list(
+            chain.from_iterable(
+                range(int(p[0]), int(p[1] if p[1] else p[0]) + 1)
+                for p in range_regex.findall(range_str)
+            )
+        )
     except ValueError:
         return []
 
 
-def select_range(options: list[Any],
-                 message: str,
-                 accept_none: bool = False,
-                 bottom_toolbar: str | None = None) -> list[int]:
+def select_range(
+    options: list[Any],
+    message: str,
+    accept_none: bool = False,
+    bottom_toolbar: str | None = None,
+) -> list[int]:
     for i, o in enumerate(options):
         click.echo(f"{i}. {o}")
 
@@ -229,11 +235,14 @@ def select_range(options: list[Any],
         prompt_string=message,
         default="",
         bottom_toolbar=bottom_toolbar,
-        dirty_message="Range not valid, example: "
-                      "0, 2, 3-10, {}, ...".format(", ".join(valid_keywords)),
-        validator_function=lambda string:
-                string in valid_keywords
-                or len(set(get_range(string)) & set(possible_indices)) > 0)
+        dirty_message="Range not valid, example: 0, 2, 3-10, {}, ...".format(
+            ", ".join(valid_keywords)
+        ),
+        validator_function=lambda string: (
+            string in valid_keywords
+            or len(set(get_range(string)) & set(possible_indices)) > 0
+        ),
+    )
 
     if selection in all_keywords:
         selection = ",".join(map(str, range(len(options))))

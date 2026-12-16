@@ -22,7 +22,8 @@ def test_csl_export(tmp_config: TemporaryConfiguration) -> None:
         "journal": "Nature",
         "year": 2350,
         "pages": "1-24",
-        "ref": "MyDocument"})
+        "ref": "MyDocument",
+    })
 
     results = export_documents([doc], style_name="harvard1", formatter_name="rst")
     result = results[0]
@@ -57,7 +58,8 @@ def test_csl_style_download(tmp_config: TemporaryConfiguration) -> None:
         "title": "The Theory of Everything",
         "journal": "Nature",
         "year": 2350,
-        "ref": "MyDocument"})
+        "ref": "MyDocument",
+    })
 
     papis.config.set("csl-style", "acm-siggraph")
     result = exporter([doc])
@@ -88,8 +90,7 @@ NUMBERED_CSL_STYLE = """\
 """
 
 
-def test_csl_export_multiple_documents(
-        tmp_config: TemporaryConfiguration) -> None:
+def test_csl_export_multiple_documents(tmp_config: TemporaryConfiguration) -> None:
     pytest.importorskip("citeproc")
 
     import os
@@ -108,13 +109,15 @@ def test_csl_export_multiple_documents(
             "author_list": [{"given": "Albert", "family": "Einstein"}],
             "title": "Doc One",
             "year": 2350,
-            "ref": "DocOne"}),
+            "ref": "DocOne",
+        }),
         from_data({
             "type": "article",
             "author_list": [{"given": "Isaac", "family": "Newton"}],
             "title": "Doc Two",
             "year": 2360,
-            "ref": "DocTwo"}),
+            "ref": "DocTwo",
+        }),
     ]
 
     papis.config.set("csl-style", style_path)

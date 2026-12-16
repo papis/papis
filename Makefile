@@ -41,8 +41,9 @@ pytest:								## Run pytest tests and doctests
 	$(PYTHON) -m pytest papis tests
 .PHONY: pytest
 
-ruff:								## Run ruff check (linting checks)
+ruff:								## Run ruff linting and formatting checks
 	ruff check
+	ruff format --check --quiet
 	@echo -e "\e[1;32mruff clean!\e[0m"
 .PHONY: ruff
 

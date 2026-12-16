@@ -31,9 +31,7 @@ class WebImporter(Importer):
     @classmethod
     def match(cls, uri: str) -> Importer | None:
         return (
-            WebImporter(uri=uri)
-            if re.match(r" *http(s)?.*", uri) is not None
-            else None
+            WebImporter(uri=uri) if re.match(r" *http(s)?.*", uri) is not None else None
         )
 
     @cache
@@ -71,14 +69,15 @@ class Downloader(Importer):
         the downloader.
     """
 
-    def __init__(self,
-                 uri: str = "",
-                 name: str = "",
-                 ctx: Context | None = None,
-                 expected_document_extension: str | Sequence[str] | None = None,
-                 cookies: dict[str, str] | None = None,
-                 priority: int = 1,
-                 ) -> None:
+    def __init__(
+        self,
+        uri: str = "",
+        name: str = "",
+        ctx: Context | None = None,
+        expected_document_extension: str | Sequence[str] | None = None,
+        cookies: dict[str, str] | None = None,
+        priority: int = 1,
+    ) -> None:
         if isinstance(expected_document_extension, str):
             expected_document_extension = (expected_document_extension,)
 
@@ -128,7 +127,7 @@ class Downloader(Importer):
         """
         raise NotImplementedError(
             f"Matching URI not implemented for '{cls.__module__}.{cls.__name__}'"
-            )
+        )
 
     @cache
     def fetch(self) -> None:
@@ -182,7 +181,9 @@ class Downloader(Importer):
                     if len(datalist) > 1:
                         self.logger.warning(
                             "'%s' found %d BibTeX entries. Picking the first one!",
-                            self.name, len(datalist))
+                            self.name,
+                            len(datalist),
+                        )
 
                     self.logger.info("Merging data from BibTeX.")
                     self.ctx.data.update(datalist[0])
@@ -225,8 +226,8 @@ class Downloader(Importer):
                         extension = f".{extension}"
 
                     with tempfile.NamedTemporaryFile(
-                            mode="wb+", delete=False,
-                            suffix=extension) as f:
+                        mode="wb+", delete=False, suffix=extension
+                    ) as f:
                         f.write(rawdata)
                         filename = f.name
 
@@ -249,6 +250,7 @@ class Downloader(Importer):
             return self._soup
 
         import bs4
+
         self._soup = bs4.BeautifulSoup(self._get_body(), features="lxml")
 
         return self._soup
@@ -262,7 +264,8 @@ class Downloader(Importer):
             metadata about the document.
         """
         raise NotImplementedError(
-            f"Getting a BibTeX URL not implemented for the '{self.name}' downloader")
+            f"Getting a BibTeX URL not implemented for the '{self.name}' downloader"
+        )
 
     def get_bibtex_data(self) -> str | None:
         """Get BibTeX data available at :meth:`get_bibtex_url`, if any.
@@ -297,7 +300,7 @@ class Downloader(Importer):
         """
         raise NotImplementedError(
             f"Getting data is not implemented for the '{self.name}' downloader"
-            )
+        )
 
     def get_doi(self) -> str | None:
         """
@@ -305,7 +308,7 @@ class Downloader(Importer):
         """
         raise NotImplementedError(
             f"Getting the DOI not implemented for the '{self.name}' downloader"
-            )
+        )
 
     def get_document_url(self) -> str | None:
         """
@@ -313,7 +316,7 @@ class Downloader(Importer):
         """
         raise NotImplementedError(
             f"Getting a document URL not implemented for the '{self.name}' downloader"
-            )
+        )
 
     def get_document_data(self) -> bytes | None:
         """Get data for the downloaded file that is given by :meth:`get_document_url`.
@@ -345,6 +348,7 @@ class Downloader(Importer):
             data = self.get_document_data()
             if data is not None:
                 from papis.filetype import guess_content_extension
+
                 ext = guess_content_extension(data)
 
             self.document_extension = ext if ext is not None else ""
@@ -383,9 +387,9 @@ class Downloader(Importer):
             return True
         else:
             self.logger.error(
-                "The downloaded data does not seem to be of "
-                "the expected types: '%s'",
-                "', '".join(self.expected_document_extensions))
+                "The downloaded data does not seem to be of the expected types: '%s'",
+                "', '".join(self.expected_document_extensions),
+            )
             return False
 
 
@@ -403,16 +407,23 @@ def get_matching_downloaders(url: str) -> list[Downloader]:
     :returns: a list of downloaders (sorted by priority).
     """
     available_downloaders = get_available_downloaders()
-    logger.debug("Found available downloaders: '%s'.",
-                 "', '".join([d.__module__ for d in available_downloaders]))
+    logger.debug(
+        "Found available downloaders: '%s'.",
+        "', '".join([d.__module__ for d in available_downloaders]),
+    )
 
-    matches = [d
-               for maybe_downloader in available_downloaders
-               for d in [maybe_downloader.match(url)]
-               if d is not None]  # List[Downloader]
+    matches = [
+        d
+        for maybe_downloader in available_downloaders
+        for d in [maybe_downloader.match(url)]
+        if d is not None
+    ]  # List[Downloader]
 
-    logger.debug("Found downloaders matching query '%s': '%s'.",
-                 url, "', '".join([d.name for d in matches]))
+    logger.debug(
+        "Found downloaders matching query '%s': '%s'.",
+        url,
+        "', '".join([d.name for d in matches]),
+    )
 
     return sorted(matches, key=lambda d: d.priority, reverse=True)
 
@@ -434,10 +445,7 @@ def get_downloader_by_name(name: str) -> type[Downloader]:
     return cls
 
 
-def get_info_from_url(
-        url: str,
-        expected_doc_format: str | None = None
-        ) -> Context:
+def get_info_from_url(url: str, expected_doc_format: str | None = None) -> Context:
     """Get information directly from the given *url*.
 
     :param url: the URL of a resource.
@@ -455,9 +463,7 @@ def get_info_from_url(
     down = downloaders[0]
     logger.info("Using downloader '%s'.", down)
 
-    if (
-            down.expected_document_extensions is None
-            and expected_doc_format is not None):
+    if down.expected_document_extensions is None and expected_doc_format is not None:
         down.expected_document_extensions = (expected_doc_format,)
 
     down.fetch()
@@ -502,11 +508,11 @@ def _get_filename_from_response(response: requests.Response) -> str | None:
 
 
 def download_document(
-        url: str,
-        expected_document_extension: str | None = None,
-        cookies: dict[str, Any] | None = None,
-        filename: str | None = None,
-        ) -> str | None:
+    url: str,
+    expected_document_extension: str | None = None,
+    cookies: dict[str, Any] | None = None,
+    filename: str | None = None,
+) -> str | None:
     """Download a document from *url* and store it in a local file.
 
     An appropriate filename is deduced from the HTTP response in most cases.
@@ -534,8 +540,12 @@ def download_document(
         return None
 
     if not response.ok:
-        logger.error("Could not download document '%s'. (HTTP status: %s %d).",
-                     url, response.reason, response.status_code)
+        logger.error(
+            "Could not download document '%s'. (HTTP status: %s %d).",
+            url,
+            response.reason,
+            response.status_code,
+        )
         return None
 
     if not filename:
@@ -546,6 +556,7 @@ def download_document(
     if ext is None:
         if filename is None:
             from papis.filetype import guess_content_extension
+
             ext = guess_content_extension(response.content)
             ext = f".{ext}"
         else:
@@ -563,9 +574,8 @@ def download_document(
             f.write(response.content)
     else:
         with tempfile.NamedTemporaryFile(
-                mode="wb+",
-                suffix=f"{ext}",
-                delete=False) as f:
+            mode="wb+", suffix=f"{ext}", delete=False
+        ) as f:
             f.write(response.content)
             outfile = f.name
 

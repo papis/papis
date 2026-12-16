@@ -60,4 +60,5 @@ def test_get_range() -> None:
 
 def test_select_range() -> None:
     from papis.tui.utils import select_range
+
     assert select_range([], "select") == []

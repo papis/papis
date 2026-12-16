@@ -22,7 +22,7 @@ class DocumentDownloader(Downloader):
         True
         """  # ruff:ignore[line-too-long]
         endings = "pdf|djvu|epub|mobi|jpg|png|md"
-        m = re.match(fr"^http.*\.({endings})$", url, re.IGNORECASE)
+        m = re.match(rf"^http.*\.({endings})$", url, re.IGNORECASE)
         if m:
             d = DocumentDownloader(url)
 

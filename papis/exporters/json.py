@@ -10,6 +10,5 @@ if TYPE_CHECKING:
 def exporter(documents: list[Document]) -> str:
     """Convert document to the JSON format."""
     from papis.document import to_dict
-    return json.dumps([to_dict(doc) for doc in documents],
-                      sort_keys=True,
-                      indent=2)
+
+    return json.dumps([to_dict(doc) for doc in documents], sort_keys=True, indent=2)

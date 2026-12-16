@@ -29,7 +29,7 @@ PUBMED_TO_BIBTEX_TYPE_CONVERT = {
 def _handle_pubmed_pages(pages: str) -> str:
     # returned data is in the form 561-7 meaning 562-567
     start, end = [x.strip() for x in pages.split("-")]
-    prefix = start[:max(0, len(start) - len(end))]
+    prefix = start[: max(0, len(start) - len(end))]
     end = f"{prefix}{end}"
 
     return f"{start}--{end}"
@@ -41,22 +41,31 @@ def _get_pubmed_key_conversion() -> list[KeyConversionPair]:
 
     return [
         KeyConversionPair("container-title", [{"key": "journal", "action": None}]),
-        KeyConversionPair("PMID", [
-            {"key": "pmid", "action": None},
-            ]),
+        KeyConversionPair(
+            "PMID",
+            [
+                {"key": "pmid", "action": None},
+            ],
+        ),
         KeyConversionPair("ISSN", [{"key": "issn", "action": None}]),
         KeyConversionPair("DOI", [{"key": "doi", "action": None}]),
-        KeyConversionPair("page", [
-            {"key": "pages", "action": _handle_pubmed_pages}
-            ]),
-        KeyConversionPair("type", [{
-            "key": "type",
-            "action": lambda x: PUBMED_TO_BIBTEX_TYPE_CONVERT.get(x, "misc")
-            }]),
+        KeyConversionPair("page", [{"key": "pages", "action": _handle_pubmed_pages}]),
+        KeyConversionPair(
+            "type",
+            [
+                {
+                    "key": "type",
+                    "action": lambda x: PUBMED_TO_BIBTEX_TYPE_CONVERT.get(x, "misc"),
+                }
+            ],
+        ),
         KeyConversionPair("author", [{"key": "author_list", "action": None}]),
-        KeyConversionPair("issued", [
-            {"key": "year", "action": lambda x: x["date-parts"][0][0]},
-            ]),
+        KeyConversionPair(
+            "issued",
+            [
+                {"key": "year", "action": lambda x: x["date-parts"][0][0]},
+            ],
+        ),
         KeyConversionPair("volume", [EmptyKeyConversion]),
         KeyConversionPair("issue", [EmptyKeyConversion]),
         KeyConversionPair("title", [EmptyKeyConversion]),
@@ -97,7 +106,7 @@ def get_data(query: str = "") -> dict[str, Any]:
         response = session.get(
             PUBMED_URL.format(pmid=query.strip(), database=PUBMED_DATABASE),
             headers={"user-agent": PAPIS_USER_AGENT},
-            )
+        )
 
     import json
 

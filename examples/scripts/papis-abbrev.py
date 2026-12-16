@@ -40,6 +40,7 @@ Command Options
     A list of words to always uppercase and leave unabbreviated if they appear
     in the journal title.
 """
+
 from __future__ import annotations
 
 import json
@@ -74,23 +75,56 @@ except FileNotFoundError:
 # List of short words that are omitted in abbreviations
 ABBREV_IGNORE_WORDS = frozenset([
     # en
-    "of", "in", "the", "and", "part",
+    "of",
+    "in",
+    "the",
+    "and",
+    "part",
     # fr
-    "des", "de", "dans", "la", "l", "le", "et",
+    "des",
+    "de",
+    "dans",
+    "la",
+    "l",
+    "le",
+    "et",
     # de
-    "fur", "und",
+    "fur",
+    "und",
     # ru
-    "i"
+    "i",
 ]) | frozenset(papis.config.getlist("ignore-words", section="abbrev"))
 
 # List of acronyms that should remain in uppercase in abbreviations
 ABBREV_IGNORE_ACRONYMS = frozenset([
-    "3D", "2D", "ACS", "ACI", "ACH", "MRS", "ECS",
-    "LC", "GC", "NATO", "ASI", "PLOS",
-    "AAPG", "AAPS", "AATCC", "ABB", "DDR",
-    "ACA", "ACM", "APL", "AQEIC", "DLG",
-    "ASSAY", "ASTM", "ASTRA",
-    "ESAIM", "SSRN", "SIAM",
+    "3D",
+    "2D",
+    "ACS",
+    "ACI",
+    "ACH",
+    "MRS",
+    "ECS",
+    "LC",
+    "GC",
+    "NATO",
+    "ASI",
+    "PLOS",
+    "AAPG",
+    "AAPS",
+    "AATCC",
+    "ABB",
+    "DDR",
+    "ACA",
+    "ACM",
+    "APL",
+    "AQEIC",
+    "DLG",
+    "ASSAY",
+    "ASTM",
+    "ASTRA",
+    "ESAIM",
+    "SSRN",
+    "SIAM",
 ]) | frozenset(papis.config.getlist("ignore-acronyms", section="abbrev"))
 
 
@@ -191,10 +225,12 @@ def run(query: str, all_: bool = True) -> int:
 
             # Set the new abbrev_journal_title
             data["abbrev_journal_title"] = ltwa_abbreviate(full_journal_title)
-            logger.info("%s: Abbreviated '%s' to '%s'.",
-                        data["ref"],
-                        full_journal_title,
-                        data["abbrev_journal_title"])
+            logger.info(
+                "%s: Abbreviated '%s' to '%s'.",
+                data["ref"],
+                full_journal_title,
+                data["abbrev_journal_title"],
+            )
 
             # Update the data and save
             doc.update(data)
@@ -210,10 +246,15 @@ if __name__ == "__main__":
     parser.add_argument(
         "query",
         default=papis.config.getstring("default-query-string"),
-        help="A query to run over the documents")
+        help="A query to run over the documents",
+    )
     parser.add_argument(
-        "-a", "--all", dest="all_", action="store_true",
-        help="Apply command to all documents returned by the query")
+        "-a",
+        "--all",
+        dest="all_",
+        action="store_true",
+        help="Apply command to all documents returned by the query",
+    )
     args = parser.parse_args()
 
     raise SystemExit(run(args.query, all_=args.all_))

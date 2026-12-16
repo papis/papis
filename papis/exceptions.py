@@ -1,4 +1,5 @@
 """This module implements custom exceptions used to make the code more readable."""
+
 from __future__ import annotations
 
 
@@ -29,6 +30,7 @@ class DocumentFolderNotFound(FileNotFoundError):
 
     def __init__(self, doc: str) -> None:
         from papis.strings import no_folder_attached_to_document
+
         super().__init__(f"{no_folder_attached_to_document}: '{doc}'")
 
 

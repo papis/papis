@@ -14,12 +14,40 @@ def test_unique_suffixes() -> None:
     from papis.paths import unique_suffixes
 
     expected = [
-        "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M",
-        "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z",
-        "AA", "AB", "AC", "AD"
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I",
+        "J",
+        "K",
+        "L",
+        "M",
+        "N",
+        "O",
+        "P",
+        "Q",
+        "R",
+        "S",
+        "T",
+        "U",
+        "V",
+        "W",
+        "X",
+        "Y",
+        "Z",
+        "AA",
+        "AB",
+        "AC",
+        "AD",
     ]
-    for value, output in zip(expected, unique_suffixes(string.ascii_uppercase),
-                             strict=False):
+    for value, output in zip(
+        expected, unique_suffixes(string.ascii_uppercase), strict=False
+    ):
         assert output == value
 
     for value, output in zip(expected[3:], unique_suffixes(skip=3), strict=False):
@@ -44,12 +72,14 @@ def test_normalize_path(tmp_config: TemporaryConfiguration) -> None:
 
     assert (
         normalize_path_part(
-            "post-truth: a meta-analysis", extra_chars=" ", separator="")
+            "post-truth: a meta-analysis", extra_chars=" ", separator=""
+        )
         == "posttruth a metaanalysis"
     )
     assert (
         normalize_path_part(
-            "post-truth: a meta-analysis", extra_chars="-", separator=" ")
+            "post-truth: a meta-analysis", extra_chars="-", separator=" "
+        )
         == "post-truth a meta-analysis"
     )
 
@@ -94,7 +124,8 @@ def test_get_document_file_name(tmp_library: TemporaryLibrary) -> None:
     doc = from_data({"title": "blah"})
     pdf = tmp_library.create_random_file("pdf")
     path = tmp_library.create_random_file(
-        "text", prefix="papis-get-name-", suffix=".data")
+        "text", prefix="papis-get-name-", suffix=".data"
+    )
 
     # make sure the configuration is empty
     assert not papis.config.get("add-file-name")
@@ -112,10 +143,7 @@ def test_get_document_file_name(tmp_library: TemporaryLibrary) -> None:
     filename = get_document_file_name(doc, pdf)
     assert len(re.split(r".*\.pdf", filename)) == 2
 
-    papis.config.set(
-        "add-file-name",
-        "{doc[title]} {doc[author]} {doc[year]}"
-    )
+    papis.config.set("add-file-name", "{doc[title]} {doc[author]} {doc[year]}")
 
     # check file name generation
     filename = get_document_file_name(doc, path, suffix="2")
@@ -136,9 +164,9 @@ def test_get_document_file_name(tmp_library: TemporaryLibrary) -> None:
     # check over limit
     base_name_limit = 100
     doc = from_data({"title": "b" * 200})
-    filename = get_document_file_name(doc, path,
-                                      base_name_limit=base_name_limit,
-                                      suffix="2")
+    filename = get_document_file_name(
+        doc, path, base_name_limit=base_name_limit, suffix="2"
+    )
     assert filename == "b" * base_name_limit + "-2.data"
 
 
@@ -151,8 +179,8 @@ def test_get_document_file_name_format(tmp_library: TemporaryLibrary) -> None:
     from papis.paths import get_document_file_name
 
     filename = get_document_file_name(
-        doc, pdf, suffix="2",
-        file_name_format="{doc[title]} {doc[year]}")
+        doc, pdf, suffix="2", file_name_format="{doc[title]} {doc[year]}"
+    )
     assert filename == "blah-2.pdf"
 
 
@@ -167,9 +195,8 @@ def test_get_document_folder(tmp_library: TemporaryLibrary) -> None:
         "year": 1913,
         "volume": 26,
         "doi": "10.1080/14786441308634955",
-        })
-    doc.set_folder(os.path.join(tmp_library.libdir,
-                                doc["papis_id"]))
+    })
+    doc.set_folder(os.path.join(tmp_library.libdir, doc["papis_id"]))
     db.maybe_compute_id(doc)
 
     from papis.paths import get_document_folder, get_document_unique_folder
@@ -181,32 +208,37 @@ def test_get_document_folder(tmp_library: TemporaryLibrary) -> None:
     assert matches[0] == doc["papis_id"]
 
     # check simple folder_name_format
-    folder_name = get_document_folder(doc, tmp_library.libdir,
-                                      folder_name_format="{doc[author]}")
+    folder_name = get_document_folder(
+        doc, tmp_library.libdir, folder_name_format="{doc[author]}"
+    )
     assert os.path.basename(folder_name) == "niels-bohr"
 
     # check uniqueness with suffices
     os.mkdir(folder_name)
-    folder_name = get_document_unique_folder(doc, tmp_library.libdir,
-                                             folder_name_format="{doc[author]}")
+    folder_name = get_document_unique_folder(
+        doc, tmp_library.libdir, folder_name_format="{doc[author]}"
+    )
     assert os.path.basename(folder_name) == "niels-bohr-a"
 
     # check incorrect folder_name_format
-    folder_name = get_document_folder(doc, tmp_library.libdir,
-                                      folder_name_format="{doc.author}")
+    folder_name = get_document_folder(
+        doc, tmp_library.libdir, folder_name_format="{doc.author}"
+    )
     matches = re.match(r"\w{32}", os.path.basename(folder_name))
     assert matches is not None
     assert matches[0] == doc["papis_id"]
 
     # check multiple subfolders in folder_name_format
-    folder_name = get_document_folder(doc, tmp_library.libdir,
-                                      folder_name_format="{doc[year]}/{doc[author]}")
+    folder_name = get_document_folder(
+        doc, tmp_library.libdir, folder_name_format="{doc[year]}/{doc[author]}"
+    )
     assert os.path.basename(folder_name) == "niels-bohr"
     assert os.path.basename(os.path.dirname(folder_name)) == "1913"
 
     # check path that is not relative to libdir
-    folder_name = get_document_folder(doc, tmp_library.libdir,
-                                      folder_name_format="../{doc[author]}")
+    folder_name = get_document_folder(
+        doc, tmp_library.libdir, folder_name_format="../{doc[author]}"
+    )
     matches = re.match(r"\w{32}", os.path.basename(folder_name))
     assert matches is not None
     assert matches[0] == doc["papis_id"]
@@ -226,45 +258,59 @@ def test_rename_document_files(tmp_config: TemporaryConfiguration) -> None:
     }
 
     # check no existing files: no suffix should be added
-    new_files = rename_document_files(doc, [
-        tmp_config.create_random_file("pdf"),
-        tmp_config.create_random_file("text", suffix=".md"),
-        ], file_name_format="x {doc[year]} {doc[author]}", allow_remote=False)
+    new_files = rename_document_files(
+        doc,
+        [
+            tmp_config.create_random_file("pdf"),
+            tmp_config.create_random_file("text", suffix=".md"),
+        ],
+        file_name_format="x {doc[year]} {doc[author]}",
+        allow_remote=False,
+    )
 
     assert new_files == ["x-1913-niels-bohr.pdf", "x-1913-niels-bohr.md"]
 
     # check that correct suffixes are added base on existing files
-    doc["files"] = rename_document_files(doc, [
-        tmp_config.create_random_file("pdf"),
-        tmp_config.create_random_file("pdf"),
-        tmp_config.create_random_file("text", suffix=".md"),
-        ], allow_remote=False)
+    doc["files"] = rename_document_files(
+        doc,
+        [
+            tmp_config.create_random_file("pdf"),
+            tmp_config.create_random_file("pdf"),
+            tmp_config.create_random_file("text", suffix=".md"),
+        ],
+        allow_remote=False,
+    )
 
-    new_files = rename_document_files(doc, [
-        tmp_config.create_random_file("pdf"),
-        tmp_config.create_random_file("pdf"),
-        tmp_config.create_random_file("text", suffix=".md"),
-        tmp_config.create_random_file("djvu"),
-        ], allow_remote=False)
+    new_files = rename_document_files(
+        doc,
+        [
+            tmp_config.create_random_file("pdf"),
+            tmp_config.create_random_file("pdf"),
+            tmp_config.create_random_file("text", suffix=".md"),
+            tmp_config.create_random_file("djvu"),
+        ],
+        allow_remote=False,
+    )
 
     assert new_files == [
         "1913-niels-bohr-b.pdf",
         "1913-niels-bohr-c.pdf",
         "1913-niels-bohr-a.md",
         "1913-niels-bohr.djvu",
-        ]
+    ]
 
     # check that files are left alone when no 'file_name_format' is given
     orig_files = [
         tmp_config.create_random_file("pdf"),
         tmp_config.create_random_file("text", suffix=".md"),
         tmp_config.create_random_file("djvu"),
-        ]
-    new_files = rename_document_files(doc, orig_files,
-                                      file_name_format=False,
-                                      allow_remote=False)
+    ]
+    new_files = rename_document_files(
+        doc, orig_files, file_name_format=False, allow_remote=False
+    )
 
     from papis.paths import normalize_path_part
+
     assert new_files == [
         normalize_path_part(os.path.basename(filename)) for filename in orig_files
-        ]
+    ]

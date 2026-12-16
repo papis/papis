@@ -22,7 +22,7 @@ def exporter(documents: list[Document]) -> str:
     if not delimiter:
         logger.warning(
             "Invalid delimiter %r. Expected one character -- falling back to ','.",
-            delimiter
+            delimiter,
         )
         delimiter = ","
 
@@ -34,6 +34,7 @@ def exporter(documents: list[Document]) -> str:
     keys = papis.config.getlist("exporter-csv-keys")
     if not keys:
         from papis.bibtex import bibtex_keys
+
         keys = list(bibtex_keys)
 
     keys.extend(papis.config.getlist("exporter-csv-keys-extend"))
@@ -45,7 +46,8 @@ def exporter(documents: list[Document]) -> str:
     if dialect not in dialects:
         logger.error(
             "Unknown CSV dialect '%s'. Available dialects are '%s' (using 'excel').",
-            dialect, "', '".join(dialects),
+            dialect,
+            "', '".join(dialects),
         )
         dialect = "excel"
 

@@ -67,6 +67,7 @@ Command-line interface
 .. click:: papis.commands.open:cli
     :prog: papis open
 """
+
 from __future__ import annotations
 
 import os
@@ -84,10 +85,12 @@ if TYPE_CHECKING:
 logger = papis.logging.get_logger(__name__)
 
 
-def run(document: Document,
-        opener: str | None = None,
-        folder: bool = False,
-        mark: bool = False) -> None:
+def run(
+    document: Document,
+    opener: str | None = None,
+    folder: bool = False,
+    mark: bool = False,
+) -> None:
     if opener is not None:
         papis.config.set("opentool", papis.config.escape_interp(opener))
 
@@ -96,6 +99,7 @@ def run(document: Document,
     doc_folder = document.get_main_folder()
     if doc_folder is None:
         from papis.exceptions import DocumentFolderNotFound
+
         raise DocumentFolderNotFound(describe(document))
 
     from papis.api import open_dir, open_file, pick
@@ -115,36 +119,40 @@ def run(document: Document,
                 if not mark_fmt:
                     raise ValueError(
                         "No mark header format given. Set 'mark-header-format' in "
-                        "the configuration file")
+                        "the configuration file"
+                    )
 
                 if not mark_name:
                     raise ValueError(
                         "No mark name format given. Set 'mark-format-name' "
-                        "in the configuration file")
+                        "in the configuration file"
+                    )
 
                 mark_dict = pick(
                     marks,
                     header_filter=lambda x: format(mark_fmt, x, doc_key=mark_name),
-                    match_filter=lambda x: format(mark_fmt, x, doc_key=mark_name))
+                    match_filter=lambda x: format(mark_fmt, x, doc_key=mark_name),
+                )
 
                 if mark_dict:
                     if not mark_opener:
                         raise ValueError(
                             "No mark opener format given. Set 'mark-opener-format' "
-                            "in the configuration file")
+                            "in the configuration file"
+                        )
 
                     opener = format(
-                        mark_opener,
-                        from_data(mark_dict[0]),
-                        doc_key=mark_name)
+                        mark_opener, from_data(mark_dict[0]), doc_key=mark_name
+                    )
 
                     logger.info("Setting opener to '%s'.", opener)
                     papis.config.set("opentool", papis.config.escape_interp(opener))
 
         files = document.get_files()
         if not files:
-            logger.error("The chosen document has no files attached: '%s'.",
-                         describe(document))
+            logger.error(
+                "The chosen document has no files attached: '%s'.", describe(document)
+            )
             return
 
         files_to_open = pick(files, header_filter=os.path.basename)
@@ -158,31 +166,34 @@ def run(document: Document,
 @papis.cli.sort_option()
 @papis.cli.doc_folder_option()
 @papis.cli.all_option()
-@click.option(
-    "--tool",
-    help="Tool for opening the file (opentool).",
-    default="")
+@click.option("--tool", help="Tool for opening the file (opentool).", default="")
+@papis.cli.bool_flag("-d", "--dir", "folder", help="Open directory.")
 @papis.cli.bool_flag(
-    "-d", "--dir", "folder",
-    help="Open directory.")
-@papis.cli.bool_flag(
-    "-m", "--mark/--no-mark",
+    "-m",
+    "--mark/--no-mark",
     help="Open mark.",
-    default=lambda: papis.config.getboolean("open-mark"))
-def cli(query: str, doc_folder: tuple[str, ...], tool: str, folder: bool,
-        sort_field: str | None, sort_reverse: bool, _all: bool,
-        mark: bool) -> None:
+    default=lambda: papis.config.getboolean("open-mark"),
+)
+def cli(
+    query: str,
+    doc_folder: tuple[str, ...],
+    tool: str,
+    folder: bool,
+    sort_field: str | None,
+    sort_reverse: bool,
+    _all: bool,
+    mark: bool,
+) -> None:
     """Open document from a given library."""
     if tool:
         papis.config.set("opentool", papis.config.escape_interp(tool))
 
-    documents = papis.cli.handle_doc_folder_query_all_sort(query,
-                                                           doc_folder,
-                                                           sort_field,
-                                                           sort_reverse,
-                                                           _all)
+    documents = papis.cli.handle_doc_folder_query_all_sort(
+        query, doc_folder, sort_field, sort_reverse, _all
+    )
     if not documents:
         from papis.strings import no_documents_retrieved_message
+
         logger.warning(no_documents_retrieved_message)
         return
 

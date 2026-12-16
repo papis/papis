@@ -56,6 +56,7 @@ Command-line interface
     :prog: papis tag
 
 """
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -76,32 +77,38 @@ logger = papis.logging.get_logger(__name__)
 @click.help_option("--help", "-h")
 @papis.cli.git_option()
 @papis.cli.bool_flag(
-    "-d", "--drop",
+    "-d",
+    "--drop",
     help="Drop all tags.",
     default=False,
 )
 @click.option(
-    "-p", "--add", "--append", "to_append",
+    "-p",
+    "--add",
+    "--append",
+    "to_append",
     help="Add a tag.",
     multiple=True,
     type=papis.cli.FormatPatternParamType(),
 )
 @click.option(
-    "-r", "--remove", "to_remove",
+    "-r",
+    "--remove",
+    "to_remove",
     help="Remove a tag.",
     multiple=True,
     type=papis.cli.FormatPatternParamType(),
 )
 @click.option(
-    "-n", "--rename", "to_rename",
+    "-n",
+    "--rename",
+    "to_rename",
     help="Rename a tag (<OLD-TAG NEW-TAG>).",
     multiple=True,
     type=(papis.cli.FormatPatternParamType(), papis.cli.FormatPatternParamType()),
 )
 @papis.cli.bool_flag(
-    "-b",
-    "--batch",
-    help="Do not prompt, and skip documents containing errors."
+    "-b", "--batch", help="Do not prompt, and skip documents containing errors."
 )
 @papis.cli.doc_folder_option()
 @papis.cli.all_option()
@@ -132,6 +139,7 @@ def cli(
     )
     if not documents:
         from papis.strings import no_documents_retrieved_message
+
         logger.warning(no_documents_retrieved_message)
         return
 
@@ -148,7 +156,9 @@ def cli(
         to_drop=("tags",) if drop else (),
         to_append=(("tags", value) for value in to_append),
         to_remove=(("tags", value) for value in to_remove),
-        to_rename=(("tags", from_value, to_value) for from_value, to_value in to_rename)
+        to_rename=(
+            ("tags", from_value, to_value) for from_value, to_value in to_rename
+        ),
     )
 
     from papis.commands.update import ApplyStatus, run
@@ -160,15 +170,21 @@ def cli(
     ret = 0
     updated = 0
     for i, document in enumerate(documents):
-        logger.info("[%d/%d] Applying metadata changes for document: %s.",
-                    i + 1, len(documents), describe(document))
+        logger.info(
+            "[%d/%d] Applying metadata changes for document: %s.",
+            i + 1,
+            len(documents),
+            describe(document),
+        )
 
         tags = document.get("tags", [])
         if not isinstance(tags, list):
-            logger.info("Document tags are not a list: %s. You can use "
-                        "'papis doctor --checks field-type --fix' to automatically "
-                        "convert all tags to lists.",
-                        type(tags))
+            logger.info(
+                "Document tags are not a list: %s. You can use "
+                "'papis doctor --checks field-type --fix' to automatically "
+                "convert all tags to lists.",
+                type(tags),
+            )
             logger.error("'papis tag' only supports list tags. Skipping...")
 
             ret = 1
@@ -176,11 +192,14 @@ def cli(
 
         try:
             new_data, status = _apply_operations(
-                document, operations,
-                field_types=field_types)
+                document, operations, field_types=field_types
+            )
         except Exception as exc:
-            logger.error("Failed to apply metadata changes to document: %s.",
-                         describe(document), exc_info=exc)
+            logger.error(
+                "Failed to apply metadata changes to document: %s.",
+                describe(document),
+                exc_info=exc,
+            )
             ret = 1
             continue
 
@@ -199,8 +218,11 @@ def cli(
         try:
             run(document, data=new_data, git=git, auto_doctor=False, overwrite=True)
         except Exception as exc:
-            logger.error("Failed to apply metadata changes to document: %s.",
-                         describe(document), exc_info=exc)
+            logger.error(
+                "Failed to apply metadata changes to document: %s.",
+                describe(document),
+                exc_info=exc,
+            )
             ret = 1
             continue
 

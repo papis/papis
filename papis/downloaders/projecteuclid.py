@@ -16,10 +16,11 @@ class ProjectEuclidDownloader(FallbackDownloader):
 
     def __init__(self, url: str) -> None:
         super().__init__(
-            uri=url, name="projecteuclid",
+            uri=url,
+            name="projecteuclid",
             expected_document_extension="pdf",
             priority=10,
-            )
+        )
 
     @classmethod
     def match(cls, url: str) -> Downloader | None:
@@ -35,7 +36,8 @@ class ProjectEuclidDownloader(FallbackDownloader):
             identifier = "{}{}_{}".format(
                 self.ctx.data["journal_abbrev"],
                 self.ctx.data["volume"],
-                self.ctx.data["firstpage"])
+                self.ctx.data["firstpage"],
+            )
 
             return self._BIBTEX_URL.format(identifier)
         except KeyError:

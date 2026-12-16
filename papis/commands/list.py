@@ -48,6 +48,7 @@ Command-line interface
 .. click:: papis.commands.list:cli
     :prog: papis list
 """
+
 from __future__ import annotations
 
 import os
@@ -68,23 +69,27 @@ if TYPE_CHECKING:
 logger = papis.logging.get_logger(__name__)
 
 
-def list_plugins(show_paths: bool = False,
-                 show_libraries: bool = False,
-                 show_exporters: bool = False,
-                 show_explorers: bool = False,
-                 show_importers: bool = False,
-                 show_downloaders: bool = False,
-                 show_pickers: bool = False,
-                 show_doctor: bool = False,
-                 verbose: bool = False) -> list[str]:
+def list_plugins(
+    show_paths: bool = False,
+    show_libraries: bool = False,
+    show_exporters: bool = False,
+    show_explorers: bool = False,
+    show_importers: bool = False,
+    show_downloaders: bool = False,
+    show_pickers: bool = False,
+    show_doctor: bool = False,
+    verbose: bool = False,
+) -> list[str]:
     import colorama as c
 
     from papis.commands import make_short_help
     from papis.plugin import get_entrypoints
 
     def _format(name: str, ids: str) -> str:
-        return (f"{c.Style.BRIGHT}{name}{c.Style.RESET_ALL}"
-                f" {c.Fore.YELLOW}{ids}{c.Style.RESET_ALL}")
+        return (
+            f"{c.Style.BRIGHT}{name}{c.Style.RESET_ALL}"
+            f" {c.Fore.YELLOW}{ids}{c.Style.RESET_ALL}"
+        )
 
     def _stringify(namespace: str) -> list[str]:
         results = []
@@ -93,8 +98,12 @@ def list_plugins(show_paths: bool = False,
             try:
                 p = ep.load()
             except Exception as exc:
-                logger.error("Failed to load '%s' plugin from namespace '%s'.",
-                             ep.name, namespace, exc_info=exc)
+                logger.error(
+                    "Failed to load '%s' plugin from namespace '%s'.",
+                    ep.name,
+                    namespace,
+                    exc_info=exc,
+                )
                 continue
 
             if verbose and p.__doc__:
@@ -120,52 +129,58 @@ def list_plugins(show_paths: bool = False,
 
     if show_doctor:
         from papis.doctor import REGISTERED_CHECKS
+
         results = []
         for name, check in REGISTERED_CHECKS.items():
             # NOTE: not all Callables have a __name__, so we guard against it
             func_name = getattr(check.operate, "__name__", "operate")
-            results.append(
-                _format(name, f"{check.operate.__module__}.{func_name}")
-            )
+            results.append(_format(name, f"{check.operate.__module__}.{func_name}"))
             if verbose and check.operate.__doc__ is not None:
-                descr = make_short_help(check.operate.__doc__,
-                                        "No description available.")
+                descr = make_short_help(
+                    check.operate.__doc__, "No description available."
+                )
                 results.append(f"    {descr}")
 
         return results
 
     if show_exporters:
         from papis.exporters import EXPORTER_NAMESPACE_NAME
+
         return _stringify(EXPORTER_NAMESPACE_NAME)
 
     if show_explorers:
         from papis.explorers import EXPLORER_NAMESPACE_NAME
+
         return _stringify(EXPLORER_NAMESPACE_NAME)
 
     if show_importers:
         from papis.importer import IMPORTER_NAMESPACE_NAME
+
         return _stringify(IMPORTER_NAMESPACE_NAME)
 
     if show_downloaders:
         from papis.downloaders import DOWNLOADERS_EXTENSION_NAME
+
         return _stringify(DOWNLOADERS_EXTENSION_NAME)
 
     if show_pickers:
         from papis.pick import PICKER_NAMESPACE_NAME
+
         return _stringify(PICKER_NAMESPACE_NAME)
 
     return []
 
 
-def list_documents(documents: Sequence[Document],
-                   show_files: bool = False,
-                   show_dir: bool = False,
-                   show_id: bool = False,
-                   show_info: bool = False,
-                   show_notes: bool = False,
-                   show_format: AnyString = "",
-                   template: str | None = None
-                   ) -> list[str]:
+def list_documents(
+    documents: Sequence[Document],
+    show_files: bool = False,
+    show_dir: bool = False,
+    show_id: bool = False,
+    show_info: bool = False,
+    show_notes: bool = False,
+    show_format: AnyString = "",
+    template: str | None = None,
+) -> list[str]:
     """List document properties.
 
     :arg template: a path to a file containing a format pattern that can be
@@ -178,6 +193,7 @@ def list_documents(documents: Sequence[Document],
 
     if show_id:
         from papis.id import get as get_id
+
         return [get_id(d) for d in documents]
 
     if show_notes:
@@ -213,82 +229,74 @@ run = list_documents
 @click.help_option("--help", "-h")
 @papis.cli.query_argument()
 @papis.cli.bool_flag(
-    "-i", "--info", "show_info",
-    help="Show the info file for each document.")
+    "-i", "--info", "show_info", help="Show the info file for each document."
+)
+@papis.cli.bool_flag("--id", "show_id", help="Show the papis id for each document.")
 @papis.cli.bool_flag(
-    "--id", "show_id",
-    help="Show the papis id for each document.")
+    "-f", "--file", "show_files", help="Show the files for each document."
+)
 @papis.cli.bool_flag(
-    "-f", "--file", "show_files",
-    help="Show the files for each document.")
+    "-d", "--dir", "show_dir", help="Show the folder name containing each document."
+)
 @papis.cli.bool_flag(
-    "-d", "--dir", "show_dir",
-    help="Show the folder name containing each document.")
-@papis.cli.bool_flag(
-    "-n", "--notes", "show_notes",
-    help="Show notes files for each document.")
+    "-n", "--notes", "show_notes", help="Show notes files for each document."
+)
 @click.option(
-    "--format", "show_format",
+    "--format",
+    "show_format",
     help="Show documents using a custom format, e.g. '{doc[year]} {doc[title]}'.",
     type=papis.cli.FormatPatternParamType(),
-    default="")
+    default="",
+)
 @papis.cli.bool_flag(
-    "--paths", "show_paths",
-    help="List configuration paths used by Papis.")
+    "--paths", "show_paths", help="List configuration paths used by Papis."
+)
+@papis.cli.bool_flag("--libraries", "show_libraries", help="List defined libraries.")
+@papis.cli.bool_flag("--exporters", "show_exporters", help="List available exporters.")
+@papis.cli.bool_flag("--explorers", "show_explorers", help="List available explorers.")
+@papis.cli.bool_flag("--importers", "show_importers", help="List available importers.")
 @papis.cli.bool_flag(
-    "--libraries", "show_libraries",
-    help="List defined libraries.")
-@papis.cli.bool_flag(
-    "--exporters", "show_exporters",
-    help="List available exporters.")
-@papis.cli.bool_flag(
-    "--explorers", "show_explorers",
-    help="List available explorers.")
-@papis.cli.bool_flag(
-    "--importers", "show_importers",
-    help="List available importers.")
-@papis.cli.bool_flag(
-    "--downloaders", "show_downloaders",
-    help="List available downloaders.")
-@papis.cli.bool_flag(
-    "--pickers", "show_pickers",
-    help="List available pickers.")
-@papis.cli.bool_flag(
-    "--doctors", "show_doctor",
-    help="List available doctor checks.")
+    "--downloaders", "show_downloaders", help="List available downloaders."
+)
+@papis.cli.bool_flag("--pickers", "show_pickers", help="List available pickers.")
+@papis.cli.bool_flag("--doctors", "show_doctor", help="List available doctor checks.")
 @click.option(
     "--template",
     help="Template file containing a papis format to list documents.",
     type=click.Path(exists=True, dir_okay=False),
-    default=None)
+    default=None,
+)
 @papis.cli.bool_flag(
     "--quiet",
     help="Do not show short descriptions for plugins (exporters, etc.).",
-    default=False)
+    default=False,
+)
 @papis.cli.all_option()
 @papis.cli.sort_option()
 @papis.cli.doc_folder_option()
-def cli(query: str,
-        show_info: bool,
-        show_id: bool,
-        show_files: bool,
-        show_notes: bool,
-        show_dir: bool,
-        show_format: str,
-        show_paths: bool,
-        show_libraries: bool,
-        show_exporters: bool,
-        show_explorers: bool,
-        show_importers: bool,
-        show_downloaders: bool,
-        show_pickers: bool,
-        show_doctor: bool,
-        template: str | None,
-        quiet: bool,
-        _all: bool,
-        doc_folder: tuple[str, ...],
-        sort_field: str | None,
-        sort_reverse: bool) -> None:
+def cli(
+    query: str,
+    show_info: bool,
+    show_id: bool,
+    show_files: bool,
+    show_notes: bool,
+    show_dir: bool,
+    show_format: str,
+    show_paths: bool,
+    show_libraries: bool,
+    show_exporters: bool,
+    show_explorers: bool,
+    show_importers: bool,
+    show_downloaders: bool,
+    show_pickers: bool,
+    show_doctor: bool,
+    template: str | None,
+    quiet: bool,
+    _all: bool,
+    doc_folder: tuple[str, ...],
+    sort_field: str | None,
+    sort_reverse: bool,
+) -> None:
     """List document metadata."""
 
     objects = list_plugins(
@@ -300,7 +308,8 @@ def cli(query: str,
         show_downloaders=show_downloaders,
         show_pickers=show_pickers,
         show_doctor=show_doctor,
-        verbose=not quiet)
+        verbose=not quiet,
+    )
 
     for o in objects:
         click.echo(o)
@@ -309,10 +318,12 @@ def cli(query: str,
         return
 
     documents = papis.cli.handle_doc_folder_query_all_sort(
-        query, doc_folder, sort_field, sort_reverse, _all)
+        query, doc_folder, sort_field, sort_reverse, _all
+    )
 
     if not documents:
         from papis.strings import no_documents_retrieved_message
+
         logger.warning(no_documents_retrieved_message)
         return
 
@@ -324,7 +335,8 @@ def cli(query: str,
         show_id=show_id,
         show_info=show_info,
         show_format=show_format,
-        template=template)
+        template=template,
+    )
 
     for o in objects:
         click.echo(o)

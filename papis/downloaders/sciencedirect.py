@@ -90,9 +90,10 @@ class ScienceDirectDownloader(Downloader):
 
     def __init__(self, url: str) -> None:
         super().__init__(
-            url, name="sciencedirect",
+            url,
+            name="sciencedirect",
             expected_document_extension="pdf",
-            )
+        )
 
     @classmethod
     def match(cls, url: str) -> Downloader | None:
@@ -111,15 +112,18 @@ class ScienceDirectDownloader(Downloader):
 
         if len(scripts) == 1:
             import json
+
             rawdata = json.loads(scripts[0].text)
 
             from papis.document import author_list_to_author
+
             data["author_list"] = _parse_author_list(rawdata["authors"]["content"][0])
             data["author"] = author_list_to_author(data)
 
         # get main citation data
         # NOTE: this is second because the data is likely more accurate
         from papis.downloaders.base import parse_meta_headers
+
         data.update(parse_meta_headers(soup))
         data["url"] = self.uri
 

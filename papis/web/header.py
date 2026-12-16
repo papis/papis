@@ -15,40 +15,51 @@ def header(pretitle: str) -> None:
     t.meta(name="viewport", content="width=device-width, initial-scale=1")
 
     for awesome in papis.config.getlist("serve-font-awesome-css"):
-        t.link(rel="stylesheet",
-               href=awesome,
-               crossorigin="anonymous",
-               referrerpolicy="no-referrer")
+        t.link(
+            rel="stylesheet",
+            href=awesome,
+            crossorigin="anonymous",
+            referrerpolicy="no-referrer",
+        )
 
-    t.link(href=papis.config.getstring("serve-bootstrap-css"),
-           rel="stylesheet",
-           crossorigin="anonymous")
-    t.script(type="text/javascript",
-             src=papis.config.getstring("serve-bootstrap-js"),
-             crossorigin="anonymous")
-    t.script(type="text/javascript",
-             src=papis.config.getstring("serve-jquery-js"))
-    t.link(rel="stylesheet",
-           type="text/css",
-           href=papis.config.getstring("serve-jquery.dataTables-css"))
-    t.script(type="text/javascript",
-             charset="utf8",
-             src=papis.config.getstring("serve-jquery.dataTables-js"))
+    t.link(
+        href=papis.config.getstring("serve-bootstrap-css"),
+        rel="stylesheet",
+        crossorigin="anonymous",
+    )
+    t.script(
+        type="text/javascript",
+        src=papis.config.getstring("serve-bootstrap-js"),
+        crossorigin="anonymous",
+    )
+    t.script(type="text/javascript", src=papis.config.getstring("serve-jquery-js"))
+    t.link(
+        rel="stylesheet",
+        type="text/css",
+        href=papis.config.getstring("serve-jquery.dataTables-css"),
+    )
+    t.script(
+        type="text/javascript",
+        charset="utf8",
+        src=papis.config.getstring("serve-jquery.dataTables-js"),
+    )
 
     papis.web.latex.katex_header()
 
     if papis.config.getboolean("serve-enable-timeline"):
-        t.link(rel="stylesheet",
-               type="text/css",
-               href=papis.config.getstring("serve-timeline-css"))
-        t.script(type="text/javascript",
-                 charset="utf8",
-                 src=papis.config.getstring("serve-timeline-js"))
+        t.link(
+            rel="stylesheet",
+            type="text/css",
+            href=papis.config.getstring("serve-timeline-css"),
+        )
+        t.script(
+            type="text/javascript",
+            charset="utf8",
+            src=papis.config.getstring("serve-timeline-js"),
+        )
 
     for src in papis.config.getlist("serve-ace-urls"):
-        t.script(type="text/javascript",
-                 charset="utf8",
-                 src=src)
+        t.script(type="text/javascript", charset="utf8", src=src)
 
     for href in papis.config.getlist("serve-user-css"):
         t.link(rel="stylesheet", type="text/css", href=href)

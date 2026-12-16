@@ -27,7 +27,7 @@ def test_addto_run_no_files(tmp_library: TemporaryLibrary) -> None:
     from papis.commands.addto import run
 
     db = papis.database.get()
-    doc, = db.query_dict({"author": "popper"})
+    (doc,) = db.query_dict({"author": "popper"})
     assert len(doc.get_files()) == 0
 
     inputfile = tmp_library.create_random_file("pdf")
@@ -42,10 +42,9 @@ def test_addto_run(tmp_library: TemporaryLibrary, nfiles: int = 5) -> None:
     from papis.commands.addto import run
 
     db = papis.database.get()
-    doc, = db.query_dict({"author": "krishnamurti"})
+    (doc,) = db.query_dict({"author": "krishnamurti"})
 
-    inputfiles = [tmp_library.create_random_file("pdf")
-                  for i in range(nfiles)]
+    inputfiles = [tmp_library.create_random_file("pdf") for i in range(nfiles)]
 
     nfiles_before = len(doc.get_files())
     run(doc, inputfiles)
@@ -56,19 +55,22 @@ def test_addto_run(tmp_library: TemporaryLibrary, nfiles: int = 5) -> None:
 def test_addto_cli(tmp_library: TemporaryLibrary, nfiles: int = 5) -> None:
     from papis.commands.addto import cli
 
-    inputfiles = [tmp_library.create_random_file("pdf")
-                  for i in range(nfiles)]
+    inputfiles = [tmp_library.create_random_file("pdf") for i in range(nfiles)]
 
     from itertools import chain
+
     cli_runner = PapisRunner()
-    result = cli_runner.invoke(cli, [
-        *chain.from_iterable(["--files", f] for f in inputfiles),
-        "author:krishnamurti"
-        ])
+    result = cli_runner.invoke(
+        cli,
+        [
+            *chain.from_iterable(["--files", f] for f in inputfiles),
+            "author:krishnamurti",
+        ],
+    )
     assert result.exit_code == 0
 
     db = papis.database.get()
-    doc, = db.query_dict({"author": "krishnamurti"})
+    (doc,) = db.query_dict({"author": "krishnamurti"})
     files = [os.path.basename(f) for f in doc.get_files()][-nfiles:]
 
     from papis.paths import normalize_path_part
@@ -78,17 +80,17 @@ def test_addto_cli(tmp_library: TemporaryLibrary, nfiles: int = 5) -> None:
         infile, _ = os.path.splitext(os.path.basename(infile))
         return outfile.startswith(normalize_path_part(infile))
 
-    assert (
-        all(eq(a, b) for a, b in zip(files, inputfiles, strict=True))), (
-        list(zip(files, inputfiles, strict=True)))
+    assert all(eq(a, b) for a, b in zip(files, inputfiles, strict=True)), list(
+        zip(files, inputfiles, strict=True)
+    )
 
 
 def _mock_download_document(
-        url: str,
-        expected_document_extension: str | None = None,
-        _cookies: dict[str, Any] | None = None,
-        filename: str | None = None,
-        ) -> str | None:
+    url: str,
+    expected_document_extension: str | None = None,
+    _cookies: dict[str, Any] | None = None,
+    filename: str | None = None,
+) -> str | None:
     # certain markers in the url signal the failure case
     if "fail" in url or "nonexist" in url:
         return None
@@ -110,12 +112,13 @@ def _mock_download_document(
     return create_random_file(filetype=filetype, prefix=prefix, suffix=suffix)
 
 
-def test_addto_cli_urls(tmp_library: TemporaryLibrary,
-                        monkeypatch: pytest.MonkeyPatch) -> None:
+def test_addto_cli_urls(
+    tmp_library: TemporaryLibrary, monkeypatch: pytest.MonkeyPatch
+) -> None:
     from papis.commands.addto import cli
 
     db = papis.database.get()
-    doc, = db.query_dict({"author": "popper"})
+    (doc,) = db.query_dict({"author": "popper"})
     assert len(doc.get_files()) == 0
 
     input_base = "poppler-test-pdf"
@@ -129,7 +132,7 @@ def test_addto_cli_urls(tmp_library: TemporaryLibrary,
         assert result.exit_code == 0
 
     db = papis.database.get()
-    doc, = db.query_dict({"author": "popper"})
+    (doc,) = db.query_dict({"author": "popper"})
     files = [os.path.basename(f) for f in doc.get_files()]
 
     logger.debug("author:popper files: %r", files)
@@ -144,18 +147,17 @@ def test_addto_cli_urls(tmp_library: TemporaryLibrary,
         assert PDF_URL_BASE in outfile or input_base in outfile
 
 
-def test_addto_cli_badfiles(tmp_library: TemporaryLibrary,
-                            monkeypatch: pytest.MonkeyPatch,
-                            nfiles: int = 5) -> None:
+def test_addto_cli_badfiles(
+    tmp_library: TemporaryLibrary, monkeypatch: pytest.MonkeyPatch, nfiles: int = 5
+) -> None:
 
     db = papis.database.get()
-    doc, = db.query_dict({"author": "popper"})
+    (doc,) = db.query_dict({"author": "popper"})
     assert len(doc.get_files()) == 0
 
     from papis.commands.addto import cli
 
-    inputfiles = [tmp_library.create_random_file("pdf")
-                  for _i in range(nfiles)]
+    inputfiles = [tmp_library.create_random_file("pdf") for _i in range(nfiles)]
 
     from itertools import chain
 
@@ -163,16 +165,19 @@ def test_addto_cli_badfiles(tmp_library: TemporaryLibrary,
         mp.setattr("papis.downloaders.download_document", _mock_download_document)
         cli_runner = PapisRunner()
         args = [
-            "--files", "/path/to/nonexistant/file.pdf",
+            "--files",
+            "/path/to/nonexistant/file.pdf",
             *chain.from_iterable(["--files", f] for f in inputfiles),
-            "--urls", PDF_URL,
-            "--urls", BAD_PDF_URL,
+            "--urls",
+            PDF_URL,
+            "--urls",
+            BAD_PDF_URL,
         ]
         result = cli_runner.invoke(cli, [*args, "author:popper"])
         assert result.exit_code == 0
 
     db = papis.database.get()
-    doc, = db.query_dict({"author": "popper"})
+    (doc,) = db.query_dict({"author": "popper"})
     files = [os.path.basename(f) for f in doc.get_files()]
 
     assert len(files) == (nfiles + 1)

@@ -68,8 +68,8 @@ def get_libraries() -> list[str]:
 
 
 def pick_doc(
-        documents: Sequence[Document],
-        ) -> Sequence[Document]:
+    documents: Sequence[Document],
+) -> Sequence[Document]:
     """
     Pick a subset of documents from the given *documents*.
 
@@ -81,10 +81,12 @@ def pick_doc(
     return _pick_doc(documents)
 
 
-def pick(items: Sequence[T],
-         default_index: int = 0,
-         header_filter: Callable[[T], str] | None = None,
-         match_filter: Callable[[T], str] | None = None) -> Sequence[T]:
+def pick(
+    items: Sequence[T],
+    default_index: int = 0,
+    header_filter: Callable[[T], str] | None = None,
+    match_filter: Callable[[T], str] | None = None,
+) -> Sequence[T]:
     """
     Pick a subset of items from the given *items*.
 
@@ -106,7 +108,8 @@ def pick(items: Sequence[T],
         items,
         default_index=default_index,
         header_filter=header_filter,
-        match_filter=match_filter)
+        match_filter=match_filter,
+    )
 
 
 def open_file(file_path: str, wait: bool = True) -> None:
@@ -119,6 +122,7 @@ def open_file(file_path: str, wait: bool = True) -> None:
     """
 
     from papis.utils import open_file as _open_file
+
     _open_file(file_path, wait=wait)
 
 
@@ -132,6 +136,7 @@ def open_dir(dir_path: str, wait: bool = True) -> None:
     """
 
     from papis.utils import general_open
+
     general_open(dir_path, "file-browser", wait=wait)
 
 
@@ -148,11 +153,11 @@ def edit_file(file_path: str, wait: bool = True) -> None:
     """
 
     from papis.utils import general_open
+
     general_open(file_path, "editor", wait=wait)
 
 
-def get_all_documents_in_lib(
-        library: str | None = None) -> list[Document]:
+def get_all_documents_in_lib(library: str | None = None) -> list[Document]:
     """
     Get *all* documents in the given library.
 
@@ -167,12 +172,11 @@ def get_all_documents_in_lib(
     0
     """
     from papis.database import get_database
+
     return get_database(library).get_all_documents()
 
 
-def get_documents_in_dir(
-        directory: str,
-        search: str = "") -> list[Document]:
+def get_documents_in_dir(directory: str, search: str = "") -> list[Document]:
     """
     Get documents contained in the given *directory*.
 
@@ -190,8 +194,8 @@ def get_documents_in_dir(
 
 
 def get_documents_in_lib(
-        library: str | None = None,
-        search: dict[str, Any] | str = "") -> list[Document]:
+    library: str | None = None, search: dict[str, Any] | str = ""
+) -> list[Document]:
     """
     Get documents contained in the given *library*.
 
@@ -200,6 +204,7 @@ def get_documents_in_lib(
     :returns: a :class:`list` of filtered documents from *library*.
     """
     from papis.database import get_database
+
     db = get_database(library)
 
     if isinstance(search, str):
@@ -221,6 +226,7 @@ def clear_lib_cache(lib: str | None = None) -> None:
     >>> clear_lib_cache()
     """
     from papis.database import get_database
+
     get_database(lib).clear()
 
 
@@ -233,6 +239,7 @@ def doi_to_data(doi: str) -> dict[str, Any]:
     :returns: metadata for the given identifier.
     """
     from papis.crossref import doi_to_data as _doi_to_data
+
     return _doi_to_data(doi)
 
 

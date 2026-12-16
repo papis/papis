@@ -8,15 +8,19 @@ from papis.downloaders import Downloader
 class FallbackDownloader(Downloader):
     """Retrieve documents from websites using Dublin Core or Google Scholar metadata"""
 
-    def __init__(self, uri: str, name: str = "fallback",
-                 expected_document_extension: str | list[str] | None = None,
-                 priority: int = -1,
-                 ) -> None:
+    def __init__(
+        self,
+        uri: str,
+        name: str = "fallback",
+        expected_document_extension: str | list[str] | None = None,
+        priority: int = -1,
+    ) -> None:
         super().__init__(
-            uri, name,
+            uri,
+            name,
             expected_document_extension=expected_document_extension,
             priority=priority,
-            )
+        )
 
     @classmethod
     def match(cls, url: str) -> Downloader | None:
@@ -40,6 +44,7 @@ class FallbackDownloader(Downloader):
                 return str(doi)
 
         from doi import find_doi_in_text
+
         soup = self._get_soup()
         return find_doi_in_text(str(soup))
 

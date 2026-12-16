@@ -20,13 +20,12 @@ def flex(where: str, cls: str = "", **kwargs: Any) -> t.html_tag:
 
 
 def alert(node: type[t.html_tag], type_: str, **kwargs: Any) -> t.html_tag:
-    with node(cls=f"alert alert-{type_} alert-dismissible fade show",
-              role="alert",
-              **kwargs) as result:
-        t.button(type="button",
-                 cls="btn-close",
-                 data_bs_dismiss="alert",
-                 aria_label="Close")
+    with node(
+        cls=f"alert alert-{type_} alert-dismissible fade show", role="alert", **kwargs
+    ) as result:
+        t.button(
+            type="button", cls="btn-close", data_bs_dismiss="alert", aria_label="Close"
+        )
     return result
 
 
@@ -55,8 +54,6 @@ def modal(body: HtmlGiver, id_: str) -> t.html_tag:
 def file_icon(filepath: str) -> t.html_tag:
     if filepath.endswith("pdf"):
         return icon("file-pdf")
-    if filepath.endswith("jpg") \
-       or filepath.endswith("png") \
-       or filepath.endswith("gif"):
+    if filepath.endswith("jpg") or filepath.endswith("png") or filepath.endswith("gif"):
         return icon("file-image")
     return icon("file")

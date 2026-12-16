@@ -22,7 +22,7 @@ def test_files_check(tmp_config: TemporaryConfiguration) -> None:
         folder = os.path.dirname(tmp.name)
         doc = from_data({
             "files": [os.path.basename(tmp.name), "non-existent-file"],
-            })
+        })
 
         # check: without folder
         errors = files_check(doc)
@@ -30,7 +30,7 @@ def test_files_check(tmp_config: TemporaryConfiguration) -> None:
 
         # check: non-existent file
         doc.set_folder(folder)
-        error, = files_check(doc)
+        (error,) = files_check(doc)
         assert error.payload == os.path.join(folder, "non-existent-file")
         assert error.fix_action is not None
 
@@ -42,15 +42,13 @@ def test_keys_missing_check(tmp_config: TemporaryConfiguration) -> None:
     from papis.doctor import keys_missing_check
 
     # check extend functionality
-    papis.config.set("doctor-keys-missing-keys",
-                     ["author", "author_list", "title"])
-    papis.config.set("doctor-keys-missing-keys-extend",
-                     ["ref"])
+    papis.config.set("doctor-keys-missing-keys", ["author", "author_list", "title"])
+    papis.config.set("doctor-keys-missing-keys-extend", ["ref"])
 
     doc = from_data({
         "title": "DNA sequencing with chain-terminating inhibitors",
         "author": "Sanger, F. and Nicklen, S. and Coulson, A. R.",
-        })
+    })
 
     error1, error2 = keys_missing_check(doc)
     assert error1.payload == "ref" or error2.payload == "ref"
@@ -61,16 +59,14 @@ def test_keys_missing_check_authors(tmp_config: TemporaryConfiguration) -> None:
     from papis.doctor import keys_missing_check
 
     papis.config.set("doctor-keys-missing-keys", ["author_list", "author"])
-    full_doc = from_data(
-        {
-            "title": "DNA sequencing with chain-terminating inhibitors",
-            "author": "John Doe, Jane Doe",
-            "author_list": [
-                {"family": "Doe", "given": "John"},
-                {"family": "Doe", "given": "Jane"},
-            ],
-        }
-    )
+    full_doc = from_data({
+        "title": "DNA sequencing with chain-terminating inhibitors",
+        "author": "John Doe, Jane Doe",
+        "author_list": [
+            {"family": "Doe", "given": "John"},
+            {"family": "Doe", "given": "Jane"},
+        ],
+    })
 
     doc = full_doc.copy()
     errors = keys_missing_check(doc)
@@ -78,7 +74,7 @@ def test_keys_missing_check_authors(tmp_config: TemporaryConfiguration) -> None:
 
     # check author -> author_list
     del doc["author_list"]
-    error, = keys_missing_check(doc)
+    (error,) = keys_missing_check(doc)
     assert error.fix_action is not None
 
     error.fix_action()
@@ -91,7 +87,7 @@ def test_keys_missing_check_authors(tmp_config: TemporaryConfiguration) -> None:
     doc = full_doc.copy()
     del doc["author"]
 
-    error, = keys_missing_check(doc)
+    (error,) = keys_missing_check(doc)
     assert error.fix_action is not None
 
     error.fix_action()
@@ -104,10 +100,10 @@ def test_refs_check(tmp_config: TemporaryConfiguration) -> None:
     doc = from_data({
         "title": "DNA sequencing with chain-terminating inhibitors",
         "author": "Sanger, F. and Nicklen, S. and Coulson, A. R.",
-        })
+    })
 
     # check: missing ref
-    error, = refs_check(doc)
+    (error,) = refs_check(doc)
     assert error.msg == "Reference missing"
     assert error.fix_action is not None
 
@@ -117,12 +113,12 @@ def test_refs_check(tmp_config: TemporaryConfiguration) -> None:
 
     # check: empty ref
     doc["ref"] = "    "
-    error, = refs_check(doc)
+    (error,) = refs_check(doc)
     assert error.msg == "Reference missing"
 
     # check: ref with invalid symbols
     doc["ref"] = "[myref]"
-    error, = refs_check(doc)
+    (error,) = refs_check(doc)
     assert "Bad characters" in error.msg
     assert error.fix_action is not None
 
@@ -144,10 +140,10 @@ def test_duplicated_keys_check(tmp_config: TemporaryConfiguration) -> None:
     errors = duplicated_keys_check(docs[0])
     assert not errors
 
-    error, = duplicated_keys_check(docs[1])
+    (error,) = duplicated_keys_check(docs[1])
     assert error.payload == "year"
 
-    error, = duplicated_keys_check(docs[2])
+    (error,) = duplicated_keys_check(docs[2])
     assert error.payload == "ref"
 
 
@@ -157,8 +153,8 @@ def test_duplicated_values_check(tmp_config: TemporaryConfiguration) -> None:
     doc = from_data({
         "files": ["a.pdf"],
         #: NOTE: this also tests entries that are not hashable
-        "author_list": [{"given": "John", "family": "Smith", "affiliation": []}]
-        })
+        "author_list": [{"given": "John", "family": "Smith", "affiliation": []}],
+    })
 
     errors = duplicated_values_check(doc)
     assert not errors
@@ -170,8 +166,8 @@ def test_duplicated_values_check(tmp_config: TemporaryConfiguration) -> None:
             {"given": "John", "family": "Smith", "affiliation": []},
             {"given": "Jane", "family": "Smith", "affiliation": []},
             {"given": "John", "family": "Smith", "affiliation": []},
-            ]
-        })
+        ],
+    })
 
     error_files, error_author_list = duplicated_values_check(doc)
     assert error_files.payload == "files"
@@ -185,7 +181,8 @@ def test_duplicated_values_check(tmp_config: TemporaryConfiguration) -> None:
     error_author_list.fix_action()
     assert doc["author_list"] == [
         {"given": "John", "family": "Smith", "affiliation": []},
-        {"given": "Jane", "family": "Smith", "affiliation": []}]
+        {"given": "Jane", "family": "Smith", "affiliation": []},
+    ]
 
 
 def test_bibtex_type_check(tmp_config: TemporaryConfiguration) -> None:
@@ -195,19 +192,19 @@ def test_bibtex_type_check(tmp_config: TemporaryConfiguration) -> None:
     doc = from_data({
         "title": "DNA sequencing with chain-terminating inhibitors",
         "author": "Sanger, F. and Nicklen, S. and Coulson, A. R.",
-        })
+    })
 
-    error, = bibtex_type_check(doc)
+    (error,) = bibtex_type_check(doc)
     assert error.payload == "type"
     assert "does not define a type" in error.msg
 
     doc["type"] = "blog"
-    error, = bibtex_type_check(doc)
+    (error,) = bibtex_type_check(doc)
     assert error.payload == "blog"
     assert "not a valid BibTeX type" in error.msg
 
     doc["type"] = "podcast"
-    error, = bibtex_type_check(doc)
+    (error,) = bibtex_type_check(doc)
     assert error.payload == "podcast"
     assert error.fix_action is not None
     error.fix_action()
@@ -227,7 +224,7 @@ def test_field_type_check(tmp_config: TemporaryConfiguration) -> None:
         "year": ["2023"],
         "projects": "test-key-project",
         "tags": "test-key-tag-1 test-key-tag-2      test-key-tag-3",
-        })
+    })
 
     # check: invalid setting parsing
     papis.config.set("document-field-types", ["year = WithoutColon"])
@@ -240,7 +237,7 @@ def test_field_type_check(tmp_config: TemporaryConfiguration) -> None:
 
     # check: incorrect type
     papis.config.set("document-field-types", ["year:int"])
-    error, = field_type_check(doc)
+    (error,) = field_type_check(doc)
     assert error.payload == "year"
 
     # check: correct type
@@ -250,7 +247,7 @@ def test_field_type_check(tmp_config: TemporaryConfiguration) -> None:
 
     # check: fix int
     papis.config.set("document-field-types", ["year:int"])
-    error, = field_type_check(doc)
+    (error,) = field_type_check(doc)
     assert error.payload == "year"
     assert error.fix_action is not None
     error.fix_action()
@@ -259,14 +256,14 @@ def test_field_type_check(tmp_config: TemporaryConfiguration) -> None:
     # check: fix list
     papis.config.set("doctor-field-type-separator", " ")
     papis.config.set("document-field-types", ["projects:list"])
-    error, = field_type_check(doc)
+    (error,) = field_type_check(doc)
     assert error.payload == "projects"
     assert error.fix_action is not None
     error.fix_action()
     assert doc["projects"] == ["test-key-project"]
 
     papis.config.set("document-field-types", ["tags:list"])
-    error, = field_type_check(doc)
+    (error,) = field_type_check(doc)
     assert error.payload == "tags"
     assert error.fix_action is not None
     error.fix_action()
@@ -274,7 +271,7 @@ def test_field_type_check(tmp_config: TemporaryConfiguration) -> None:
 
     papis.config.set("doctor-field-type-separator", ",")
     doc["tags"] = "test-key-tag-1,test-key-tag-2    ,  test-key-tag-3"
-    error, = field_type_check(doc)
+    (error,) = field_type_check(doc)
     assert error.payload == "tags"
     assert error.fix_action is not None
     error.fix_action()
@@ -282,7 +279,7 @@ def test_field_type_check(tmp_config: TemporaryConfiguration) -> None:
 
     papis.config.set("document-field-types", [])
     papis.config.set("document-field-types-extend", ["tags:str"])
-    error, = field_type_check(doc)
+    (error,) = field_type_check(doc)
     assert error.payload == "tags"
     assert error.fix_action is not None
     error.fix_action()
@@ -295,20 +292,21 @@ def test_html_codes_check(tmp_config: TemporaryConfiguration) -> None:
     doc = from_data({
         "title": "DNA sequencing with chain-terminating inhibitors",
         "author": "Sanger, F. and Nicklen, S. and Coulson, A. R.",
-        })
+    })
     errors = html_codes_check(doc)
     assert not errors
 
     for amp in ("&amp;", "&#38;", "&#x26;", "&Amp;"):
         doc["title"] = f"DNA sequencing with chain-terminating inhibitors {amp} stuff"
 
-        error, = html_codes_check(doc)
+        (error,) = html_codes_check(doc)
         assert error.payload == "title"
         assert error.fix_action is not None
 
         error.fix_action()
-        assert (doc["title"]
-                == "DNA sequencing with chain-terminating inhibitors & stuff")
+        assert (
+            doc["title"] == "DNA sequencing with chain-terminating inhibitors & stuff"
+        )
 
     # check extend functionality
     doc["publisher"] = "Society for Industrial &amp; Applied Mathematics (SIAM)"
@@ -318,7 +316,7 @@ def test_html_codes_check(tmp_config: TemporaryConfiguration) -> None:
 
     papis.config.set("doctor-html-codes-keys-extend", ["publisher"])
 
-    error, = html_codes_check(doc)
+    (error,) = html_codes_check(doc)
     assert error.payload == "publisher"
 
 
@@ -328,7 +326,7 @@ def test_html_tags_check(tmp_config: TemporaryConfiguration) -> None:
     doc = from_data({
         "title": "DNA sequencing with chain-terminating inhibitors",
         "author": "Sanger, F. and Nicklen, S. and Coulson, A. R.",
-        })
+    })
 
     # check no errors
     errors = html_tags_check(doc)
@@ -337,8 +335,8 @@ def test_html_tags_check(tmp_config: TemporaryConfiguration) -> None:
     # check multiple nested tags
     doc["title"] = (
         "<emph>DNA sequencing with chain-terminating <div>inhibitors</div></emph>"
-        )
-    error, = html_tags_check(doc)
+    )
+    (error,) = html_tags_check(doc)
     assert error.payload == "title"
     assert error.fix_action is not None
 
@@ -346,10 +344,8 @@ def test_html_tags_check(tmp_config: TemporaryConfiguration) -> None:
     assert doc["title"] == "DNA sequencing with chain-terminating inhibitors"
 
     # check tags with missing spaces
-    doc["title"] = (
-        "<emph>DNA</emph>sequencing with chain terminating inhibitors"
-        )
-    error, = html_tags_check(doc)
+    doc["title"] = "<emph>DNA</emph>sequencing with chain terminating inhibitors"
+    (error,) = html_tags_check(doc)
     assert error.payload == "title"
     assert error.fix_action is not None
 
@@ -364,31 +360,35 @@ def test_html_tags_check(tmp_config: TemporaryConfiguration) -> None:
 
     papis.config.set("doctor-html-tags-keys-extend", ["publisher"])
 
-    error, = html_tags_check(doc)
+    (error,) = html_tags_check(doc)
     assert error.payload == "publisher"
 
 
-@pytest.mark.parametrize("basename", [
-    "doctor_html_tags_jats_1",
-    "doctor_html_tags_jats_2",
-    "doctor_html_tags_jats_3",
-    "doctor_html_tags_jats_4",
-    ])
-def test_html_tags_check_jats(tmp_config: TemporaryConfiguration,
-                              basename: str) -> None:
+@pytest.mark.parametrize(
+    "basename",
+    [
+        "doctor_html_tags_jats_1",
+        "doctor_html_tags_jats_2",
+        "doctor_html_tags_jats_3",
+        "doctor_html_tags_jats_4",
+    ],
+)
+def test_html_tags_check_jats(
+    tmp_config: TemporaryConfiguration, basename: str
+) -> None:
     from papis.doctor import html_tags_check
 
-    with open(os.path.join(DOCTOR_RESOURCES, f"{basename}.xml"),
-              encoding="utf-8") as f:
+    with open(os.path.join(DOCTOR_RESOURCES, f"{basename}.xml"), encoding="utf-8") as f:
         abstract = f.read()
 
-    with open(os.path.join(DOCTOR_RESOURCES, f"{basename}_out.txt"),
-              encoding="utf-8") as f:
+    with open(
+        os.path.join(DOCTOR_RESOURCES, f"{basename}_out.txt"), encoding="utf-8"
+    ) as f:
         expected = f.read()
 
     doc = from_data({"abstract": abstract})
 
-    error, = html_tags_check(doc)
+    (error,) = html_tags_check(doc)
     assert error.payload == "abstract"
     assert error.fix_action is not None
 
@@ -405,14 +405,27 @@ def test_biblatex_issue_to_number(tmp_config: TemporaryConfiguration) -> None:
         "title": "DNA sequencing with chain-terminating inhibitors",
         "issue": "0",
         "number": "0",
-        })
+    })
 
-    for value in (1, "3", "12", "No. 3", "1–2", "S1", "C2",  # ruff:ignore[ambiguous-unicode-character-string]
-                  "4B", "4es", "A", "B", "A-1", "Suppl. 3"):
+    for value in (
+        1,
+        "3",
+        "12",
+        "No. 3",
+        "1–2",  # ruff:ignore[ambiguous-unicode-character-string]
+        "S1",
+        "C2",
+        "4B",
+        "4es",
+        "A",
+        "B",
+        "A-1",
+        "Suppl. 3",
+    ):
         del doc["number"]
         doc["issue"] = value
 
-        error, = biblatex_key_convert_check(doc)
+        (error,) = biblatex_key_convert_check(doc)
         assert error.payload == "issue"
         assert error.fix_action is not None
 
@@ -474,8 +487,9 @@ def test_string_cleaner(tmp_config: TemporaryConfiguration) -> None:
     doc = from_data({
         "author": "Sanger, F. and Nicklen, S. and Coulson, A. R.",
         "title": "DNA sequencing with chain-terminating inhibitors",
-        "abstract":
-            "A new method for determining nucleotide sequences in DNA is described. "
+        "abstract": (
+            "A new method for determining nucleotide sequences in DNA is "
+            "described. "
             "It is similar to the “plus and minus” method [Sanger, F. & Coulson, "
             "A. R. (1975) J. Mol. Biol. 94, 441-448] but makes use of the "
             "2′,3′-dideoxy and arabinonucleoside analogues of the normal "  # ruff:ignore[ambiguous-unicode-character-string]
@@ -483,7 +497,8 @@ def test_string_cleaner(tmp_config: TemporaryConfiguration) -> None:
             "inhibitors of DNA polymerase. The technique has been applied to the "
             "DNA of bacteriophage ϕX174 and is more rapid and more accurate than "
             "either the plus or the minus method."
-        })
+        ),
+    })
 
     # check newline fixer
     orig_value = doc["title"]
@@ -504,7 +519,7 @@ def test_string_cleaner(tmp_config: TemporaryConfiguration) -> None:
     # check white space remover
     doc["title"] = "DNA sequencing    with chain-terminating     inhibitors"
 
-    errorws, = string_cleaner_check(doc)
+    (errorws,) = string_cleaner_check(doc)
     assert errorws.payload == "title"
     assert errorws.fix_action is not None
 
@@ -515,7 +530,7 @@ def test_string_cleaner(tmp_config: TemporaryConfiguration) -> None:
     orig_value = doc["abstract"]
 
     doc["abstract"] = f" :ABSTRACT: -- {orig_value}"
-    error, = string_cleaner_check(doc)
+    (error,) = string_cleaner_check(doc)
     assert error.payload == "abstract"
     assert error.fix_action is not None
 
@@ -528,7 +543,7 @@ def test_string_cleaner(tmp_config: TemporaryConfiguration) -> None:
     doc["author"] = "Sanger, F and Nicklen, S and Coulson, A. R."
     doc["author_list"] = split_authors_name(doc["author"], separator="and")
 
-    error, = string_cleaner_check(doc)
+    (error,) = string_cleaner_check(doc)
     assert error.payload == "author"
     assert error.fix_action is not None
 
@@ -541,7 +556,7 @@ def test_string_cleaner(tmp_config: TemporaryConfiguration) -> None:
     doc["author"] = "Sanger, F. and Nicklen, S. and Coulson, A.R."
     doc["author_list"] = split_authors_name(doc["author"], separator="and")
 
-    error, = string_cleaner_check(doc)
+    (error,) = string_cleaner_check(doc)
     assert error.payload == "author"
     assert error.fix_action is not None
 
@@ -554,7 +569,7 @@ def test_string_cleaner(tmp_config: TemporaryConfiguration) -> None:
     doc["author"] = "Schmidt, Johannes F.K."
     doc["author_list"] = [{"family": "Schmidt", "given": "Johannes F.K."}]
 
-    error, = string_cleaner_check(doc)
+    (error,) = string_cleaner_check(doc)
     assert error.payload == "author"
     assert error.fix_action is not None
 
@@ -572,9 +587,9 @@ def test_string_cleaner_missing_author(tmp_config: TemporaryConfiguration) -> No
             {"given": "M", "family": "Merisi da Caravaggio"},
         ],
         "title": "Narcissus at the Source",
-        })
+    })
 
-    error, = string_cleaner_check(doc)
+    (error,) = string_cleaner_check(doc)
     assert error.payload == "author"
     assert error.fix_action is not None
 
@@ -590,14 +605,14 @@ def test_empty_fields_check(tmp_config: TemporaryConfiguration) -> None:
         "title": "Test Title",
         "author": "Doe, John",
         "year": 2023,
-        })
+    })
 
     errors = empty_fields_check(doc)
     assert not errors
 
     # check: empty string
     doc["journal"] = ""
-    error, = empty_fields_check(doc)
+    (error,) = empty_fields_check(doc)
     assert error.payload == "journal"
     assert "empty" in error.msg
     assert error.fix_action is not None
@@ -607,7 +622,7 @@ def test_empty_fields_check(tmp_config: TemporaryConfiguration) -> None:
 
     # check: empty list
     doc["tags"] = []
-    error, = empty_fields_check(doc)
+    (error,) = empty_fields_check(doc)
     assert error.payload == "tags"
     assert error.fix_action is not None
 
@@ -616,7 +631,7 @@ def test_empty_fields_check(tmp_config: TemporaryConfiguration) -> None:
 
     # check: empty dict
     doc["extra"] = {}
-    error, = empty_fields_check(doc)
+    (error,) = empty_fields_check(doc)
     assert error.payload == "extra"
     assert error.fix_action is not None
 
@@ -625,7 +640,7 @@ def test_empty_fields_check(tmp_config: TemporaryConfiguration) -> None:
 
     # check: None value
     doc["note"] = None
-    error, = empty_fields_check(doc)
+    (error,) = empty_fields_check(doc)
     assert error.payload == "note"
     assert error.fix_action is not None
 
@@ -640,7 +655,7 @@ def test_empty_fields_check(tmp_config: TemporaryConfiguration) -> None:
         "count": -1,
         "list": [1],
         "dict": {"a": 1},
-        })
+    })
 
     errors = empty_fields_check(doc)
     assert not errors

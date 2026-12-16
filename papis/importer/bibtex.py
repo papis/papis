@@ -55,19 +55,22 @@ class BibTeXImporter(Importer):
         try:
             bib_data = bibtex_to_dict(filename) if filename is not None else []
         except Exception as exc:
-            self.logger.error("Error reading BibTeX file or string: '%s'.",
-                              self.uri, exc_info=exc)
+            self.logger.error(
+                "Error reading BibTeX file or string: '%s'.", self.uri, exc_info=exc
+            )
             return
 
         if not bib_data:
             self.logger.warning(
-                "Failed parsing the following file or string: '%s'.", self.uri)
+                "Failed parsing the following file or string: '%s'.", self.uri
+            )
             return
 
         if len(bib_data) > 1:
             self.logger.warning(
                 "The BibTeX file contains %d entries. Picking the first one!",
-                len(bib_data))
+                len(bib_data),
+            )
 
         # TODO: check if the data has any "file" entries and load those too?
         self.ctx.data = bib_data[0]

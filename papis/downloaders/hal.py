@@ -19,32 +19,42 @@ class HALDownloader(FallbackDownloader):
     # https://hal.science/browse/portal
 
     SUPPORTED_HAL_SCIENCE_SUBDOMAINS: ClassVar[tuple[str, ...]] = (
-        "hal", r"shs\.hal", r"theses\.hal", r"media\.hal",  # spell: disable
-        )
+        "hal",
+        r"shs\.hal",  # spell: disable
+        r"theses\.hal",
+        r"media\.hal",
+    )
 
     SUPPORTED_ARCHIVES_OUVERTES_SUBDOMAINS: ClassVar[tuple[str, ...]] = (
-        "hal", "halshs", "tel", "medihal",
+        "hal",
+        "halshs",
+        "tel",
+        "medihal",
         # other domains
-        "hal-anr", "hal-bnf", "hal-cea", "hal-centralesupelec", "hal-cnam",
+        "hal-anr",
+        "hal-bnf",
+        "hal-cea",
+        "hal-centralesupelec",
+        "hal-cnam",
         "hal-cnrs",
-        )
+    )
 
     def __init__(self, url: str) -> None:
         super().__init__(
-            url, name="hal",
+            url,
+            name="hal",
             expected_document_extension="pdf",
             priority=10,
-            )
+        )
 
     @classmethod
-    def match(
-            cls, url: str) -> Downloader | None:
+    def match(cls, url: str) -> Downloader | None:
         subdomains = "|".join(cls.SUPPORTED_ARCHIVES_OUVERTES_SUBDOMAINS)
-        if re.match(fr".*({subdomains})\.archives-ouvertes\.fr.*", url):
+        if re.match(rf".*({subdomains})\.archives-ouvertes\.fr.*", url):
             return HALDownloader(url)
 
         subdomains = r"|".join(cls.SUPPORTED_HAL_SCIENCE_SUBDOMAINS)
-        if re.match(fr".*//({subdomains})\.science.*", url):
+        if re.match(rf".*//({subdomains})\.science.*", url):
             return HALDownloader(url)
 
         return None

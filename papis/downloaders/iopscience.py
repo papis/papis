@@ -9,22 +9,22 @@ from papis.downloaders import Downloader
 class IOPscienceDownloader(Downloader):
     """Retrieve documents from `IOPscience <https://iopscience.iop.org>`__"""
 
-    DOCUMENT_URL: ClassVar[str] = (
-        "https://iopscience.iop.org/article/{doi}/pdf"
-        )
+    DOCUMENT_URL: ClassVar[str] = "https://iopscience.iop.org/article/{doi}/pdf"
 
     BIBTEX_URL: ClassVar[str] = (
         "https://iopscience.iop.org/export?type=article&doi={doi}"
         "&exportFormat=iopexport_bib"
         "&exportType=abs"
-        "&navsubmit=Export%2Babstract")
+        "&navsubmit=Export%2Babstract"
+    )
 
     def __init__(self, url: str) -> None:
         super().__init__(
-            url, name="iopscience",
+            url,
+            name="iopscience",
             expected_document_extension="pdf",
             priority=10,
-            )
+        )
 
     @classmethod
     def match(cls, url: str) -> Downloader | None:

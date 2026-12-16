@@ -67,23 +67,24 @@ def unique_suffixes(chars: str | None = None, skip: int = 0) -> Iterator[str]:
     "0.17. Prefer 'papis.paths.normalize_path_part' instead."
 )
 def normalize_path(
-        path: str, *,
-        lowercase: bool | None = None,
-        extra_chars: str | None = None,
-        separator: str | None = None) -> str:
+    path: str,
+    *,
+    lowercase: bool | None = None,
+    extra_chars: str | None = None,
+    separator: str | None = None,
+) -> str:
     return normalize_path_part(
-        path,
-        lowercase=lowercase,
-        extra_chars=extra_chars,
-        separator=separator
+        path, lowercase=lowercase, extra_chars=extra_chars, separator=separator
     )
 
 
 def normalize_path_part(
-        path: str, *,
-        lowercase: bool | None = None,
-        extra_chars: str | None = None,
-        separator: str | None = None) -> str:
+    path: str,
+    *,
+    lowercase: bool | None = None,
+    extra_chars: str | None = None,
+    separator: str | None = None,
+) -> str:
     """Clean a path to only contain visible ASCII characters.
 
     This function will create ASCII strings that can be safely used as file names
@@ -113,17 +114,16 @@ def normalize_path_part(
         lowercase = True
 
     if lowercase:
-        regex_pattern = fr"[^a-z0-9.{extra_chars}]+"
+        regex_pattern = rf"[^a-z0-9.{extra_chars}]+"
     else:
-        regex_pattern = fr"[^a-zA-Z0-9.{extra_chars}]+"
+        regex_pattern = rf"[^a-zA-Z0-9.{extra_chars}]+"
 
     # NOTE: workaround slugify forcefully replacing hyphens
     # see https://github.com/un33k/python-slugify/issues/107
     if "-" in extra_chars:
-        path = (
-            path
-            .replace("\u2010", _SLUGIFY_HYPHEN_PLACEHOLDER)
-            .replace("-", _SLUGIFY_HYPHEN_PLACEHOLDER))
+        path = path.replace("\u2010", _SLUGIFY_HYPHEN_PLACEHOLDER).replace(
+            "-", _SLUGIFY_HYPHEN_PLACEHOLDER
+        )
 
     import slugify
 
@@ -132,7 +132,8 @@ def normalize_path_part(
         word_boundary=True,
         separator=separator,
         regex_pattern=regex_pattern,
-        lowercase=lowercase)
+        lowercase=lowercase,
+    )
 
     if "-" in extra_chars:
         result = result.replace(_SLUGIFY_HYPHEN_PLACEHOLDER, "-")
@@ -165,19 +166,25 @@ def symlink(src: PathLike, dst: PathLike) -> None:
     except OSError as exc:
         if sys.platform == "win32" and exc.winerror == WIN_ERROR_PRIVILEGE_NOT_HELD:
             # https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes--1300-1699-
-            raise OSError(exc.errno,
-                          "Failed to link due to insufficient permissions. You "
-                          "can try again after enabling the 'Developer mode' "
-                          "and restarting.", exc.filename, exc.winerror, exc.filename2
-                          ) from None
+            raise OSError(
+                exc.errno,
+                "Failed to link due to insufficient permissions. You "
+                "can try again after enabling the 'Developer mode' "
+                "and restarting.",
+                exc.filename,
+                exc.winerror,
+                exc.filename2,
+            ) from None
 
 
 def get_document_file_name(
-        doc: DocumentLike,
-        orig_path: PathLike,
-        suffix: str = "", *,
-        file_name_format: AnyString | Literal[False] | None = None,
-        base_name_limit: int = 150) -> str:
+    doc: DocumentLike,
+    orig_path: PathLike,
+    suffix: str = "",
+    *,
+    file_name_format: AnyString | Literal[False] | None = None,
+    base_name_limit: int = 150,
+) -> str:
     """Generate a file name based on *orig_path* for the document *doc*.
 
     This function will generate a file name for the given file *orig_path* (that
@@ -223,8 +230,7 @@ def get_document_file_name(
         file_name_base = normalize_path_part(orig_path.name)
 
     if len(file_name_base) > base_name_limit:
-        logger.warning(
-            "Shortening file name for portability: '%s'.", file_name_base)
+        logger.warning("Shortening file name for portability: '%s'.", file_name_base)
         file_name_base = file_name_base[:base_name_limit]
 
     # ensure we do not add the extension twice
@@ -242,21 +248,24 @@ def get_document_file_name(
     "Use 'papis.paths.get_document_folder' instead."
 )
 def get_document_hash_folder(
-        doc: DocumentLike,
-        paths: Iterable[str] | None = None, *,
-        file_read_limit: int = 2000,
-        seed: str | None = None) -> str:
+    doc: DocumentLike,
+    paths: Iterable[str] | None = None,
+    *,
+    file_read_limit: int = 2000,
+    seed: str | None = None,
+) -> str:
     from papis.document import from_data
+
     doc = from_data(doc)
 
     from papis.id import compute_an_id
+
     return compute_an_id(doc, seed)
 
 
 def get_document_folder(
-        doc: DocumentLike,
-        dirname: PathLike, *,
-        folder_name_format: AnyString | None = None) -> str:
+    doc: DocumentLike, dirname: PathLike, *, folder_name_format: AnyString | None = None
+) -> str:
     """Generate a folder name for the document at *dirname*.
 
     This function uses :confval:`add-folder-name` to generate a folder name for
@@ -282,6 +291,7 @@ def get_document_folder(
             folder_name_format = None
 
     from papis.strings import FormatPattern
+
     if isinstance(folder_name_format, str):
         folder_name_format = FormatPattern(None, folder_name_format)
 
@@ -303,8 +313,8 @@ def get_document_folder(
 
             try:
                 tmp_component = format(
-                    FormatPattern(folder_name_format.formatter, tmp_component),
-                    doc)
+                    FormatPattern(folder_name_format.formatter, tmp_component), doc
+                )
             except FormatFailedError as exc:
                 logger.error("Could not format path for document.", exc_info=exc)
                 components.clear()
@@ -320,8 +330,9 @@ def get_document_folder(
     if out_folder_path == dirname:
         if folder_name_format:
             logger.error(
-                "Could not produce a folder path from the provided data:\n"
-                "\tdata: %s", doc)
+                "Could not produce a folder path from the provided data:\n\tdata: %s",
+                doc,
+            )
 
         logger.info("Falling back to 'papis_id' as a reference folder name.")
         out_folder_path = os.path.join(dirname, doc["papis_id"])
@@ -329,7 +340,8 @@ def get_document_folder(
     if not is_relative_to(out_folder_path, dirname):
         raise ValueError(
             "Formatting produced a path outside the root directory: "
-            f"'{dirname}' not relative to '{out_folder_path}'")
+            f"'{dirname}' not relative to '{out_folder_path}'"
+        )
 
     return out_folder_path
 
@@ -365,9 +377,8 @@ def make_unique_file(filename: PathLike) -> str:
 
 
 def get_document_unique_folder(
-        doc: DocumentLike,
-        dirname: PathLike, *,
-        folder_name_format: AnyString | None = None) -> str:
+    doc: DocumentLike, dirname: PathLike, *, folder_name_format: AnyString | None = None
+) -> str:
     """A wrapper around :func:`get_document_folder` that ensures that the
     folder is unique by adding suffixes.
 
@@ -375,8 +386,8 @@ def get_document_unique_folder(
         yet exist on the filesystem.
     """
     out_folder_path = get_document_folder(
-        doc, dirname,
-        folder_name_format=folder_name_format)
+        doc, dirname, folder_name_format=folder_name_format
+    )
 
     return _make_unique_folder(out_folder_path)
 
@@ -409,11 +420,12 @@ def download_remote_files(in_document_paths: Iterable[str]) -> list[str | None]:
 
 
 def rename_document_files(
-        doc: DocumentLike,
-        in_document_paths: Iterable[str], *,
-        allow_remote: bool | None = None,
-        file_name_format: AnyString | Literal[False] | None = None,
-        ) -> list[str]:
+    doc: DocumentLike,
+    in_document_paths: Iterable[str],
+    *,
+    allow_remote: bool | None = None,
+    file_name_format: AnyString | Literal[False] | None = None,
+) -> list[str]:
     """Rename *in_document_paths* according to *file_name_format* and ensure
     uniqueness.
 
@@ -439,17 +451,24 @@ def rename_document_files(
     from warnings import warn
 
     if allow_remote is not None:
-        warn("The argument `allow_remote` to `rename_document_files` is deprecated "
-             "and will be removed in version 0.16. Use `download_remote_files` "
-             "instead to ensure all files are local.",
-             DeprecationWarning, stacklevel=2)
+        warn(
+            "The argument `allow_remote` to `rename_document_files` is deprecated "
+            "and will be removed in version 0.16. Use `download_remote_files` "
+            "instead to ensure all files are local.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
     else:
         allow_remote = True
 
     if allow_remote:
-        warn("`rename_document_files` will stop automatically downloading remote "
-             "files starting with version 0.16. Use `download_remote_files` "
-             "instead.", DeprecationWarning, stacklevel=2)
+        warn(
+            "`rename_document_files` will stop automatically downloading remote "
+            "files starting with version 0.16. Use `download_remote_files` "
+            "instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
 
     from collections import Counter
 
@@ -482,14 +501,16 @@ def rename_document_files(
 
         # ensure a unique file name
         new_filename = get_document_file_name(
-            doc, local_in_file_path,
-            file_name_format=file_name_format)
+            doc, local_in_file_path, file_name_format=file_name_format
+        )
 
         while new_filename in known_files:
             new_filename = get_document_file_name(
-                doc, local_in_file_path,
+                doc,
+                local_in_file_path,
                 suffix=next(isuffix),
-                file_name_format=file_name_format)
+                file_name_format=file_name_format,
+            )
 
         new_files.append(new_filename)
         known_files.add(new_filename)

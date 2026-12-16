@@ -19,8 +19,7 @@ logger = papis.logging.get_logger(__name__)
 ID_KEY_NAME: str = "papis_id"
 
 
-def compute_an_id(doc: Document,
-                  separator: str | None = None) -> str:
+def compute_an_id(doc: Document, separator: str | None = None) -> str:
     """Make an ID for the input document *doc*.
 
     This is a non-deterministic function if *separator* is *None* (a random value
@@ -74,13 +73,17 @@ def get(doc: DocumentLike) -> str:
 
         raise ValueError(
             f"Papis ID key '{ID_KEY_NAME}' not found in document: '{describe(doc)}'"
-            )
+        )
 
     if isinstance(doc_id, str):
         return doc_id
     else:
         from papis.document import describe
 
-        logger.warning("The Papis ID '%s' is not a string '%s': %s.",
-                       ID_KEY_NAME, type(doc_id), describe(doc))
+        logger.warning(
+            "The Papis ID '%s' is not a string '%s': %s.",
+            ID_KEY_NAME,
+            type(doc_id),
+            describe(doc),
+        )
         return str(doc_id)

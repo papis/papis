@@ -18,10 +18,9 @@ logger = papis.logging.get_logger(__name__)
     default=None,
     help="Papis library to explore.",
 )
-def cli(ctx: click.Context,
-        query: str,
-        doc_folder: tuple[str, ...],
-        library: str | None) -> None:
+def cli(
+    ctx: click.Context, query: str, doc_folder: tuple[str, ...], library: str | None
+) -> None:
     """
     Query for documents in a local Papis library.
 

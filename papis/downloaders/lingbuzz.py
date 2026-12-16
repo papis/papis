@@ -14,10 +14,7 @@ def _parse_author(author: str) -> dict[str, str]:
     # NOTE: but they only seem to be accessible from the homepage
     # TODO: get them somehow
     split_name = author.split()
-    return {
-        "given": " ".join(split_name[:-1]),
-        "family": split_name[-1]
-    }
+    return {"given": " ".join(split_name[:-1]), "family": split_name[-1]}
 
 
 def _parse_month(date: str) -> int:
@@ -57,8 +54,7 @@ class LingbuzzDownloader(Downloader):
     def get_doi(self) -> str | None:
         # some authors provide doi in the "published in" field
         match = re.search(
-            r"(?<=https:\/\/doi\.org\/)\S*",
-            self.ctx.data.get("note", "")
+            r"(?<=https:\/\/doi\.org\/)\S*", self.ctx.data.get("note", "")
         )
         if isinstance(match, re.Match):
             return match.group(0)
@@ -88,9 +84,7 @@ class LingbuzzDownloader(Downloader):
                 data["year"] = _parse_year(date)
 
             abstract_match = re.search(
-                r"<\/center>\xa0<p><\/p>(.*?)<table",
-                str(soup),
-                flags=re.DOTALL
+                r"<\/center>\xa0<p><\/p>(.*?)<table", str(soup), flags=re.DOTALL
             )
             if isinstance(abstract_match, re.Match):
                 data["abstract"] = abstract_match.group(1)

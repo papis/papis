@@ -16,6 +16,7 @@ for documenting Papis configuration values.
 These are included by default when adding it to the ``extensions`` list in your
 Sphinx configuration.
 """
+
 from __future__ import annotations
 
 import os
@@ -95,8 +96,10 @@ class PapisConfig(Directive):
     required_arguments: ClassVar[int] = 1
     #: A description of the arguments, mapping names to validator functions.
     option_spec: ClassVar[dict[str, Callable[[str], Any]]] = {  # ty: ignore[incompatible-mutable-override]
-        "default": str, "section": str, "type": str
-        }
+        "default": str,
+        "section": str,
+        "type": str,
+    }
     add_index: int = True
 
     def run(self) -> Any:
@@ -109,8 +112,8 @@ class PapisConfig(Directive):
 
         section = self.options.get("section", get_general_settings_name())
         default = self.options.get(
-            "default",
-            default_settings.get(section, {}).get(key, "<missing>"))
+            "default", default_settings.get(section, {}).get(key, "<missing>")
+        )
 
         # NOTE: try to get some type information for display purposes
         if "type" in self.options:
@@ -135,10 +138,10 @@ class PapisConfig(Directive):
         lines = [
             f".. confval:: {key}",
             "",
-            f"    :type: {default_type}"
-            if default_type is not None else "",
+            f"    :type: {default_type}" if default_type is not None else "",
             f"    :section: ``{section}``"
-            if section != get_general_settings_name() else "",
+            if section != get_general_settings_name()
+            else "",
             f"    :default: ``{default!r}``",
             "",
         ] + [f"    {line}" for line in self.content]
@@ -154,8 +157,8 @@ class PapisConfig(Directive):
 
 
 def make_link_resolve(
-        github_project_url: str,
-        revision: str) -> Callable[[str, dict[str, Any]], str | None]:
+    github_project_url: str, revision: str
+) -> Callable[[str, dict[str, Any]], str | None]:
     """Create a function that can be used with ``sphinx.ext.linkcode``.
 
     This can be used in the ``conf.py`` file as:
@@ -211,12 +214,9 @@ def make_link_resolve(
     return linkcode_resolve
 
 
-def remove_module_docstring(app: Sphinx,
-                            what: str,
-                            name: str,
-                            obj: object,
-                            options: Any,
-                            lines: list[str]) -> None:
+def remove_module_docstring(
+    app: Sphinx, what: str, name: str, obj: object, options: Any, lines: list[str]
+) -> None:
     # NOTE: this is used to remove the module documentation for commands so that
     # we can show the module members in the `Developer API Reference` section
     # without the tutorial / examples parts.
@@ -225,11 +225,8 @@ def remove_module_docstring(app: Sphinx,
 
 
 def process_autodoc_missing_reference(
-        app: Sphinx,
-        env: BuildEnvironment,
-        node: pending_xref,
-        contnode: TextElement
-        ) -> Element | TextElement | None:
+    app: Sphinx, env: BuildEnvironment, node: pending_xref, contnode: TextElement
+) -> Element | TextElement | None:
     """Fix missing references due to string annotations.
 
     This uses an alias dictionary called ``papis_missing_reference_aliases``
@@ -249,6 +246,7 @@ def process_autodoc_missing_reference(
         return None
 
     from sphinx.util import logging
+
     logger = logging.getLogger("papis.sphinx_ext")
 
     # check if this is a known alias
@@ -262,7 +260,7 @@ def process_autodoc_missing_reference(
     if len(parts) == 1:
         domain = "py"
         reftype = "obj"
-        reftarget, = parts
+        (reftarget,) = parts
     elif len(parts) == 2:
         domain = "py"
         reftype, reftarget = parts
@@ -300,20 +298,22 @@ def process_autodoc_missing_reference(
         node.attributes["reftarget"] = reftarget
 
         new_node = intersphinx.resolve_reference_in_inventory(
-            env, inventory, node, contnode)
+            env, inventory, node, contnode
+        )
     else:
         new_node = None
         if intersphinx.inventory_exists(env, "python"):
             node.attributes["reftarget"] = reftarget
 
             new_node = intersphinx.resolve_reference_in_inventory(
-                env, "python", node, contnode)
+                env, "python", node, contnode
+            )
 
         if new_node is None:
             py_domain = env.get_domain(domain)
             new_node = py_domain.resolve_xref(
-                env, node["refdoc"], app.builder, reftype, objname,
-                node, contnode)
+                env, node["refdoc"], app.builder, reftype, objname, node, contnode
+            )
 
     return new_node
 
@@ -337,13 +337,19 @@ def setup(app: Sphinx) -> dict[str, Any]:
             Field("type", label="Type", has_arg=False, names=("type",)),
             Field("default", label="Default", has_arg=False, names=("default",)),
             Field("section", label="Section", has_arg=False, names=("section",)),
-        ])
+        ],
+    )
 
     # missing values
     # FIXME: Sphinx seems to be very bad when working with variables under
     # TYPE_CHECKING or just when using `from __future__ import annotations`.
-    app.add_config_value("papis_missing_reference_aliases", {}, "env", types=dict,
-                         description="mapping for missing references")
+    app.add_config_value(
+        "papis_missing_reference_aliases",
+        {},
+        "env",
+        types=dict,
+        description="mapping for missing references",
+    )
     app.connect("missing-reference", process_autodoc_missing_reference)
 
     # docs
