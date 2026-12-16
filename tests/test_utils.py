@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 if TYPE_CHECKING:
-    from papis.testing import TemporaryConfiguration
+    from papis.testing import TemporaryConfiguration, TemporaryLibrary
 
 
 def test_get_cache_home(
@@ -77,6 +77,63 @@ def test_locate_document(tmp_config: TemporaryConfiguration) -> None:
     doc = from_data({"title": "Hello world"})
     found_doc = locate_document(doc, docs)
     assert found_doc is None
+
+
+@pytest.mark.library_setup(settings={"database-backend": "papis"}, populate=False)
+def test_locate_document_in_lib_exact_match(
+    tmp_library: TemporaryLibrary,
+) -> None:
+    from papis.commands.add import run
+    from papis.document import from_data
+    from papis.utils import locate_document_in_lib
+
+    url = "https://www.tandfonline.com/doi/full/10.1080/09515070.2026.2705445?af=R"
+    run([], data={"title": "Q1", "url": url}, batch=True)
+
+    doc = locate_document_in_lib(from_data({"url": url}))
+    assert doc["title"] == "Q1"
+
+
+@pytest.mark.library_setup(settings={"database-backend": "papis"}, populate=False)
+@pytest.mark.parametrize(
+    ("key", "long_value", "short_value"),
+    [
+        (
+            "url",
+            "https://psyche.co/ideas/what-draws-parents-to-authoritarian-parenting",
+            "https://psyche.co/ideas/what-draws-parents",
+        ),
+        ("doi", "10.1000/abc12", "10.1000/abc1"),
+    ],
+)
+def test_locate_document_in_lib_no_substring_match(
+    tmp_library: TemporaryLibrary,
+    key: str,
+    long_value: str,
+    short_value: str,
+) -> None:
+    from papis.commands.add import run
+    from papis.document import from_data
+    from papis.utils import locate_document_in_lib
+
+    run([], data={"title": "Long", key: long_value}, batch=True)
+
+    with pytest.raises(IndexError):
+        locate_document_in_lib(from_data({key: short_value}))
+
+
+@pytest.mark.library_setup(settings={"database-backend": "papis"}, populate=False)
+def test_locate_document_in_lib_normalizes_values(
+    tmp_library: TemporaryLibrary,
+) -> None:
+    from papis.commands.add import run
+    from papis.document import from_data
+    from papis.utils import locate_document_in_lib
+
+    run([], data={"title": "Q1", "doi": "10.1021/CT5004252"}, batch=True)
+
+    doc = locate_document_in_lib(from_data({"doi": " 10.1021/ct5004252 "}))
+    assert doc["title"] == "Q1"
 
 
 def test_extension(tmp_config: TemporaryConfiguration) -> None:
