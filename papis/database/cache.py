@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 import sys
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from typing import TYPE_CHECKING
 
 from typing_extensions import deprecated
@@ -329,10 +329,8 @@ class PickleDatabase(Database):
 
             os.replace(tmp_path, cache_path)
         except BaseException:
-            try:
+            with suppress(OSError):
                 os.unlink(tmp_path)
-            except OSError:
-                pass
             raise
 
     def _get_cache_file_path(self) -> str:

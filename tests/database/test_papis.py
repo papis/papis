@@ -100,10 +100,10 @@ def test_database_save_is_atomic(
 ) -> None:
     import pickle
 
-    import papis.database
+    from papis.database import clear_cached, get_database
     from papis.database.cache import PickleDatabase
 
-    db = papis.database.get_database()
+    db = get_database()
     assert isinstance(db, PickleDatabase)
     docs = db.get_all_documents()
     cache_path = db.get_cache_path()
@@ -122,8 +122,8 @@ def test_database_save_is_atomic(
     with open(cache_path, "rb") as fd:
         assert fd.read() == original
 
-    papis.database.clear_cached()
-    reloaded = papis.database.get_database().get_all_documents()
+    clear_cached()
+    reloaded = get_database().get_all_documents()
     assert len(reloaded) == len(docs)
 
     cache_dir = os.path.dirname(cache_path)
@@ -137,20 +137,20 @@ def test_database_missing_library_directory(
 ) -> None:
     import logging
 
-    import papis.database
+    from papis.database import clear_cached, get_database
 
-    db = papis.database.get_database()
+    db = get_database()
     ndocs = len(db.get_all_documents())
     cache_path = db.get_cache_path()
     db.clear()
     assert not os.path.exists(cache_path)
-    papis.database.clear_cached()
+    clear_cached()
 
     moved_libdir = f"{tmp_library.libdir}.away"
     os.rename(tmp_library.libdir, moved_libdir)
     try:
         caplog.set_level(logging.ERROR)
-        db = papis.database.get_database()
+        db = get_database()
 
         assert db.get_all_documents() == []
         assert not os.path.exists(cache_path)
@@ -162,8 +162,8 @@ def test_database_missing_library_directory(
     finally:
         os.rename(moved_libdir, tmp_library.libdir)
 
-    papis.database.clear_cached()
-    db = papis.database.get_database()
+    clear_cached()
+    db = get_database()
     assert len(db.get_all_documents()) == ndocs
     assert os.path.exists(cache_path)
 
@@ -177,11 +177,11 @@ def _add_document_concurrently(
     import time
 
     import papis.config
-    import papis.database
+    from papis.database import get_database
     from papis.document import from_data
 
     papis.config.reset_configuration()
-    db = papis.database.get_database()
+    db = get_database()
     assert len(db.get_all_documents()) > 0
 
     os.makedirs(doc_folder, exist_ok=True)
@@ -206,9 +206,9 @@ def test_database_concurrent_add(tmp_library: TemporaryLibrary) -> None:
     import multiprocessing
     import time
 
-    import papis.database
+    from papis.database import clear_cached, get_database
 
-    db = papis.database.get_database()
+    db = get_database()
     initial = len(db.get_all_documents())
 
     start_file = os.path.join(tmp_library.tmpdir, "start")
@@ -249,8 +249,8 @@ def test_database_concurrent_add(tmp_library: TemporaryLibrary) -> None:
                 process.terminate()
                 process.join(timeout=5.0)
 
-    papis.database.clear_cached()
-    docs = papis.database.get_database().get_all_documents()
+    clear_cached()
+    docs = get_database().get_all_documents()
     titles = {doc["title"] for doc in docs}
     assert len(docs) == initial + 2
     assert {"Concurrent 1", "Concurrent 2"} <= titles
