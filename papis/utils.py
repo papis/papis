@@ -307,6 +307,15 @@ def clean_document_name(doc_path: str, is_path: bool = True) -> str:
     return normalize_path_part(doc_path)
 
 
+def _normalize_unique_key_value(key: str, value: Any) -> Any:
+    if isinstance(value, str):
+        value = value.strip()
+        if key == "doi":
+            value = value.casefold()
+
+    return value
+
+
 def locate_document_in_lib(
     document: Document,
     library: str | None = None,
@@ -318,6 +327,7 @@ def locate_document_in_lib(
     This function falls back to :confval:`unique-document-keys` to determine if the
     current document matches any document in the library. The first document
     for which one of the keys in the list matches exactly will be returned.
+    Values are stripped of whitespace, and DOIs are compared case-insensitively.
 
     :param library: the name of a valid Papis library.
     :param unique_document_keys: a list of keys to match when locating a document.
@@ -332,14 +342,23 @@ def locate_document_in_lib(
 
     db = get(library_name=library)
 
+    documents: list[Document] | None = None
     for key in unique_document_keys:
         value = document.get(key)
         if value is None:
             continue
 
-        docs = db.query_dict({key: value})
-        if docs:
-            return docs[0]
+        if documents is None:
+            documents = db.get_all_documents()
+
+        value = _normalize_unique_key_value(key, value)
+        for other in documents:
+            other_value = other.get(key)
+            if other_value is None:
+                continue
+
+            if _normalize_unique_key_value(key, other_value) == value:
+                return other
 
     from papis.document import describe
 
