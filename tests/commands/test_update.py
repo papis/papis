@@ -106,8 +106,8 @@ def test_update_set_general_cli(tmp_library: TemporaryLibrary) -> None:
 
 
 @pytest.mark.skipif(
-    not shutil.which("git"),
-    reason="Test requires 'git' executable to be in the PATH")
+    not shutil.which("git"), reason="Test requires 'git' executable to be in the PATH"
+)
 @pytest.mark.library_setup(use_git=True)
 def test_update_run_commits_renamed_files(tmp_library: TemporaryLibrary) -> None:
     import subprocess
@@ -115,7 +115,7 @@ def test_update_run_commits_renamed_files(tmp_library: TemporaryLibrary) -> None
     from papis.commands.update import run
 
     db = papis.database.get()
-    doc, = db.query_dict({"author": "Krishnamurti"})
+    (doc,) = db.query_dict({"author": "Krishnamurti"})
     folder = doc.get_main_folder()
     assert folder is not None
 
