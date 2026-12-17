@@ -9,11 +9,6 @@ Coding Style
 * Follow the [PEP8 style guide](https://www.python.org/dev/peps/pep-0008/).
 * Try and run tests locally before submitting a new PR.
 
-Issues
-------
-
-You can open issues in the [GitHub issue tracker](https://github.com/papis/papis/issues).
-
 Development
 -----------
 
