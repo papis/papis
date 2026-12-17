@@ -26,7 +26,7 @@ implemented:
 * ``duplicated-values``: checks if the keys provided by
   :confval:`doctor-duplicated-values-keys` have any duplicated
   values. The keys are expected to be lists, e.g. ``files``.
-* ``files``: checks whether all the document files exist on the filesystem.
+* ``files``: checks whether all the document files and notes exist on the filesystem.
 * ``html-codes``: checks that no HTML codes (e.g. ``&amp;``) appear in the keys
   provided by :confval:`doctor-html-codes-keys`.
 * ``html-tags``: checks that no HTML or XML tags (e.g. ``<a>``) appear in the keys

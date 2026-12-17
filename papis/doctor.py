@@ -93,29 +93,29 @@ FILES_CHECK_NAME = "files"
 
 def files_check(doc: Document) -> list[Error]:
     """
-    Check whether the files of a document actually exist in the filesystem.
+    Check whether the files and notes of a document actually exist in the filesystem.
 
-    :returns: a :class:`list` of errors, one for each file that does not exist.
+    :returns: a :class:`list` of errors, one for each file or notes entry that does not
+        exist.
     """
 
     files = doc.get_files()
+    notes = doc.get_notes()
     folder = doc.get_main_folder() or ""
     if not folder:
         return []
 
-    def make_fixer(filename: str) -> FixFn:
+    def make_fixer(key: str, filename: str) -> FixFn:
         def fixer() -> None:
-            """
-            Files fixer function that removes non-existent files from the document.
-
-            For now it only works if the file name is not of the form
-            ``subdirectory/filename``, but only ``filename``.
-            """
-
-            basename = os.path.basename(filename)
-            if basename in doc["files"]:
-                logger.info("[FIX] Removing file from document: '%s'.", basename)
-                doc["files"].remove(basename)
+            relpath = os.path.relpath(filename, folder)
+            value = doc.get(key)
+            if isinstance(value, list):
+                if relpath in value:
+                    logger.info("[FIX] Removing %s from document: '%s'.", key, relpath)
+                    value.remove(relpath)
+            elif value == relpath:
+                logger.info("[FIX] Removing %s from document: '%s'.", key, relpath)
+                del doc[key]
 
         return fixer
 
@@ -131,17 +131,29 @@ def files_check(doc: Document) -> list[Error]:
     else:
         error = []
 
-    return [
+    file_errors = [
         make_error(
             doc,
             FILES_CHECK_NAME,
             msg=f"File '{f}' declared but does not exist",
-            fix_action=make_fixer(f),
+            fix_action=make_fixer("files", f),
             payload=f,
         )
         for f in files
         if not os.path.exists(f)
-    ] + error
+    ]
+    notes_errors = [
+        make_error(
+            doc,
+            FILES_CHECK_NAME,
+            msg=f"Notes '{f}' declared but does not exist",
+            fix_action=make_fixer("notes", f),
+            payload=f,
+        )
+        for f in notes
+        if not os.path.exists(f)
+    ]
+    return file_errors + notes_errors + error
 
 
 KEYS_MISSING_CHECK_NAME = "keys-missing"
