@@ -1,6 +1,21 @@
 """
-The ``open`` command is a very important command in the Papis workflow.
-With it you can open documents, folders or marks.
+Use ``papis open`` with a search query to open a document in your library.
+For example, to search for ``bohm`` in any field, run
+
+.. code:: sh
+
+    papis open bohm
+
+If several documents match, choose one from the picker. To narrow the
+search with the default ``papis`` backend, specify the fields to match.
+For example, to find documents by Bohm from 1952, run
+
+.. code:: sh
+
+    papis open 'author:bohm year:1952'
+
+See :ref:`the query syntax for the Papis backend <papis-query-syntax>`
+for more examples.
 
 Marks
 ^^^^^
@@ -41,13 +56,7 @@ convention to what suits you.
 Examples
 ^^^^^^^^
 
-- Open a PDF file linked to a document matching the string ``bohm``:
-
-    .. code:: sh
-
-        papis open bohm
-
-- Open the folder where this last document is stored:
+- Open the folder of a document matching ``bohm``:
 
     .. code:: sh
 
