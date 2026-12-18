@@ -308,6 +308,8 @@ def test_protect_case() -> None:
         (r"\LaTeX", r"\LaTeX"),
         ("The {NASA} mission", "{The} {{NASA}} mission"),
         ("iPhone and macOS", "{iPhone} and {macOS}"),
+        ("probe $n^2B$", "probe $n^2{B}$"),
+        ("3D rendering with PyTorch3D", "3{D} rendering with {PyTorch}3{D}"),
         ("all lowercase words", "all lowercase words"),
     ]:
         assert _bibtex_protect_case(text) == expected
