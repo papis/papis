@@ -10,7 +10,7 @@ if TYPE_CHECKING:
 
 logger = papis.logging.get_logger(__name__)
 
-_CASE_WORD_RE = re.compile(r"(?<!\\)\b[^\W\d_]+")
+_CASE_WORD_RE = re.compile(r"(?<!\\)(?:\b|(?<=\d))[^\W\d_]+")
 
 # NOTE: These are the fields marked as `[titlecase]` in `biblatex.def`, so we
 # keep them here as well. We might want to make this configurable..
