@@ -7,6 +7,12 @@
 * Added an explicit dependency on [typing_extensions](https://typing-extensions.readthedocs.io)
   to use the `warnings.deprecated` backport.
 
+## Other noteworthy features
+
+* Add the `context-scholar` explorer for keyed Context.dev Scholar paper search.
+  It needs the `CONTEXT_DEV_API_KEY` environment variable and is billed per
+  10 papers.
+
 # VERSION 0.16.1 (September 13th, 2026)
 
 ## Dependency Changes
