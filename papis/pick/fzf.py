@@ -171,7 +171,9 @@ class FzfPicker(Picker[T]):
             else:
                 return header_filter(d)
 
-        headers = [_header_filter(o) for o in items]
+        # NOTE: 'fzf' reads one entry per line and returns line indices, so a line
+        # break in a header would offset the indices of all the following items
+        headers = [re.sub(r"[\r\n]+", " ", _header_filter(o)) for o in items]
         docs: list[T] = []
 
         with sp.Popen(command, stdin=sp.PIPE, stdout=sp.PIPE) as p:

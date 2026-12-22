@@ -7,6 +7,11 @@
 * Added an explicit dependency on [typing_extensions](https://typing-extensions.readthedocs.io)
   to use the `warnings.deprecated` backport.
 
+## Bug Fixes
+
+* Fix the `fzf` picker returning the wrong document when a field shown in the
+  picker contains line breaks.
+
 # VERSION 0.16.1 (September 13th, 2026)
 
 ## Dependency Changes
