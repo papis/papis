@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import os
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
+
+import pytest
 
 import papis.citations
 import papis.config
@@ -114,3 +116,64 @@ def test_get_metadata_citations_filters_non_doi() -> None:
 
     assert len(result) == 1
     assert result[0]["doi"] == "10.1000/1"
+
+
+def test_fetch_citations_crossref_error(
+    tmp_config: TemporaryConfiguration,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """One failed Crossref lookup is logged without aborting later lookups."""
+    import papis.crossref
+    from papis.exceptions import SourceQueryError
+
+    doc = Document(
+        folder=tmp_config.libdir,
+        data={
+            "title": "Test Doc",
+            "citations": [
+                {"doi": "10.1000/fail"},
+                {"doi": "10.1000/ok"},
+            ],
+        },
+    )
+
+    def get_data(dois: list[str], **kwargs: Any) -> Any:
+        if dois == ["10.1000/fail"]:
+            raise SourceQueryError("boom")
+        return [{"title": "Cited 2", "doi": "10.1000/ok"}]
+
+    monkeypatch.setattr(papis.crossref, "get_data", get_data)
+    monkeypatch.setattr(papis.citations, "get_citations_from_database", lambda dois: [])
+
+    import papis.tui.utils
+
+    # NOTE: the progress bar is TUI machinery that cannot run headless
+    monkeypatch.setattr(papis.tui.utils, "progress_bar", lambda iterable: iterable)
+
+    with caplog.at_level("ERROR"):
+        result = papis.citations.fetch_citations(doc)
+
+    assert result == [{"title": "Cited 2", "doi": "10.1000/ok"}]
+    assert "boom" in caplog.text
+
+
+def test_fetch_citations_metadata_source_error(
+    tmp_config: TemporaryConfiguration, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A source error raised by a failed Crossref query for the doc DOI propagates."""
+    import papis.crossref
+    from papis.exceptions import SourceQueryError
+
+    doc = Document(
+        folder=tmp_config.libdir,
+        data={"title": "Test Doc", "doi": "10.1000/test"},
+    )
+
+    def doi_to_data(doi: str) -> Any:
+        raise SourceQueryError("boom")
+
+    monkeypatch.setattr(papis.crossref, "doi_to_data", doi_to_data)
+
+    with pytest.raises(SourceQueryError, match="boom"):
+        papis.citations.fetch_citations(doc)

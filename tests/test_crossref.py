@@ -3,8 +3,11 @@ from __future__ import annotations
 import json
 import os
 from typing import TYPE_CHECKING, Any
+from unittest.mock import Mock
 
 import pytest
+import requests
+from habanero.exceptions import RequestError
 
 if TYPE_CHECKING:
     from papis.testing import TemporaryConfiguration
@@ -70,3 +73,73 @@ def test_doi_to_data(
     result = _get_test_json(outfile)
 
     assert data == result
+
+
+_not_found_response = requests.Response()
+_not_found_response.status_code = 404
+
+_NOT_FOUND_ERRORS = [
+    RequestError(404, "missing"),
+    RequestError(410, "gone"),
+    requests.HTTPError("404 Not Found", response=_not_found_response),
+]
+
+
+@pytest.mark.parametrize("exc", _NOT_FOUND_ERRORS)
+def test_get_data_not_found(
+    tmp_config: TemporaryConfiguration, monkeypatch: pytest.MonkeyPatch, exc: Exception
+) -> None:
+    """404/410 responses to a DOI lookup are treated as absent."""
+    import papis.crossref
+
+    monkeypatch.setattr(papis.crossref, "_get_crossref_works", Mock(side_effect=exc))
+
+    assert papis.crossref.get_data(dois=["10.0000/not-found"]) == []
+
+
+@pytest.mark.parametrize("exc", _NOT_FOUND_ERRORS)
+def test_get_data_query_http_error(
+    tmp_config: TemporaryConfiguration, monkeypatch: pytest.MonkeyPatch, exc: Exception
+) -> None:
+    """A 404/410 to a search query is an error."""
+    import papis.crossref
+    from papis.exceptions import SourceQueryError
+
+    monkeypatch.setattr(papis.crossref, "_get_crossref_works", Mock(side_effect=exc))
+
+    with pytest.raises(SourceQueryError, match="Could not query Crossref"):
+        papis.crossref.get_data(query="not-found")
+
+
+@pytest.mark.parametrize(
+    "exc",
+    [
+        RequestError(500, "server error"),
+        RuntimeError("connection reset"),
+    ],
+)
+def test_get_data_error(
+    tmp_config: TemporaryConfiguration, monkeypatch: pytest.MonkeyPatch, exc: Exception
+) -> None:
+    """Unexpected Crossref errors become source query errors."""
+    import papis.crossref
+    from papis.exceptions import SourceQueryError
+
+    monkeypatch.setattr(papis.crossref, "_get_crossref_works", Mock(side_effect=exc))
+
+    with pytest.raises(SourceQueryError, match="Could not query Crossref"):
+        papis.crossref.get_data(dois=["10.0000/foo"])
+
+
+@pytest.mark.parametrize("results", [{"no-message": None}, 42, None])
+def test_get_data_invalid_response(
+    tmp_config: TemporaryConfiguration, monkeypatch: pytest.MonkeyPatch, results: Any
+) -> None:
+    """Malformed Crossref works responses become source query errors."""
+    import papis.crossref
+    from papis.exceptions import SourceQueryError
+
+    monkeypatch.setattr(papis.crossref, "_get_crossref_works", lambda **kwargs: results)
+
+    with pytest.raises(SourceQueryError, match="Could not query Crossref"):
+        papis.crossref.get_data(dois=["10.0000/foo"])
