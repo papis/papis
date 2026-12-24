@@ -22,7 +22,7 @@ For example you can add a function to the ``on_edit_done`` hook like:
 
     import papis.hooks
 
-    papis.hooks.add("on_edit_done", lambda: print(42))
+    papis.hooks.add("on_edit_done", lambda doc: print(doc["title"]))
 
 Writing hooks as a developer
 ----------------------------
