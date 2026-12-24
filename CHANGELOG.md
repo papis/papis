@@ -7,6 +7,14 @@
 * Added an explicit dependency on [typing_extensions](https://typing-extensions.readthedocs.io)
   to use the `warnings.deprecated` backport.
 
+## Features
+
+### Major: Improve `merge` command ([#1265](https://github.com/papis/papis/pull/1265))
+
+The `merge` command has been revamped with many features added and bugs fixed. For
+instance, it now supports the `--batch` flag and merging notes. Note that two flags
+(`--out` and `--pick`) have been removed.
+
 ## Bug Fixes
 
 * Fix the `fzf` picker returning the wrong document when a field shown in the
