@@ -854,3 +854,22 @@ def pytest_configure(config: Config) -> None:
         "markers",
         "resource_setup(**kwargs): pass kwargs to ResourceCache initialization",
     )
+
+
+def make_fake_response(status_code: int = 200, content: bytes = b"") -> Any:
+    """Create a fake ``requests.Session.get`` returning a fixed response.
+
+    :param status_code: HTTP status code of the response.
+    :param content: raw response body.
+    :returns: a callable suitable for monkeypatching ``requests.Session.get``.
+    """
+    import requests
+
+    def get(self: Any, url: str, **kwargs: Any) -> requests.Response:
+        response = requests.Response()
+        response.url = url
+        response.status_code = status_code
+        response._content = content
+        return response
+
+    return get

@@ -11,6 +11,7 @@ import requests
 
 import papis.config
 import papis.logging
+from papis.exceptions import SourceQueryError
 from papis.utils import get_session
 
 logger = papis.logging.get_logger(__name__)
@@ -57,15 +58,47 @@ def notisbn(isbn: str | None) -> bool:
     return sum((1 + 2 * (i % 2)) * int(isbn[i]) for i in range(13)) % 10 != 0
 
 
-def json_request(url: str, params: dict[str, str] | None = None) -> Any | None:
-    with get_session() as session:
-        response = session.get(url, params=params)
-    if not response.ok:
+def json_request(
+    url: str,
+    params: dict[str, str] | None = None,
+    *,
+    http_not_found_is_absent: bool = False,
+    expected_type: type[Any] = dict,
+) -> Any | None:
+    """Fetch JSON from *url*.
+
+    :param http_not_found_is_absent: treat HTTP 404/410 as a missing record.
+    :param expected_type: expected type of the top-level JSON value.
+    :raises SourceQueryError: if the request fails or the response has the wrong shape.
+    """
+    from requests.exceptions import RequestException
+
+    try:
+        with get_session() as session:
+            response = session.get(url, params=params)
+    except RequestException as exc:
+        raise SourceQueryError(f"Could not query ISBN: {exc}") from exc
+
+    if http_not_found_is_absent and response.status_code in {404, 410}:
         return None
+
+    if not response.ok:
+        raise SourceQueryError(
+            f"Could not query ISBN: HTTP {response.status_code} ({response.reason})"
+        )
+
     try:
         data = response.json()
-    except requests.exceptions.JSONDecodeError:
-        return None
+    except requests.exceptions.JSONDecodeError as exc:
+        raise SourceQueryError(f"Unexpected response from ISBN: {exc}") from exc
+
+    if not isinstance(data, expected_type):
+        expected = "array" if expected_type is list else "object"
+        raise SourceQueryError(
+            f"Unexpected response from ISBN: expected a JSON {expected}, "
+            f"got '{type(data).__name__}'."
+        )
+
     return data
 
 
@@ -89,27 +122,40 @@ def googlebooks_isbn_search(query: str) -> str | None:
 
 
 def isbn_from_words(query: str) -> str | None:
+    from requests.exceptions import RequestException
+
     search_url = "http://www.google.com/search"
     params = {"q": f"ISBN {query}"}
 
-    with get_session() as session:
-        session.headers.update({
-            "Content-Type": 'text/plain; charset="UTF-8"',
-            "Content-Transfer-Encoding": "Quoted-Printable",
-        })
-        response = session.get(search_url, params=params)
+    try:
+        with get_session() as session:
+            session.headers.update({
+                "Content-Type": 'text/plain; charset="UTF-8"',
+                "Content-Transfer-Encoding": "Quoted-Printable",
+            })
+            response = session.get(search_url, params=params)
+    except RequestException as exc:
+        raise SourceQueryError(f"Could not query ISBN: {exc}") from exc
+
     if not response.ok:
-        return None
+        raise SourceQueryError(
+            f"Could not query ISBN: HTTP {response.status_code} ({response.reason})"
+        )
+
     regex = re.compile(
         r"97[89]-?[0-9]{10}|97[89]-[-0-9]{13}|[-0-9]{9,15}[0-9xX]",
         re.M,
     )
     potential_isbns = regex.findall(response.text)
+
+    # NOTE: no ISBN-shaped text means there is nothing to look up.
+    isbn = None
     for i in potential_isbns:
         if not notisbn(i):
             isbn = googlebooks_isbn_search(i)
             if isbn is not None:
                 break
+
     return isbn
 
 
@@ -122,6 +168,9 @@ def meta_goob(isbn: str) -> dict[str, Any] | None:
         + "language,industryIdentifiers,description,imageLinks)",
         "maxResults": "1",
     }
+    # NOTE: this is a query endpoint: a missing ISBN is reported with a 200 and
+    # no 'items' (i.e. 'totalItems': 0), so a 404 means the URL is broken. Hence, we
+    # don't set http_not_found_is_absent=True.
     data = json_request(url, params)
     # Apparently this sometimes works when the previous request doesn't.
     # See: https://github.com/xlcnd/isbnlib/issues/119
@@ -156,6 +205,9 @@ def meta_goob(isbn: str) -> dict[str, Any] | None:
 def meta_openl(isbn: str) -> dict[str, Any] | None:
     url = "https://openlibrary.org/api/books.json"
     params = {"bibkeys": f"ISBN:{isbn}", "jscmd": "data"}
+    # NOTE: this is a query endpoint: a missing ISBN is reported with a 200 and
+    # an empty envelope ({}), so a 404 means the URL is broken. Hence, we
+    # don't set http_not_found_is_absent=True.
     data = json_request(url, params)
     if not data:
         return None
@@ -182,13 +234,12 @@ def meta_openl(isbn: str) -> dict[str, Any] | None:
 
 def meta_wiki(isbn: str) -> dict[str, Any] | None:
     url = f"https://en.wikipedia.org/api/rest_v1/data/citation/mediawiki/{isbn}"
-    data = json_request(url)
+    # NOTE: this is a record endpoint: a missing ISBN is reported with a 404,
+    # which is an absence, not an error. Hence, we set `http_not_found_is_absent=True`
+    data = json_request(url, http_not_found_is_absent=True, expected_type=list)
     if not data:
         return None
-    try:
-        volumeinfo = data[0]
-    except KeyError:
-        return None
+    volumeinfo = data[0]
     meta: dict[str, Any] = {}
     meta["ISBN-13"] = isbn
     title = volumeinfo.get("title", "").replace(" :", ":")
@@ -229,12 +280,11 @@ def get_data(
         service = papis.config.getstring("isbn-service")
 
     if service not in ISBN_SERVICE_NAMES:
-        logger.error(
-            "ISBN service '%s' is not known. Available services: '%s'.",
-            service,
-            "', '".join(ISBN_SERVICE_NAMES),
+        raise ValueError(
+            "Unknown ISBN service '{}'. Available services: '{}'.".format(
+                service, "', '".join(ISBN_SERVICE_NAMES)
+            )
         )
-        return []
 
     if isbn_like:
         isbn = strip_isbnlike(isbn_like)
@@ -247,11 +297,10 @@ def get_data(
         isbn = isbn_from_words(query)
     data = meta(isbn, service=service)
 
-    if isinstance(data, dict):
-        return [data_to_papis(data)]
-    else:
-        logger.error("Could not retrieve ISBN data.")
+    if data is None:
         return []
+
+    return [data_to_papis(data)]
 
 
 def data_to_papis(data: dict[str, Any]) -> dict[str, Any]:

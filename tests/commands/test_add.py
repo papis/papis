@@ -107,6 +107,43 @@ def test_add_auto_doctor_run(tmp_library: TemporaryLibrary) -> None:
     assert doc["ref"] == "2FJT2E3A"
 
 
+def test_add_fetch_citations_source_error(
+    tmp_library: TemporaryLibrary,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A failed citations source is warned about and does not abort add."""
+    import papis.citations
+    from papis.commands.add import cli
+    from papis.exceptions import SourceQueryError
+
+    def fetch_citations(doc: Any) -> Any:
+        raise SourceQueryError("boom")
+
+    monkeypatch.setattr(papis.citations, "fetch_citations", fetch_citations)
+
+    with caplog.at_level("WARNING"):
+        result = PapisRunner().invoke(
+            cli,
+            [
+                "--set",
+                "author",
+                "Bertrand Russell",
+                "--set",
+                "title",
+                "Principia",
+                "--set",
+                "doi",
+                "10.1000/test",
+                "--fetch-citations",
+                "--batch",
+            ],
+        )
+
+    assert result.exit_code == 0
+    assert "boom" in caplog.text
+
+
 def test_add_set_cli(tmp_library: TemporaryLibrary) -> None:
     from papis.commands.add import cli
 

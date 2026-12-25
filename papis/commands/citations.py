@@ -94,6 +94,7 @@ def cli(
         update_and_save_citations_from_database_from_doc,
     )
     from papis.document import describe
+    from papis.exceptions import SourceQueryError
 
     for i, document in enumerate(documents):
         has_citations_p = has_citations(document)
@@ -108,7 +109,7 @@ def cli(
                 )
                 try:
                     fetch_and_save_citations(document)
-                except ValueError as exc:
+                except (SourceQueryError, ValueError) as exc:
                     logger.error(
                         "Failed to fetch citations for document: '%s'",
                         describe(document),

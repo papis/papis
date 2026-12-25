@@ -1,9 +1,11 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pytest
 import requests
+
+from papis.testing import make_fake_response
 
 if TYPE_CHECKING:
     from papis.testing import ResourceCache, TemporaryConfiguration
@@ -115,3 +117,91 @@ def test_importer_fetch(
         expected_data = resource_cache.get_local_resource(outfile, extracted_data)
 
         assert extracted_data == expected_data
+
+
+def test_search_http_error(
+    tmp_config: TemporaryConfiguration, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A non-OK DBLP HTTP response becomes a source query error."""
+    import papis.dblp
+    from papis.exceptions import SourceQueryError
+
+    monkeypatch.setattr(requests.Session, "get", make_fake_response(500))
+
+    with pytest.raises(SourceQueryError, match="Could not query DBLP"):
+        papis.dblp.search(query="test")
+
+
+def test_search_request_error(
+    tmp_config: TemporaryConfiguration, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A DBLP transport failure becomes a source query error."""
+    import papis.dblp
+    from papis.exceptions import SourceQueryError
+
+    def get(self: Any, url: str, **kwargs: Any) -> Any:
+        raise requests.ConnectionError("no route to host")
+
+    monkeypatch.setattr(requests.Session, "get", get)
+
+    with pytest.raises(SourceQueryError, match="Could not query DBLP"):
+        papis.dblp.search(query="test")
+
+
+def test_search_invalid_encoding(
+    tmp_config: TemporaryConfiguration, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An undecodable DBLP response becomes a source query error."""
+    import papis.dblp
+    from papis.exceptions import SourceQueryError
+
+    monkeypatch.setattr(requests.Session, "get", make_fake_response(200, b"\xff"))
+
+    with pytest.raises(SourceQueryError, match="Unexpected response from DBLP"):
+        papis.dblp.search(query="test")
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {
+            "result": {
+                "status": {"@code": "200", "text": "OK"},
+                "hits": {
+                    "@total": "0",
+                    "@computed": "0",
+                    "@sent": "0",
+                    "@first": "0",
+                },
+            }
+        },
+        {"result": {"status": {"@code": "200", "text": "OK"}}},
+    ],
+)
+def test_get_data_no_results(
+    tmp_config: TemporaryConfiguration,
+    monkeypatch: pytest.MonkeyPatch,
+    payload: dict[str, Any],
+) -> None:
+    """Empty DBLP responses are returned as an empty list."""
+    import json as jsonlib
+
+    import papis.dblp
+
+    monkeypatch.setattr(papis.dblp, "search", lambda **kwargs: jsonlib.dumps(payload))
+
+    assert papis.dblp.get_data(query="test") == []
+
+
+@pytest.mark.parametrize("response", ["<html>", "[1, 2, 3]", "{}"])
+def test_get_data_invalid_response(
+    tmp_config: TemporaryConfiguration, monkeypatch: pytest.MonkeyPatch, response: str
+) -> None:
+    """Malformed DBLP search responses become source query errors."""
+    import papis.dblp
+    from papis.exceptions import SourceQueryError
+
+    monkeypatch.setattr(papis.dblp, "search", lambda **kwargs: response)
+
+    with pytest.raises(SourceQueryError, match="Unexpected response from DBLP"):
+        papis.dblp.get_data(query="test")

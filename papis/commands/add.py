@@ -654,11 +654,12 @@ def cli(
     if fetch_citations:
         from papis.citations import fetch_citations as fetch_citations_for_doc
         from papis.document import from_data
+        from papis.exceptions import SourceQueryError
 
         try:
             logger.info("Fetching citations for document.")
             citations = fetch_citations_for_doc(from_data(data))
-        except ValueError as exc:
+        except (SourceQueryError, ValueError) as exc:
             logger.warning("Could not fetch any citations.", exc_info=exc)
             citations = []
     else:
