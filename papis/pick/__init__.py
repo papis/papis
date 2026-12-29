@@ -48,7 +48,9 @@ class Picker(ABC, Generic[T]):
         :arg default_index: sets the selected item when the picker is first
             shown to the user.
 
-        :returns: a subset of *items* that were picked.
+        :returns: a subset of *items* that were picked. This is empty if the user
+            did not pick anything.
+        :raises papis.exceptions.PickerError: if the picker cannot be shown.
         """
 
 
@@ -103,7 +105,9 @@ def pick(
     option.
 
     :returns: a subset of *items* that were picked.
+    :raises papis.exceptions.PickerError: if the picker cannot be loaded or shown.
     """
+    from papis.exceptions import PickerError
     from papis.plugin import PluginError
 
     if picktool is None:
@@ -112,8 +116,7 @@ def pick(
     try:
         picker: type[Picker[T]] = get_picker_by_name(picktool)
     except PluginError as exc:
-        logger.error("Failed to load picker '%s'.", picktool, exc_info=exc)
-        return []
+        raise PickerError(f"Failed to load picker '{picktool}': {exc}") from exc
 
     return picker()(items, header_filter, match_filter, default_index)
 

@@ -193,6 +193,8 @@ def run(
         before adding.
     :param git: Whether or not to ask user for committing before adding,
         in the case of course that the library is a git repository.
+    :raises papis.exceptions.DuplicateDocumentError: if *batch* is set and the
+        document is already in the library.
     """
     if data is None:
         data = {}
@@ -343,11 +345,12 @@ def run(
         )
 
         if batch:
-            logger.warning(
+            from papis.exceptions import DuplicateDocumentError
+
+            raise DuplicateDocumentError(
                 "No new document is created! Add this document in "
                 "interactive mode (no '--batch') or use 'papis update' instead."
             )
-            return
 
         logger.warning(
             "Hint: Use the 'papis update' command instead to update the "
@@ -664,6 +667,8 @@ def cli(
     else:
         citations = []
 
+    from papis.exceptions import DuplicateDocumentError
+
     try:
         run(
             files,
@@ -682,6 +687,9 @@ def cli(
             citations=citations,
             auto_doctor=auto_doctor,
         )
+    except DuplicateDocumentError as exc:
+        logger.error("%s", exc)
+        ctx.exit(1)
     except Exception as exc:
         logger.error(
             "Failed to add new document to library '%s'.", lib.name, exc_info=exc

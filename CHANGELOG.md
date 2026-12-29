@@ -19,6 +19,10 @@ instance, it now supports the `--batch` flag and merging notes. Note that two fl
 
 * Fix the `fzf` picker returning the wrong document when a field shown in the
   picker contains line breaks.
+* Exit with a non-zero exit code when `papis add --batch` skips a duplicate
+  document and when the picker cannot be loaded or shown (e.g. without a
+  terminal). For a duplicate, `papis.commands.add.run(batch=True)` now raises
+  `DuplicateDocumentError` ([#1287](https://github.com/papis/papis/issues/1287)).
 
 # VERSION 0.16.1 (September 13th, 2026)
 

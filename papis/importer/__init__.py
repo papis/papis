@@ -414,6 +414,8 @@ def fetch_importers(
 
     from requests.exceptions import RequestException
 
+    from papis.exceptions import PickerError
+
     result = []
     for importer in importers:
         try:
@@ -435,6 +437,8 @@ def fetch_importers(
                 importer.uri,
                 exc_info=exc,
             )
+        except PickerError:
+            raise
         except Exception as exc:
             logger.debug(
                 "Fetch Error! Failed to fetch data from importer '%s': '%s'.",
