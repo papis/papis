@@ -743,6 +743,7 @@ def cli_import(ctx: click.Context, out: str | None, _all: bool, batch: bool) -> 
 
     from papis.commands.add import run
     from papis.document import describe
+    from papis.exceptions import DuplicateDocumentError
 
     with papis.logging.quiet("papis.commands.add"):
         for j, doc in enumerate(docs):
@@ -766,7 +767,14 @@ def cli_import(ctx: click.Context, out: str | None, _all: bool, batch: bool) -> 
                         file_value,
                     )
 
-            run(filepaths, data=doc, batch=batch)
+            try:
+                run(filepaths, data=doc, batch=batch)
+            except DuplicateDocumentError:
+                logger.warning(
+                    "%d.\tAlready in the library, skipping: '%s'.", j, describe(doc)
+                )
+                continue
+
             logger.info(
                 "%d.\t{c.Fore.YELLOW}%-80.80s{c.Style.RESET_ALL}", j, describe(doc)
             )

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import os
 import shutil
 import sys
@@ -441,6 +442,62 @@ def test_add_edit_failure(
     # the temporary document folder should not be left behind (see gh-1211)
     assert temp_dirs
     assert not [d for d in temp_dirs if os.path.exists(d)]
+
+
+def test_add_batch_duplicate_cli(
+    tmp_library: TemporaryLibrary, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import papis.database
+    import papis.tui.utils
+    from papis.commands.add import cli
+
+    monkeypatch.setattr(papis.tui.utils, "text_area", lambda *args, **kwargs: None)
+
+    cli_runner = PapisRunner()
+    url = "https://example.org/article"
+
+    args = ["--batch", "--set", "url", url, "--set", "title"]
+    result = cli_runner.invoke(cli, [*args, "First"])
+    assert result.exit_code == 0
+
+    # adding a document with the same url is refused and reported as a failure
+    result = cli_runner.invoke(cli, [*args, "Second"])
+    assert result.exit_code == 1
+
+    (doc,) = papis.database.get().query_dict({"url": url})
+    assert doc["title"] == "First"
+
+
+def test_bibtex_import_batch_duplicate(
+    tmp_library: TemporaryLibrary,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    import papis.database
+    import papis.tui.utils
+    from papis.commands.bibtex import cli
+
+    monkeypatch.setattr(papis.tui.utils, "text_area", lambda *args, **kwargs: None)
+
+    bibfile = os.path.join(tmp_library.tmpdir, "test.bib")
+    with open(bibfile, "w", encoding="utf-8") as f:
+        f.writelines(
+            f"@article{{r{i}, title={{T{i}}}, url={{https://example.org/{url}}}}}\n"
+            for i, url in enumerate(["a", "a", "b"])
+        )
+
+    # a duplicate is skipped, but the remaining documents are still added
+    caplog.set_level(logging.INFO)
+    cli_runner = PapisRunner()
+    result = cli_runner.invoke(cli, ["read", bibfile, "import", "--all", "--batch"])
+    assert result.exit_code == 0
+
+    # the duplicate is only logged as skipped, not as imported
+    (message,) = (r.getMessage() for r in caplog.records if "T1" in r.getMessage())
+    assert "Already in the library, skipping" in message
+
+    docs = papis.database.get().query_dict({"url": "example.org"})
+    assert sorted(doc["title"] for doc in docs) == ["T0", "T2"]
 
 
 def test_add_nested_folder_name_cli(tmp_library: TemporaryLibrary) -> None:

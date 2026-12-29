@@ -3,13 +3,11 @@ from __future__ import annotations
 import sys
 from typing import TYPE_CHECKING, TypeVar
 
-import papis.logging
 from papis.pick import Picker
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
-logger = papis.logging.get_logger(__name__)
 T = TypeVar("T")
 
 
@@ -31,11 +29,20 @@ class PromptToolkitPicker(Picker[T]):
         if len(items) == 1:
             return [items[0]]
 
+        from papis.exceptions import PickerError
+
         def run() -> list[T]:
             picker = PickerApplication(
                 items, default_index, header_filter, match_filter
             )
-            picker.run()
+            try:
+                picker.run()
+            except EOFError as exc:
+                # NOTE: this happens when 'stdin' runs out before the user picks
+                # anything, e.g. when it is redirected from '/dev/null'.
+                raise PickerError(
+                    "Cannot show the picker when no interactive input is available."
+                ) from exc
 
             return picker.options_list.get_selection()
 
@@ -51,13 +58,12 @@ class PromptToolkitPicker(Picker[T]):
         # so we just error out in that case.
         if not sys.stdout.isatty():
             if not sys.stderr.isatty():
-                logger.error(
+                raise PickerError(
                     "Cannot show the picker when no interactive output "
                     "is available. Both 'stdout' and 'stderr' are not "
                     "connected as TTY interfaces (likely being piped to "
                     "some other process)."
                 )
-                return []
 
             from contextlib import redirect_stdout
 

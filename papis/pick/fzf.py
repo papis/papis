@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 import subprocess as sp
 from abc import ABC, abstractmethod
+from contextlib import suppress
 from typing import TYPE_CHECKING, Generic, TypeVar
 
 from papis.pick import Picker
@@ -15,6 +16,10 @@ T = TypeVar("T")
 # NOTE: This version is required for the 'become' action used in the commands
 #   https://github.com/junegunn/fzf/releases/tag/0.38.0
 MIN_FZF_VERSION = (0, 38, 0)
+
+# NOTE: 1 is used when there is no match and 130 when the user aborts. Any other
+# non-zero code means that 'fzf' failed, e.g. 2 when there is no terminal.
+FZF_SUCCESS_CODES = frozenset({0, 1, 130})
 
 
 def fzf_version(exe: str = "fzf") -> tuple[int, int, int]:
@@ -136,12 +141,17 @@ class FzfPicker(Picker[T]):
             return [items[0]]
 
         import papis.config
+        from papis.exceptions import PickerError
         from papis.format import format
 
         fzf = papis.config.getstring("fzf-binary")
-        version = fzf_version(fzf)
+        try:
+            version = fzf_version(fzf)
+        except (OSError, sp.SubprocessError, ValueError) as exc:
+            raise PickerError(f"Failed to get the version of '{fzf}': {exc}") from exc
+
         if version < MIN_FZF_VERSION:
-            raise ValueError(
+            raise PickerError(
                 f"Found 'fzf' version {version} but "
                 f"version >={MIN_FZF_VERSION} is required"
             )
@@ -174,19 +184,32 @@ class FzfPicker(Picker[T]):
         # NOTE: 'fzf' reads one entry per line and returns line indices, so a line
         # break in a header would offset the indices of all the following items
         headers = [re.sub(r"[\r\n]+", " ", _header_filter(o)) for o in items]
-        docs: list[T] = []
+        lines: list[bytes] = []
 
-        with sp.Popen(command, stdin=sp.PIPE, stdout=sp.PIPE) as p:
+        try:
+            process = sp.Popen(command, stdin=sp.PIPE, stdout=sp.PIPE)
+        except OSError as exc:
+            raise PickerError(f"Failed to start '{fzf}': {exc}") from exc
+
+        with process as p:
             if p.stdin is not None:
-                with p.stdin as stdin:
+                # NOTE: 'fzf' can exit before reading all the items, which gives a
+                # broken pipe (or EINVAL on Windows). The exit code is checked below.
+                with suppress(OSError), p.stdin as stdin:
                     for h in headers:
                         stdin.write((h + "\n").encode())
             if p.stdout is not None:
-                for line in p.stdout.readlines():
-                    for c in commands:
-                        indices = c.indices(line.decode())
-                        if not indices:
-                            continue
-                        docs = c.run([items[i] for i in indices])
+                lines = p.stdout.readlines()
+
+        if p.returncode not in FZF_SUCCESS_CODES:
+            raise PickerError(f"The 'fzf' picker failed with exit code {p.returncode}.")
+
+        docs: list[T] = []
+        for line in lines:
+            for c in commands:
+                indices = c.indices(line.decode())
+                if not indices:
+                    continue
+                docs = c.run([items[i] for i in indices])
 
         return docs

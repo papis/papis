@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import click
+
 
 class UnexpectedSettingTypeError(ValueError):
     """Exception raised when a configuration setting has an unexpected type."""
@@ -32,6 +34,18 @@ class DocumentFolderNotFound(FileNotFoundError):
         from papis.strings import no_folder_attached_to_document
 
         super().__init__(f"{no_folder_attached_to_document}: '{doc}'")
+
+
+class DuplicateDocumentError(RuntimeError):
+    """Exception raised when a document is already in the library."""
+
+
+class PickerError(click.ClickException):
+    """Exception raised when a picker cannot be shown.
+
+    This is different from a user not picking anything, which is not an error.
+    If not handled, it makes the command exit with a non-zero exit code.
+    """
 
 
 class InvalidLibraryError(RuntimeError):
