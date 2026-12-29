@@ -156,3 +156,18 @@ def test_rm_files_cli(
 
     (doc,) = db.query_dict({"author": "krishnamurti"})
     assert bool(doc.get_files()) == (not confirm or not pick)
+
+
+def test_rm_all_without_query_cli(tmp_library: TemporaryLibrary) -> None:
+    from papis.commands.rm import cli
+
+    db = papis.database.get()
+    folders = [doc.get_main_folder() for doc in db.get_all_documents()]
+    assert len(folders) > 1
+
+    cli_runner = PapisRunner()
+    result = cli_runner.invoke(cli, ["--all", "--force"])
+    assert result.exit_code == 0
+
+    assert not [folder for folder in folders if folder and os.path.exists(folder)]
+    assert not db.get_all_documents()

@@ -181,7 +181,9 @@ class PickleDatabase(Database):
 
         docs = self._get_documents()
         if query_string == self.get_all_query_string():
-            return docs
+            # NOTE: return a copy, so that callers can add, update or delete
+            # documents in the database while iterating over the result
+            return docs.copy()
 
         return filter_documents(docs, query_string)
 
@@ -190,7 +192,7 @@ class PickleDatabase(Database):
         return self.query(query_string)
 
     def get_all_documents(self) -> list[Document]:
-        return self._get_documents()
+        return self._get_documents().copy()
 
     def _get_documents(self) -> list[Document]:
         if self.documents is not None:

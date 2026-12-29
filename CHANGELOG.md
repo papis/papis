@@ -19,6 +19,9 @@ instance, it now supports the `--batch` flag and merging notes. Note that two fl
 
 * Fix the `fzf` picker returning the wrong document when a field shown in the
   picker contains line breaks.
+* Fix commands such as `papis rm --all` skipping documents when they change the
+  database while going through all documents
+  ([#818](https://github.com/papis/papis/issues/818)).
 
 # VERSION 0.16.1 (September 13th, 2026)
 
