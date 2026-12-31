@@ -53,6 +53,39 @@ Due to the entry point mechanism, any third-party package can add plugins to
 Papis in this fashion. More information about each type of plugin available in
 Papis is given below.
 
+Configuration
+-------------
+
+Plugins can register their own options with
+:func:`papis.config.register_default_settings`. The first level of keys is the
+section name, the second level the option itself:
+
+.. code:: python
+
+    import papis.config
+
+    papis.config.register_default_settings({"mynamespace": {"command": "open"}})
+
+Values are read with :func:`papis.config.get` (or the type-specific variants such as
+:func:`papis.config.getstring`).
+
+Format patterns
+^^^^^^^^^^^^^^^
+
+A format pattern is a ``(formatter, pattern)`` pair (a
+:class:`papis.strings.FormatPattern`) since the syntax of the format pattern
+depends on the formatter. So, if your plugin registers new format pattern,
+they must always be registered as such a format pattern and explicitly name
+the formatter:
+
+.. code:: python
+
+    from papis.strings import FormatPattern
+
+    papis.config.register_default_settings({"mynamespace": {
+        "new-format-pattern": FormatPattern("jinja2", "{{ doc.title }}"),
+    }})
+
 Exporter
 --------
 TO DOCUMENT

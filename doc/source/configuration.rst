@@ -80,6 +80,10 @@ all the options and more extensive descriptions):
    set the :confval:`formatter` to your desired choice. Below, we
    are using the default ``python`` formatter that is based on :meth:`str.format`.
 
+   You can use a formatter other than :confval:`formatter` for individual options
+   by appending it to the option name (e.g. ``header-format.jinja2``). See
+   :confval:`formatter` for more information.
+
 .. code:: ini
 
     #

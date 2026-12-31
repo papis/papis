@@ -184,7 +184,14 @@ General settings
     based on the Python formatter. These will need to all be specified explicitly
     if another formatter is chosen.
 
-    **Note**: The older (misspelled) version ``"formater"`` is deprecated.
+    A formatter other than the one defined here can be selected for a single option
+    by appending its name to the option, e.g.
+
+    .. code:: ini
+
+        [settings]
+        formatter = python
+        header-format.jinja2 = {{ doc["title"] }}
 
 .. papis-config:: doc-paths-lowercase
     :type: bool
