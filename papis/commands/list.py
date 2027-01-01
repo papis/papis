@@ -38,7 +38,7 @@ Examples
     .. code:: sh
 
         papis list --libraries
-        papis list --importers
+        papis list --sources
         papis list --exporters
         papis list --doctors
 
@@ -73,9 +73,7 @@ def list_plugins(
     show_paths: bool = False,
     show_libraries: bool = False,
     show_exporters: bool = False,
-    show_explorers: bool = False,
-    show_importers: bool = False,
-    show_downloaders: bool = False,
+    show_sources: bool = False,
     show_pickers: bool = False,
     show_doctor: bool = False,
     verbose: bool = False,
@@ -148,20 +146,30 @@ def list_plugins(
 
         return _stringify(EXPORTER_NAMESPACE_NAME)
 
-    if show_explorers:
-        from papis.explorers import EXPLORER_NAMESPACE_NAME
+    if show_sources:
+        from papis.sources.client import get_known_sources
 
-        return _stringify(EXPLORER_NAMESPACE_NAME)
+        results = []
+        for handler in get_known_sources():
+            capabilities = []
+            if "lookup" in handler.capabilities:
+                capabilities.append("lookup")
+            if "search" in handler.capabilities:
+                fields = ["free-text", *handler.search_fields]
+                capabilities.append(f"search ({', '.join(fields)})")
+            if "parse" in handler.capabilities:
+                capabilities.append("parse")
 
-    if show_importers:
-        from papis.importer import IMPORTER_NAMESPACE_NAME
+            ids = f"{handler.__module__}.{handler.__name__}"
+            results.append(_format(handler.name, ids))
 
-        return _stringify(IMPORTER_NAMESPACE_NAME)
+            if verbose and handler.__doc__:
+                descr = make_short_help(handler.__doc__, "No description available.")
+                results.append(f"    {descr}")
 
-    if show_downloaders:
-        from papis.downloaders import DOWNLOADERS_EXTENSION_NAME
+            results.append(f"    Capabilities: {', '.join(capabilities)}.")
 
-        return _stringify(DOWNLOADERS_EXTENSION_NAME)
+        return results
 
     if show_pickers:
         from papis.pick import PICKER_NAMESPACE_NAME
@@ -253,11 +261,7 @@ run = list_documents
 )
 @papis.cli.bool_flag("--libraries", "show_libraries", help="List defined libraries.")
 @papis.cli.bool_flag("--exporters", "show_exporters", help="List available exporters.")
-@papis.cli.bool_flag("--explorers", "show_explorers", help="List available explorers.")
-@papis.cli.bool_flag("--importers", "show_importers", help="List available importers.")
-@papis.cli.bool_flag(
-    "--downloaders", "show_downloaders", help="List available downloaders."
-)
+@papis.cli.bool_flag("--sources", "show_sources", help="List available sources.")
 @papis.cli.bool_flag("--pickers", "show_pickers", help="List available pickers.")
 @papis.cli.bool_flag("--doctors", "show_doctor", help="List available doctor checks.")
 @click.option(
@@ -285,9 +289,7 @@ def cli(
     show_paths: bool,
     show_libraries: bool,
     show_exporters: bool,
-    show_explorers: bool,
-    show_importers: bool,
-    show_downloaders: bool,
+    show_sources: bool,
     show_pickers: bool,
     show_doctor: bool,
     template: str | None,
@@ -303,9 +305,7 @@ def cli(
         show_paths=show_paths,
         show_libraries=show_libraries,
         show_exporters=show_exporters,
-        show_explorers=show_explorers,
-        show_importers=show_importers,
-        show_downloaders=show_downloaders,
+        show_sources=show_sources,
         show_pickers=show_pickers,
         show_doctor=show_doctor,
         verbose=not quiet,
