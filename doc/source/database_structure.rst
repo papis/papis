@@ -113,6 +113,8 @@ it to ``False``, e.g.:
    The :confval:`use-cache` option is only used by the ``papis`` backend. The other
    backends cannot be disabled if they are chosen using :confval:`database-backend`.
 
+.. _papis-query-syntax:
+
 Papis backend
 ^^^^^^^^^^^^^
 
