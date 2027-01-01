@@ -38,6 +38,29 @@ def test_files_check(tmp_config: TemporaryConfiguration) -> None:
         assert "non-existent-file" not in doc["files"]
 
 
+def test_notes_check(tmp_config: TemporaryConfiguration) -> None:
+    from papis.doctor import files_check
+
+    with tempfile.TemporaryDirectory() as folder:
+        notes_path = os.path.join(folder, "notes.tex")
+        doc = from_data({"notes": "notes.tex"})
+        doc.set_folder(folder)
+
+        with open(notes_path, "w", encoding="utf-8") as fd:
+            fd.write("notes")
+
+        assert not files_check(doc)
+
+        os.remove(notes_path)
+        (error,) = files_check(doc)
+        assert error.payload == notes_path
+        assert "notes.tex" in error.msg
+        assert error.fix_action is not None
+
+        error.fix_action()
+        assert "notes" not in doc
+
+
 def test_keys_missing_check(tmp_config: TemporaryConfiguration) -> None:
     from papis.doctor import keys_missing_check
 
